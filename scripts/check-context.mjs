@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const featureName = /^(\d{2})-[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -15,11 +15,16 @@ const minimumWords = 5;
 function contextProblem(root, name) {
   const file = `context/${name}.md`;
   const path = join(root, "context", `${name}.md`);
-  if (!existsSync(path) || !statSync(path).isFile()) {
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
     return `${file} is missing`;
   }
-  const lines = readFileSync(path, "utf8")
-    .replace(/<!--[\s\S]*?-->/g, "")
+  if (text.includes("<!--")) {
+    return `${file} must not contain HTML comments`;
+  }
+  const lines = text
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
