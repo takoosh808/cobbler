@@ -1,3 +1,15 @@
 # 03-problems
 
-A business posts a problem with a reward and a "done when" statement, and can edit or close it.
+A business posts a problem with a title, description, "done when" statement, reward in whole US dollars (1 to 100000) and a category, and can edit it or close it. Closing is final: a closed problem cannot be edited or reopened, and nothing is deleted.
+
+Every account with a profile can read every problem, closed ones included; visitors and unfinished accounts cannot. Only a business can insert, only the posting business can update, and only while the problem is open (row level security). Column grants keep the owner, order and times out of reach, and a trigger stamps `closed_at` with the database time. Text rules live in the `single_line_text` and `paragraph_text` database domains and match `schemas.ts`; change both.
+
+New tables, sequences and functions in `public` grant nothing to `anon` or `authenticated` until a migration grants it.
+
+Public surface: `index.ts` (server only): `browseProblems` (open only, optional category), `listOwnProblems`, `getProblem`, `createProblem`, `updateProblem`, `closeProblem`, plus `problemCategories` and `problemLimits`. Logic taking a client is in `problems.ts`. State is `{ status: "open" }` or `{ status: "closed", closedAt }`.
+
+Lists are newest first, 20 per page (`src/shared/page.ts`). `next` is passed back as `after`.
+
+Pages: `/problems` (open problems, `?category=` and `?after=`), `/problems/new`, `/problems/[problemId]/edit` and `/my-problems`, built in `screens.tsx` with client forms and server actions in `actions.ts`. Signed-out visitors are redirected to `/sign-in` and unfinished accounts to `/finish-account`. Posting and `/my-problems` are for businesses; anyone but the owner gets the not found page on edit. `/problems/[problemId]` is built in `04-applications`, which may import this feature but not the other way round.
+
+The journeys for this stage are in `tests/e2e/problems.e2e.ts`.

@@ -11,6 +11,7 @@
   --color-accent-soft: #f6e9e1;
   --color-on-accent: #ffffff;
   --color-danger: #a4161a;
+  --color-danger-strong: #7f1114;
   --color-danger-soft: #fdf0f0;
   --color-success: #1d6334;
   --color-success-soft: #edf7ef;
@@ -50,6 +51,7 @@ body {
 
 h1,
 h2,
+h3,
 p,
 dl {
   margin: 0;
@@ -63,6 +65,10 @@ h1 {
 h2 {
   font-size: var(--text-large);
   line-height: 1.3;
+}
+
+h3 {
+  font-size: var(--text-base);
 }
 
 a {
@@ -265,6 +271,16 @@ textarea.field__control {
   color: var(--color-accent-strong);
 }
 
+.button--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+.button--danger:hover:enabled {
+  background: var(--color-danger-strong);
+}
+
 .button:disabled {
   cursor: not-allowed;
   border-style: dashed;
@@ -301,4 +317,180 @@ textarea.field__control {
 .details dd {
   margin: 0 0 var(--space-3);
   white-space: pre-line;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.badge--reward {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.badge--open {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.badge--pending {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.badge--closed {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.problem-card {
+  position: relative;
+  gap: var(--space-2);
+}
+
+.problem-card:hover {
+  border-color: var(--color-control-border);
+}
+
+.problem-card__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  content: "";
+}
+
+.problem-card__link:focus-visible {
+  outline: none;
+}
+
+.problem-card__link:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.problem-card__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.filter-bar__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--color-control-border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.pagination__next {
+  margin-inline-start: auto;
+}
+
+.application {
+  gap: var(--space-2);
+}
+
+.application__message {
+  white-space: pre-line;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+}
+
+.confirm__toggle {
+  align-self: flex-start;
+  list-style: none;
+}
+
+.confirm__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.confirm__toggle:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.confirm__cancel,
+.confirm[open] .confirm__label {
+  display: none;
+}
+
+.confirm[open] .confirm__cancel {
+  display: inline;
+}
+
+.confirm__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }

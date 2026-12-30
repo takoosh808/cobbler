@@ -29,7 +29,13 @@ export async function HomeScreen() {
       ) : null}
       {viewer.state === "member" ? (
         <p>
-          You are signed in. <Link href="/profile">View your profile</Link>.
+          You are signed in.{" "}
+          {viewer.account.role === "business" ? (
+            <Link href="/my-problems">Manage your problems</Link>
+          ) : (
+            <Link href="/problems">Browse open problems</Link>
+          )}{" "}
+          or <Link href="/profile">view your profile</Link>.
         </p>
       ) : null}
     </SiteShell>
@@ -82,7 +88,7 @@ export function NotFoundScreen() {
   return (
     <AppShell navigation={[{ href: "/", label: "Home" }]} actions={null}>
       <Card title="Not found" titleAs="h1">
-        <p>That page or profile does not exist.</p>
+        <p>That page does not exist, or you cannot see it.</p>
         <p>
           <Link href="/">Go to the home page</Link>
         </p>

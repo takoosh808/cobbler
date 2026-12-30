@@ -1,0 +1,72 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import { formText } from "../../shared/form-data";
+import { readSupabaseConfig } from "../../shared/supabase/config";
+import type {
+  CloseProblemError,
+  CreateProblemError,
+  UpdateProblemError,
+} from "./problems";
+import { closeProblem, createProblem, updateProblem } from "./server";
+
+export type ProblemFormState =
+  | { readonly status: "idle" }
+  | {
+      readonly status: "failed";
+      readonly error: CreateProblemError | UpdateProblemError;
+    };
+
+export type CloseProblemState =
+  | { readonly status: "idle" }
+  | { readonly status: "failed"; readonly error: CloseProblemError };
+
+function problemValues(formData: FormData) {
+  return {
+    title: formText(formData, "title"),
+    description: formText(formData, "description"),
+    doneWhen: formText(formData, "doneWhen"),
+    rewardUsd: formText(formData, "rewardUsd"),
+    category: formText(formData, "category"),
+  };
+}
+
+export async function saveProblemAction(
+  problemId: string | null,
+  _previous: ProblemFormState,
+  formData: FormData,
+): Promise<ProblemFormState> {
+  if (!readSupabaseConfig()) {
+    return { status: "failed", error: { code: "unavailable" } };
+  }
+  const values = problemValues(formData);
+  const result =
+    problemId === null
+      ? await createProblem(values)
+      : await updateProblem(problemId, values);
+  if (result.ok) {
+    redirect(`/problems/${result.value.id.value}`);
+  }
+  if (result.error.code === "unauthenticated") {
+    redirect("/sign-in");
+  }
+  return { status: "failed", error: result.error };
+}
+
+export async function closeProblemAction(
+  problemId: string,
+): Promise<CloseProblemState> {
+  if (!readSupabaseConfig()) {
+    return { status: "failed", error: { code: "unavailable" } };
+  }
+  const result = await closeProblem(problemId);
+  if (result.ok) {
+    refresh();
+    return { status: "idle" };
+  }
+  if (result.error.code === "unauthenticated") {
+    redirect("/sign-in");
+  }
+  return { status: "failed", error: result.error };
+}

@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import {
+  browseInput,
+  problemInput,
+} from "../src/features/03-problems/schemas";
+
+const input = {
+  title: " Fix checkout ",
+  description: "One.\r\nTwo.",
+  doneWhen: "Works.",
+  rewardUsd: "100000",
+  category: "website",
+};
+
+describe("problem input", () => {
+  it("is trimmed, with plain line breaks and a numeric reward", () => {
+    expect(problemInput.parse(input)).toMatchObject({
+      title: "Fix checkout",
+      description: "One.\nTwo.",
+      rewardUsd: 100_000,
+    });
+  });
+
+  it.each([
+    { title: "a".repeat(121) },
+    { description: "\u0301\n\u0301" },
+    { doneWhen: "a\u202eb" },
+    { rewardUsd: "1.5" },
+    { rewardUsd: 0 },
+    { category: "" },
+  ])("is refused with %o", (change) => {
+    expect(problemInput.safeParse({ ...input, ...change }).success).toBe(false);
+  });
+});
+
+describe("browse filters", () => {
+  it("treat blank values as unset and refuse bad cursors", () => {
+    expect(browseInput.parse({ category: "", after: "" })).toEqual({});
+    expect(browseInput.safeParse({ after: "1),id" }).success).toBe(false);
+  });
+});

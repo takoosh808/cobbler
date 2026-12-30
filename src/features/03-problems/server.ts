@@ -1,0 +1,70 @@
+import "server-only";
+import { cache } from "react";
+import type { Page, Result } from "../../shared";
+import { withDeadline } from "../../shared/deadline";
+import {
+  createSessionClient,
+  requestClient,
+  requestUserId,
+} from "../../shared/supabase/server";
+import {
+  browseProblemsWith,
+  closeProblemWith,
+  createProblemWith,
+  getProblemWith,
+  listOwnProblemsWith,
+  updateProblemWith,
+  type BrowseProblemsError,
+  type CloseProblemError,
+  type CreateProblemError,
+  type GetProblemError,
+  type ListOwnProblemsError,
+  type Problem,
+  type UpdateProblemError,
+} from "./problems";
+
+export const getProblem = cache(
+  async (problemId: unknown): Promise<Result<Problem, GetProblemError>> =>
+    withDeadline(
+      getProblemWith(await requestClient(), problemId, requestUserId),
+    ),
+);
+
+export async function browseProblems(
+  input: unknown,
+): Promise<Result<Page<Problem>, BrowseProblemsError>> {
+  return withDeadline(
+    browseProblemsWith(await requestClient(), input, requestUserId),
+  );
+}
+
+export async function listOwnProblems(
+  input: unknown,
+): Promise<Result<Page<Problem>, ListOwnProblemsError>> {
+  return withDeadline(
+    listOwnProblemsWith(await requestClient(), input, requestUserId),
+  );
+}
+
+export async function createProblem(
+  input: unknown,
+): Promise<Result<Problem, CreateProblemError>> {
+  return withDeadline(createProblemWith(await createSessionClient(), input));
+}
+
+export async function updateProblem(
+  problemId: unknown,
+  input: unknown,
+): Promise<Result<Problem, UpdateProblemError>> {
+  return withDeadline(
+    updateProblemWith(await createSessionClient(), problemId, input),
+  );
+}
+
+export async function closeProblem(
+  problemId: unknown,
+): Promise<Result<Problem, CloseProblemError>> {
+  return withDeadline(
+    closeProblemWith(await createSessionClient(), problemId),
+  );
+}

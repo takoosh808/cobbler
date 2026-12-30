@@ -30,6 +30,7 @@ export { ConfirmLinkScreen } from "./confirm-screen";
 export { FinishAccountScreen } from "./finish-screen";
 export { SiteShell } from "./site-shell";
 export { getViewer, type Viewer } from "./viewer";
+export { getMember } from "./member";
 export {
   ForgotPasswordScreen,
   LinkErrorScreen,

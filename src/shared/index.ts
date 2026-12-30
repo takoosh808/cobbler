@@ -27,3 +27,20 @@ export function succeed<Value>(value: Value): Result<Value, never> {
 export function fail<Failure>(error: Failure): Result<never, Failure> {
   return { ok: false, error };
 }
+
+export interface Page<Item> {
+  readonly items: readonly Item[];
+  readonly next: string | null;
+}
+
+export interface Unauthenticated {
+  readonly code: "unauthenticated";
+}
+
+export interface Forbidden {
+  readonly code: "forbidden";
+}
+
+export interface NotFound {
+  readonly code: "not-found";
+}

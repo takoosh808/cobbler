@@ -5,7 +5,53 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "applications": {
+                  Row: {
+                    "created_at": string,"developer_id": string,"message": string,"ordinal": number,"problem_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"developer_id"?: string,"message": string,"ordinal"?: never,"problem_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"developer_id"?: string,"message"?: string,"ordinal"?: never,"problem_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "applications_developer_id_fkey"
+      columns: ["developer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"problems": {
+                  Row: {
+                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "problems_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "adult_confirmed_at": string,"bio": string,"created_at": string,"display_name": string,"id": string,"role": Database["public"]['Enums']["account_role"],"updated_at": string,"website_url": string | null
                   }
@@ -33,7 +79,7 @@ export type Database = {
                            }
           }
           Enums: {
-            "account_role": "business"|"developer"
+            "account_role": "business"|"developer","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -149,7 +195,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["business", "developer"]
+            "account_role": ["business", "developer"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"]
           }
         }
 } as const
