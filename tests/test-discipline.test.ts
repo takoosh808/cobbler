@@ -6,6 +6,11 @@ const root = path.resolve(import.meta.dirname, "..");
 const eslint = new ESLint({
   cwd: root,
   overrideConfigFile: path.join(root, "eslint.config.mjs"),
+  overrideConfig: {
+    languageOptions: {
+      parserOptions: { project: false, projectService: false },
+    },
+  },
   ruleFilter: ({ ruleId }) =>
     ruleId === "local/test-discipline" || ruleId === "max-lines",
 });
