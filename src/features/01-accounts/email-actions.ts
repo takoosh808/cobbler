@@ -20,7 +20,13 @@ export type EmailRequestState =
 export type NewPasswordState =
   | { readonly status: "idle" }
   | { readonly status: "changed" }
-  | { readonly status: "failed"; readonly error: CompletePasswordResetError };
+  | {
+      readonly status: "failed";
+      readonly error: Exclude<
+        CompletePasswordResetError,
+        { readonly code: "session-ended" }
+      >;
+    };
 
 export type ConfirmLinkState =
   | { readonly status: "idle" }
@@ -86,7 +92,11 @@ export async function completePasswordResetAction(
   const result = await completePasswordReset({
     password: formText(formData, "password"),
   });
-  return result.ok
-    ? { status: "changed" }
-    : { status: "failed", error: result.error };
+  if (result.ok) {
+    return { status: "changed" };
+  }
+  if (result.error.code === "session-ended") {
+    redirect(emailLinkDestinations.sessionEnded);
+  }
+  return { status: "failed", error: result.error };
 }

@@ -7,8 +7,8 @@ import {
   type Unavailable,
 } from "../../shared";
 import type { Client } from "../../shared/supabase/client";
-import { hasRecentEmailProof } from "./proof";
-import { rateLimitCodes } from "./rate-limits";
+import { setPasswordWith } from "./password";
+import { missingProof } from "./proof";
 import { completeAccountInput } from "./schemas";
 
 export type CompleteAccountField = keyof z.infer<typeof completeAccountInput>;
@@ -16,7 +16,9 @@ export type CompleteAccountField = keyof z.infer<typeof completeAccountInput>;
 export type CompleteAccountError =
   | InvalidInput<CompleteAccountField>
   | { readonly code: "proof-required" }
+  | { readonly code: "session-ended" }
   | { readonly code: "weak-password" }
+  | { readonly code: "rejected-password" }
   | { readonly code: "rate-limited" }
   | Unavailable;
 
@@ -27,23 +29,16 @@ async function choosePassword(
   client: Client,
   password: string,
 ): Promise<Result<null, CompleteAccountError>> {
-  const { error } = await client.auth.updateUser({ password });
-  const code = error?.code ?? "";
-  if (!error || code === "same_password") {
+  const chosen = await setPasswordWith(client, password);
+  if (chosen.ok || chosen.error.code === "same-password") {
     return succeed(null);
   }
-  if (code === "weak_password") {
-    return fail({ code: "weak-password" });
-  }
-  if (code === "reauthentication_needed") {
-    return fail({ code: "proof-required" });
-  }
-  return fail({
-    code: rateLimitCodes.has(code) ? "rate-limited" : "unavailable",
-  });
+  return chosen.error.code === "reauthentication-needed"
+    ? fail({ code: "proof-required" })
+    : fail({ code: chosen.error.code });
 }
 
-export async function completeAccountWith(
+async function attempt(
   client: Client,
   input: unknown,
 ): Promise<Result<null, CompleteAccountError>> {
@@ -54,8 +49,11 @@ export async function completeAccountWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  if (!(await hasRecentEmailProof(client))) {
-    return fail({ code: "proof-required" });
+  const missing = await missingProof(client);
+  if (missing) {
+    return fail({
+      code: missing === "no-proof" ? "proof-required" : "session-ended",
+    });
   }
   const { password, role, displayName } = parsed.data;
   const chosen = await choosePassword(client, password);
@@ -74,4 +72,15 @@ export async function completeAccountWith(
   return fail({
     code: error.code === notAllowed ? "proof-required" : "unavailable",
   });
+}
+
+export async function completeAccountWith(
+  client: Client,
+  input: unknown,
+): Promise<Result<null, CompleteAccountError>> {
+  const result = await attempt(client, input);
+  if (!result.ok && result.error.code === "session-ended") {
+    await client.auth.signOut({ scope: "local" });
+  }
+  return result;
 }

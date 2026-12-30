@@ -36,15 +36,30 @@ function normalizeLink(value: string): string {
   return plain ? new URL(value).href : "";
 }
 
+function linkProblem(link: string): string | null {
+  if (link === "") {
+    return badLink;
+  }
+  const labels = new URL(link).hostname.split(".");
+  if (labels.some((label) => label.startsWith("xn--"))) {
+    return "International domain names are not supported. Use a web address written in English letters.";
+  }
+  if (link.length > 200) {
+    return "That link is longer than 200 characters once special characters are encoded.";
+  }
+  return webAddress.test(link) ? null : badLink;
+}
+
 const websiteUrl = z
   .string()
   .trim()
   .transform((value) => (value === "" ? null : normalizeLink(value)))
-  .refine(
-    (value) =>
-      value === null || (value.length <= 200 && webAddress.test(value)),
-    badLink,
-  )
+  .superRefine((link, context) => {
+    const problem = link === null ? null : linkProblem(link);
+    if (problem) {
+      context.addIssue({ code: "custom", message: problem });
+    }
+  })
   .nullable();
 
 export const profileInput = z.object({ displayName, bio, websiteUrl });

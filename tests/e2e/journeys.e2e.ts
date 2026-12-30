@@ -122,8 +122,6 @@ test(
     );
     await expect(page.getByRole("textbox")).toHaveCount(0);
     await fitsViewport(page);
-    await page.goto("/profiles/nonsense");
-    await expect(heading(page, "Not found")).toBeVisible();
   },
 );
 

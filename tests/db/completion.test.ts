@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   administrator,
@@ -7,6 +8,13 @@ import {
   unfinished,
   visitor,
 } from "./stack";
+
+const config = readFileSync(
+  new URL("../../supabase/config.toml", import.meta.url),
+  "utf8",
+);
+const projectId = /^project_id = "([^"]+)"/m.exec(config)?.[1] ?? "";
+const database = `supabase_db_${projectId}`;
 
 type Unfinished = Awaited<ReturnType<typeof unfinished>>;
 
@@ -45,7 +53,7 @@ async function completeWithProofAged(seconds: number): Promise<string> {
   try {
     execFileSync(
       "docker",
-      ["exec", "-i", "supabase_db_cobbler", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1"],
+      ["exec", "-i", database, "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1"],
       { input: sql, stdio: ["pipe", "ignore", "pipe"] },
     );
     return "accepted";
@@ -95,9 +103,21 @@ describe("an account without a profile", () => {
 });
 
 describe("account rules in the database", () => {
-  it("keep a completed role", async () => {
+  it("end every other session and keep the role", async () => {
+    const other = visitor();
+    await other.auth.signInWithPassword({ email: account.email, password });
     expect(await refusal({})).toBe("accepted");
+    expect((await other.auth.refreshSession()).error).not.toBeNull();
     expect(await refusal({ new_role: "business" })).toBe("23505");
+  });
+
+  it("refuse a phone number", async () => {
+    const moved = await account.client.auth.updateUser({
+      phone: "+15555550123",
+    });
+    expect(moved.error).not.toBeNull();
+    const stored = await administrator().auth.admin.getUserById(account.id);
+    expect(stored.data.user?.phone ?? "").toBe("");
   });
 
   it("cap user metadata", async () => {

@@ -77,6 +77,24 @@ create trigger refuse_early_email_change
   when (new.email_change <> '' and new.email_change is distinct from old.email_change)
   execute function public.refuse_email_change_before_completion();
 
+create function public.refuse_phone_number()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  raise exception 'phone numbers are not used' using errcode = 'insufficient_privilege';
+end;
+$$;
+
+revoke execute on function public.refuse_phone_number() from public, anon, authenticated;
+
+create trigger refuse_auth_user_phone
+  before insert or update of phone, phone_change on auth.users
+  for each row
+  when (coalesce(new.phone, '') <> '' or coalesce(new.phone_change, '') <> '')
+  execute function public.refuse_phone_number();
+
 create function public.has_account()
 returns boolean
 language sql

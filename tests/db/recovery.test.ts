@@ -65,7 +65,10 @@ describe("password reset protection", () => {
   it("needs a session from an email link", async () => {
     const input = { password: replacement };
     const required = { ok: false, error: { code: "recovery-required" } };
-    expect(await completePasswordResetWith(visitor(), input)).toEqual(required);
+    expect(await completePasswordResetWith(visitor(), input)).toEqual({
+      ok: false,
+      error: { code: "session-ended" },
+    });
 
     const { email } = await member("business");
     const client = visitor();

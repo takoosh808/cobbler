@@ -128,6 +128,30 @@ describe("someone else signing up with your address first", () => {
   });
 });
 
+describe("losing the session to someone who knows an old password", () => {
+  it("is reported as a session that ended", async () => {
+    const chosen = { email: freshEmail(), password: "attacker password" };
+    const attacker = visitor();
+    await attacker.auth.signUp(chosen);
+    const victim = await unfinished(fetch, chosen.email);
+    await attacker.auth.signInWithPassword(chosen);
+    await attacker.auth.updateUser({ password: "another attacker password" });
+
+    expect(
+      await completeAccountWith(victim.client, {
+        password,
+        role: "developer",
+        displayName: "Victim",
+        confirmedAdult: true,
+      }),
+    ).toEqual({ ok: false, error: { code: "session-ended" } });
+    expect(await currentAccountWith(victim.client)).toEqual({
+      ok: true,
+      value: { state: "visitor" },
+    });
+  });
+});
+
 describe("a confirmed account that was never completed", () => {
   it("is completed from a password reset link", async () => {
     const { email } = await unfinished();

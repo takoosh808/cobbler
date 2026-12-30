@@ -4,9 +4,11 @@ Sign up, email confirmation, account completion, sign in, sign out, password rec
 
 Sign up takes only an email address and the age confirmation, and stores a random password. The emailed link leads to `/finish-account`, where the person who controls the mailbox chooses password, role and display name (`completion.ts`): the password is set through Auth, then `public.complete_account` checks it, requires email proof from the last 15 minutes, deletes every other session and creates the profile.
 
-A signed-in account without a profile is `unfinished` and has no access to data. Row level security also requires the session to still exist (`public.has_account`), so a revoked session loses access at once. Until then the database also refuses an email change.
+A signed-in account without a profile is `unfinished` and has no access to data. Row level security also requires the session to still exist (`public.has_account`), so a revoked session loses access at once. The database refuses any phone number, and an email change until the account is completed. Auth sends the email change mails before it saves, so an unfinished account can still make Auth mail a new address and the current one, within its rate limits; the links in those mails do not work.
 
-Email links: `app/auth/confirm` shows a button; only the POST behind it uses the token, then redirects to the paths in `destinations.ts`. The templates are in `supabase/templates/`. A new password can only be set within 15 minutes of using an email link (`proof.ts`, repeated in the migration).
+Email links: `app/auth/confirm` shows a button; only the POST behind it uses the token, then redirects to the paths in `destinations.ts`. The templates are in `supabase/templates/`. The app only sets a new password within 15 minutes of using an email link (`proof.ts`), and the database requires the same to complete an account. The Auth API itself does not apply that rule: any signed-in session can set a password there, and "Secure password change" only asks for reauthentication when the session is over 24 hours old.
+
+Passwords are at most 72 bytes. A password change in Auth ends the other sessions, so someone who loses their session this way is sent to `/forgot-password`.
 
 Account privacy: sign up, reset requests and confirmation resends answer the same whether or not the address is registered, and take at least one second.
 

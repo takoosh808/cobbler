@@ -14,7 +14,8 @@ import {
   type GetProfileError,
   type Profile,
 } from "../02-profiles/profiles";
-import { hasRecentEmailProof } from "./proof";
+import { setPasswordWith } from "./password";
+import { missingProof } from "./proof";
 import { rateLimitCodes } from "./rate-limits";
 import {
   emailInput,
@@ -93,6 +94,12 @@ export async function signUpWith(
   const code = error.code ?? "";
   if (revealsAccount(code, error.message)) {
     return succeed(null);
+  }
+  if (code === "validation_failed" || code === "email_address_invalid") {
+    return fail({
+      code: "invalid-input",
+      fields: { email: ["Enter a valid email address."] },
+    });
   }
   return fail({
     code: rateLimitCodes.has(code) ? "rate-limited" : "unavailable",
@@ -244,12 +251,14 @@ export type NewPasswordField = keyof z.infer<typeof newPasswordInput>;
 export type CompletePasswordResetError =
   | InvalidInput<NewPasswordField>
   | { readonly code: "recovery-required" }
+  | { readonly code: "session-ended" }
   | { readonly code: "same-password" }
   | { readonly code: "weak-password" }
+  | { readonly code: "rejected-password" }
   | { readonly code: "rate-limited" }
   | Unavailable;
 
-export async function completePasswordResetWith(
+async function changePassword(
   client: Client,
   input: unknown,
 ): Promise<Result<null, CompletePasswordResetError>> {
@@ -260,25 +269,28 @@ export async function completePasswordResetWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  if (!(await hasRecentEmailProof(client))) {
-    return fail({ code: "recovery-required" });
-  }
-  const { error } = await client.auth.updateUser(parsed.data);
-  if (error) {
-    const code = error.code ?? "";
-    if (code === "same_password") {
-      return fail({ code: "same-password" });
-    }
-    if (code === "weak_password") {
-      return fail({ code: "weak-password" });
-    }
-    if (code === "reauthentication_needed") {
-      return fail({ code: "recovery-required" });
-    }
+  const missing = await missingProof(client);
+  if (missing) {
     return fail({
-      code: rateLimitCodes.has(code) ? "rate-limited" : "unavailable",
+      code: missing === "no-proof" ? "recovery-required" : "session-ended",
     });
   }
-  const others = await client.auth.signOut({ scope: "others" });
-  return others.error ? fail({ code: "unavailable" }) : succeed(null);
+  const changed = await setPasswordWith(client, parsed.data.password);
+  if (changed.ok) {
+    return changed;
+  }
+  return changed.error.code === "reauthentication-needed"
+    ? fail({ code: "recovery-required" })
+    : fail({ code: changed.error.code });
+}
+
+export async function completePasswordResetWith(
+  client: Client,
+  input: unknown,
+): Promise<Result<null, CompletePasswordResetError>> {
+  const result = await changePassword(client, input);
+  if (!result.ok && result.error.code === "session-ended") {
+    await client.auth.signOut({ scope: "local" });
+  }
+  return result;
 }

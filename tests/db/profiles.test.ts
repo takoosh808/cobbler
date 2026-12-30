@@ -57,62 +57,64 @@ describe.each([
     expect(attempt.data).toEqual([]);
     expect(await stored(other().id)).toEqual(before);
   });
+});
 
+describe("any signed-in account", () => {
   it("ignores an account id smuggled into the input", async () => {
-    const before = await stored(other().id);
-    const result = await updateOwnProfileWith(own().client, {
+    const before = await stored(business.id);
+    const result = await updateOwnProfileWith(developer.client, {
       ...edit,
-      id: other().id,
-      accountId: other().id,
+      id: business.id,
+      accountId: business.id,
     });
-    expect(result).toMatchObject({ value: { accountId: { value: own().id } } });
-    expect(await stored(other().id)).toEqual(before);
+    expect(result).toMatchObject({ value: { accountId: { value: developer.id } } });
+    expect(await stored(business.id)).toEqual(before);
   });
 
   it("cannot change protected columns", async () => {
-    const before = await stored(own().id);
+    const before = await stored(developer.id);
     for (const change of [
-      { role: role === "business" ? "developer" : "business" } as const,
+      { role: "business" } as const,
       { id: "00000000-0000-4000-8000-000000000000" },
       { adult_confirmed_at: "2000-01-01T00:00:00Z" },
       { created_at: "2000-01-01T00:00:00Z" },
     ]) {
-      const attempt = await own()
+      const attempt = await developer
         .client.from("profiles")
         .update(change)
-        .eq("id", own().id);
+        .eq("id", developer.id);
       expect(attempt.error?.code).toBe("42501");
     }
-    expect(await stored(own().id)).toEqual(before);
+    expect(await stored(developer.id)).toEqual(before);
   });
 
   it("cannot insert, upsert or delete profiles", async () => {
-    const row = { id: other().id, role: "business", display_name: "X" } as const;
-    const before = await stored(other().id);
-    const profiles = () => own().client.from("profiles");
+    const row = { id: business.id, role: "business", display_name: "X" } as const;
+    const before = await stored(business.id);
+    const profiles = () => developer.client.from("profiles");
     expect((await profiles().insert(row)).error?.code).toBe("42501");
     expect((await profiles().upsert(row)).error?.code).toBe("42501");
-    expect((await profiles().delete().eq("id", other().id)).error?.code).toBe(
+    expect((await profiles().delete().eq("id", business.id)).error?.code).toBe(
       "42501",
     );
-    expect(await stored(other().id)).toEqual(before);
+    expect(await stored(business.id)).toEqual(before);
   });
 
   it("can read another profile without the age record", async () => {
-    expect(await getProfileWith(own().client, other().id)).toMatchObject({
+    expect(await getProfileWith(developer.client, business.id)).toMatchObject({
       ok: true,
-      value: { accountId: { value: other().id } },
+      value: { accountId: { value: business.id } },
     });
-    const age = await own()
+    const age = await developer
       .client.from("profiles")
       .select("adult_confirmed_at");
     expect(age.error?.code).toBe("42501");
   });
 
   it("cannot change its role through user metadata", async () => {
-    await own().client.auth.updateUser({ data: { role: "admin" } });
-    expect(await getOwnProfileWith(own().client)).toMatchObject({
-      value: { role },
+    await developer.client.auth.updateUser({ data: { role: "admin" } });
+    expect(await getOwnProfileWith(developer.client)).toMatchObject({
+      value: { role: "developer" },
     });
   });
 });

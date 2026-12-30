@@ -5,6 +5,7 @@ import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type { SignInError, SignUpError } from "./auth";
 import type { CompleteAccountError } from "./completion";
+import { emailLinkDestinations } from "./destinations";
 import { completeAccount, signIn, signOut, signUp } from "./server";
 
 export type SignUpState =
@@ -14,7 +15,13 @@ export type SignUpState =
 
 export type CompleteAccountState =
   | { readonly status: "idle" }
-  | { readonly status: "failed"; readonly error: CompleteAccountError };
+  | {
+      readonly status: "failed";
+      readonly error: Exclude<
+        CompleteAccountError,
+        { readonly code: "session-ended" }
+      >;
+    };
 
 export type SignInState =
   | { readonly status: "idle" }
@@ -54,10 +61,13 @@ export async function completeAccountAction(
     displayName: formText(formData, "displayName"),
     confirmedAdult: formData.get("confirmedAdult"),
   });
-  if (!result.ok) {
-    return { status: "failed", error: result.error };
+  if (result.ok) {
+    redirect("/profile");
   }
-  redirect("/profile");
+  if (result.error.code === "session-ended") {
+    redirect(emailLinkDestinations.sessionEnded);
+  }
+  return { status: "failed", error: result.error };
 }
 
 export async function signInAction(

@@ -9,6 +9,7 @@ import {
   signUpWith,
 } from "../src/features/01-accounts/auth";
 import { completeAccountWith } from "../src/features/01-accounts/completion";
+import { passwordFailure } from "../src/features/01-accounts/password";
 import {
   getProfileWith,
   updateOwnProfileWith,
@@ -60,6 +61,7 @@ describe("sign up and completion input", () => {
     ["confirmedAdult", { confirmedAdult: undefined }],
     ["password", { password: "a".repeat(7) }],
     ["password", { password: "a".repeat(73) }],
+    ["password", { password: "пароль".repeat(7) }],
     ["role", { role: "admin" }],
     ["displayName", { displayName: 5 }],
     ["displayName", { displayName: "\u0301" }],
@@ -86,11 +88,21 @@ describe("email and password requests", () => {
     expect(await resendConfirmationWith(offline, address)).toMatchObject(
       invalid,
     );
-    for (const password of ["a".repeat(7), "a".repeat(73)]) {
+    for (const password of ["a".repeat(7), "пароль".repeat(7)]) {
       expect(
         await completePasswordResetWith(offline, { password }),
       ).toMatchObject(invalid);
     }
+  });
+
+  it("report an Auth refusal as a refused password, not an outage", () => {
+    const refusal = { name: "AuthApiError", code: "validation_failed" };
+    expect(passwordFailure({ ...refusal, status: 422 })).toEqual({
+      code: "rejected-password",
+    });
+    expect(passwordFailure({ ...refusal, status: 500 })).toEqual({
+      code: "unavailable",
+    });
   });
 
   it("reject malformed email links", async () => {
@@ -162,6 +174,15 @@ describe("profile input", () => {
       profileInput.safeParse({ ...profile, websiteUrl }).success;
     expect(badLinks.filter(parses)).toEqual([]);
     expect(goodLinks.filter((link) => !parses(link))).toEqual([]);
+  });
+
+  it.each([
+    ["https://bücher.example", /International domain names/],
+    [`https://example.com/${"é".repeat(40)}`, /once special characters/],
+    ["http://example.com", /starts with https/],
+  ])("explains why %s is refused", (websiteUrl, message) => {
+    const result = profileInput.safeParse({ ...profile, websiteUrl });
+    expect(result.error?.issues[0]?.message).toMatch(message);
   });
 
   it("treats a malformed account id as not found", async () => {

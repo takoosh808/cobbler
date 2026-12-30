@@ -20,10 +20,9 @@ const formMessages: Readonly<Record<UpdateProfileError["code"], string>> = {
   unavailable: "We could not save your profile. Try again in a moment.",
 };
 
-const fieldMessages: Readonly<Record<ProfileField, string>> = {
+const fieldMessages: Readonly<Record<Exclude<ProfileField, "websiteUrl">, string>> = {
   displayName: "Enter a name of 1 to 80 characters, on one line.",
   bio: "Use at most 1000 characters.",
-  websiteUrl: "Enter a link that starts with https://, at most 200 characters.",
 };
 
 export function EditProfileForm({ profile }: { readonly profile: Profile }) {
@@ -31,7 +30,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
     status: "idle",
   });
   const error = state.status === "failed" ? state.error : undefined;
-  const errorsFor = (field: ProfileField) =>
+  const errorsFor = (field: keyof typeof fieldMessages) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
       : undefined;
@@ -66,7 +65,11 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
           hint="Optional. Must start with https://"
           defaultValue={profile.websiteUrl ?? ""}
           maxLength={200}
-          errors={errorsFor("websiteUrl")}
+          errors={
+            error?.code === "invalid-input"
+              ? error.fields.websiteUrl
+              : undefined
+          }
         />
         <FormStatus
           message={

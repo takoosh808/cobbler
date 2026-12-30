@@ -14,16 +14,16 @@ import { completeAccountAction } from "./actions";
 import type { Role } from "./auth";
 import type { CompleteAccountError, CompleteAccountField } from "./completion";
 
-const formMessages: Readonly<Record<CompleteAccountError["code"], string>> = {
+const formMessages: Readonly<Record<Exclude<CompleteAccountError["code"], "session-ended">, string>> = {
   "invalid-input": "Check the highlighted fields.",
   "proof-required": "To finish your account, open a fresh link from your email.",
   "weak-password": "That password is too easy to guess. Choose a stronger one.",
+  "rejected-password": "That password was not accepted. Choose a different one.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
   unavailable: "We could not create your account. Try again in a moment.",
 };
 
-const fieldMessages: Readonly<Record<CompleteAccountField, string>> = {
-  password: "Use 8 to 72 characters.",
+const fieldMessages: Readonly<Record<Exclude<CompleteAccountField, "password">, string>> = {
   role: "Choose business or developer.",
   displayName: "Enter a name of 1 to 80 visible characters, on one line.",
   confirmedAdult: "You must confirm that you are 18 or older.",
@@ -39,7 +39,7 @@ export function FinishAccountForm() {
     status: "idle",
   });
   const error = state.status === "failed" ? state.error : undefined;
-  const errorsFor = (field: CompleteAccountField) =>
+  const errorsFor = (field: keyof typeof fieldMessages) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
       : undefined;
@@ -77,11 +77,12 @@ export function FinishAccountForm() {
           name="password"
           label="Password"
           type="password"
-          hint="At least 8 characters."
+          hint="At least 8 characters. Very long passwords are refused: the limit is 72 bytes."
           autoComplete="new-password"
           minLength={8}
-          maxLength={72}
-          errors={errorsFor("password")}
+          errors={
+            error?.code === "invalid-input" ? error.fields.password : undefined
+          }
           required
         />
         <CheckboxField

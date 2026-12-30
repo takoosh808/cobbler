@@ -6,7 +6,15 @@ export const roles = Constants.public.Enums.account_role;
 
 const email = z.string().trim().pipe(z.email().max(254));
 
-const password = z.string().min(8).max(72);
+const passwordByteLimit = 72;
+
+const password = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .refine(
+    (value) => new TextEncoder().encode(value).length <= passwordByteLimit,
+    "That password is too long. Use at most 72 bytes: 72 English letters, or 36 Cyrillic ones.",
+  );
 
 const confirmedAdult = z.union([z.literal(true), z.literal("on")], {
   error: "You must confirm that you are 18 or older.",

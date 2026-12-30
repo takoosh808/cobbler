@@ -33,10 +33,21 @@ async function AccountServicePage({
 
 const signInPath: Route = "/sign-in";
 
-export function ForgotPasswordScreen() {
+export async function ForgotPasswordScreen({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ readonly reason?: string | string[] }>;
+}) {
+  const { reason } = await searchParams;
   return (
     <AccountServicePage title="Reset your password">
       <Card title="Reset your password" titleAs="h1">
+        {reason === "session-ended" ? (
+          <p>
+            You were signed out before finishing, possibly because the password
+            was changed somewhere else. Get a new link to continue.
+          </p>
+        ) : null}
         <p>Enter your email and we will send you a link.</p>
         <EmailRequestForm kind="reset" />
         <p>
