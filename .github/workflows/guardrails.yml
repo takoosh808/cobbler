@@ -46,4 +46,13 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - run: git fetch --no-tags --depth=1 origin "$HEAD_SHA"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - run: node scripts/check-files.mjs "$HEAD_SHA"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - run: node scripts/import-pr-sources.mjs "$HEAD_SHA"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       - run: node_modules/.bin/eslint . --max-warnings 0 --no-inline-config
