@@ -1,0 +1,296 @@
+import "server-only";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import {
+  ApplicationItem,
+  ApplicationList,
+  Card,
+  EmptyState,
+  Pagination,
+} from "../../shared/ui";
+import { getMember, SiteShell } from "../01-accounts";
+import {
+  CloseProblemForm,
+  formatDate,
+  formatReward,
+  getProblem,
+  PageNotice,
+  ProblemDetails,
+  type Problem,
+} from "../03-problems";
+import type { ListApplicantsError } from "./applications";
+import { ApplyForm } from "./apply-form";
+import { applicationLimits } from "./schemas";
+import {
+  getOwnApplication,
+  listApplicants,
+  listOwnApplications,
+} from "./server";
+
+type SearchParams = Promise<
+  Readonly<Record<string, string | readonly string[] | undefined>>
+>;
+
+function listFailure(error: ListApplicantsError): string {
+  switch (error.code) {
+    case "unauthenticated":
+      return redirect("/sign-in");
+    case "not-found":
+      return notFound();
+    case "invalid-input":
+      return "That page link is not valid.";
+    case "unavailable":
+      return "We could not load applications. Reload the page in a moment.";
+  }
+}
+
+async function OwnerSection({
+  problem,
+  after,
+}: {
+  readonly problem: Problem;
+  readonly after: unknown;
+}) {
+  const id = problem.id.value;
+  const result = await listApplicants(id, { after });
+  return (
+    <>
+      {problem.state.status === "open" ? (
+        <Card title="Manage">
+          <p>
+            <Link className="text-link" href={`/problems/${id}/edit`}>
+              Edit problem
+            </Link>
+          </p>
+          <CloseProblemForm problemId={id} />
+        </Card>
+      ) : null}
+      <h2>Applicants</h2>
+      {after ? (
+        <p>
+          <Link className="text-link" href={`/problems/${id}`}>
+            Back to newest
+          </Link>
+        </p>
+      ) : null}
+      {!result.ok ? (
+        <p>{listFailure(result.error)}</p>
+      ) : result.value.items.length === 0 ? (
+        <EmptyState
+          title={after ? "Nothing on this page" : "No applicants yet"}
+          titleAs="h3"
+        >
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : "Applications from developers will show here."}
+        </EmptyState>
+      ) : (
+        <>
+          <ApplicationList>
+            {result.value.items.map((applicant) => (
+              <ApplicationItem
+                key={applicant.developerId.value}
+                heading={
+                  <Link href={`/profiles/${applicant.developerId.value}`}>
+                    {applicant.developerName}
+                  </Link>
+                }
+                meta={`Applied ${formatDate(applicant.appliedAt)}`}
+              >
+                {applicant.message}
+              </ApplicationItem>
+            ))}
+          </ApplicationList>
+          <Pagination
+            nextHref={
+              result.value.next === null
+                ? undefined
+                : `/problems/${id}?after=${result.value.next}`
+            }
+          />
+        </>
+      )}
+    </>
+  );
+}
+
+async function DeveloperSection({ problem }: { readonly problem: Problem }) {
+  const result = await getOwnApplication(problem.id.value);
+  if (!result.ok) {
+    switch (result.error.code) {
+      case "unauthenticated":
+        return redirect("/sign-in");
+      case "not-found":
+        return notFound();
+      case "unavailable":
+        return (
+          <Card title="Your application">
+            <p>We could not check your application. Reload the page.</p>
+          </Card>
+        );
+    }
+  }
+  if (result.value) {
+    return (
+      <Card title="Your application">
+        <p className="application__message">{result.value.message}</p>
+        <p className="meta">You applied {formatDate(result.value.appliedAt)}.</p>
+        <p>
+          <Link className="text-link" href="/applications">
+            See all your applications
+          </Link>
+        </p>
+      </Card>
+    );
+  }
+  return problem.state.status === "open" ? (
+    <ApplyForm
+      problemId={problem.id.value}
+      maxLength={applicationLimits.message}
+    />
+  ) : (
+    <Card title="Apply">
+      <p>This problem is closed to new applications.</p>
+    </Card>
+  );
+}
+
+export async function ProblemScreen({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ readonly problemId: string }>;
+  readonly searchParams: SearchParams;
+}) {
+  const member = await getMember();
+  if (!member) {
+    return (
+      <PageNotice
+        title="Problem"
+        message="Problems are not available right now."
+      />
+    );
+  }
+  const { problemId } = await params;
+  const found = await getProblem(problemId);
+  if (!found.ok) {
+    switch (found.error.code) {
+      case "unauthenticated":
+        return redirect("/sign-in");
+      case "not-found":
+        return notFound();
+      case "unavailable":
+        return (
+          <PageNotice
+            title="Problem"
+            message="We could not load this problem. Reload the page in a moment."
+          />
+        );
+    }
+  }
+  const problem = found.value;
+  const { after } = await searchParams;
+  return (
+    <SiteShell>
+      <ProblemDetails problem={problem} />
+      {problem.businessId.value === member.id.value ? (
+        <OwnerSection problem={problem} after={after} />
+      ) : null}
+      {member.role === "developer" ? (
+        <DeveloperSection problem={problem} />
+      ) : null}
+    </SiteShell>
+  );
+}
+
+export async function OwnApplicationsScreen({
+  searchParams,
+}: {
+  readonly searchParams: SearchParams;
+}) {
+  const title = "My applications";
+  const member = await getMember();
+  if (!member) {
+    return (
+      <PageNotice
+        title={title}
+        message="Applications are not available right now."
+      />
+    );
+  }
+  if (member.role !== "developer") {
+    return (
+      <PageNotice
+        title={title}
+        message="Only developer accounts apply to problems."
+        link={{ href: "/my-problems", label: "Go to my problems" }}
+      />
+    );
+  }
+  const { after } = await searchParams;
+  const result = await listOwnApplications({ after });
+  if (!result.ok) {
+    return (
+      <PageNotice
+        title={title}
+        message={listFailure(result.error)}
+        currentPath="/applications"
+        link={{ href: "/applications", label: "Show my newest applications" }}
+      />
+    );
+  }
+  const { items, next } = result.value;
+  return (
+    <SiteShell currentPath="/applications">
+      <h1>{title}</h1>
+      {after ? (
+        <p>
+          <Link className="text-link" href="/applications">
+            Back to newest
+          </Link>
+        </p>
+      ) : null}
+      {items.length === 0 ? (
+        <EmptyState
+          title={after ? "Nothing on this page" : "No applications yet"}
+          action={
+            after ? undefined : (
+              <Link className="text-link" href="/problems">
+                Browse open problems
+              </Link>
+            )
+          }
+        >
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : undefined}
+        </EmptyState>
+      ) : (
+        <ApplicationList>
+          {items.map((application) => (
+            <ApplicationItem
+              key={application.problemId.value}
+              headingAs="h2"
+              heading={
+                <Link href={`/problems/${application.problemId.value}`}>
+                  {application.problem.title}
+                </Link>
+              }
+              status={
+                application.problem.state.status === "open"
+                  ? { tone: "open", label: "Problem open" }
+                  : { tone: "closed", label: "Problem closed" }
+              }
+              meta={`${formatReward(application.problem.rewardUsd)} · Applied ${formatDate(application.appliedAt)}`}
+            >
+              {application.message}
+            </ApplicationItem>
+          ))}
+        </ApplicationList>
+      )}
+      <Pagination
+        nextHref={next === null ? undefined : `/applications?after=${next}`}
+      />
+    </SiteShell>
+  );
+}

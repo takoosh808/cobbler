@@ -4,11 +4,14 @@ import {
   succeed,
   type Id,
   type InvalidInput,
+  type NotFound,
   type Result,
+  type Unauthenticated,
   type Unavailable,
 } from "../../shared";
 import { Constants } from "../../shared/database.types";
 import type { Client } from "../../shared/supabase/client";
+import { signedInId } from "../../shared/supabase/signed-in";
 import { findUserId, type FindUserId } from "../../shared/supabase/user";
 import type { Role } from "../01-accounts/auth";
 import { accountIdInput, profileInput } from "./schemas";
@@ -23,13 +26,7 @@ export interface Profile {
 
 export type ProfileField = keyof z.infer<typeof profileInput>;
 
-export interface Unauthenticated {
-  readonly code: "unauthenticated";
-}
-
-export interface NotFound {
-  readonly code: "not-found";
-}
+export type { NotFound, Unauthenticated };
 
 export type GetProfileError = Unauthenticated | NotFound | Unavailable;
 
@@ -66,19 +63,6 @@ function toProfile(response: {
     return fail({ code: "unavailable" });
   }
   return parsed.data ? succeed(parsed.data) : fail({ code: "not-found" });
-}
-
-async function signedInId(
-  client: Client,
-  findUser: FindUserId,
-): Promise<Result<string, Unauthenticated | Unavailable>> {
-  const user = await findUser(client);
-  if (!user.ok) {
-    return user;
-  }
-  return user.value === null
-    ? fail({ code: "unauthenticated" })
-    : succeed(user.value);
 }
 
 async function readProfile(client: Client, id: string) {
@@ -121,7 +105,7 @@ export async function updateOwnProfileWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const id = await signedInId(client, findUserId);
+  const id = await signedInId(client);
   if (!id.ok) {
     return id;
   }

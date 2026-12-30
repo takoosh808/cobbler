@@ -3,6 +3,8 @@ import {
   hasInvisible,
   hasInvisibleBeyondLayout,
   hasVisibleBase,
+  hiddenCharacterRule,
+  withoutJoiners,
 } from "./characters";
 
 const invisible = "Remove invisible or control characters.";
@@ -19,7 +21,10 @@ const bio = z
   .string()
   .trim()
   .max(1000)
-  .refine((value) => !hasInvisibleBeyondLayout(value), invisible);
+  .refine(
+    (value) => !hasInvisibleBeyondLayout(withoutJoiners(value)),
+    hiddenCharacterRule,
+  );
 
 const webAddress = new RegExp(
   "^https://(?:(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?!xn--)[a-z][a-z0-9-]{0,61}[a-z0-9](?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][!-~]*)?$",

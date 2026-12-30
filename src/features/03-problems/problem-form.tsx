@@ -1,0 +1,139 @@
+"use client";
+
+import type { Route } from "next";
+import Link from "next/link";
+import {
+  Button,
+  Card,
+  FormError,
+  SelectField,
+  TextAreaField,
+  TextField,
+  type SelectOption,
+} from "../../shared/ui";
+import { useFormAction } from "../../shared/use-form-action";
+import { hiddenCharacterRule } from "../02-profiles/characters";
+import { saveProblemAction, type ProblemFormState } from "./actions";
+import type { ProblemField, UpdateProblemError } from "./problems";
+import type { problemLimits } from "./schemas";
+
+type SaveError = Extract<ProblemFormState, { status: "failed" }>["error"];
+
+const formMessages: Readonly<
+  Record<SaveError["code"] | UpdateProblemError["code"], string>
+> = {
+  "invalid-input": "Check the highlighted fields.",
+  unauthenticated: "You are signed out. Sign in, then try again.",
+  forbidden: "Only business accounts can post problems.",
+  "not-found": "We could not find that problem among yours.",
+  "problem-closed": "This problem is closed and can no longer be edited.",
+  unavailable: "We could not save the problem. Try again in a moment.",
+};
+
+export interface ProblemFormValues {
+  readonly title: string;
+  readonly description: string;
+  readonly doneWhen: string;
+  readonly rewardUsd: number;
+  readonly category: string;
+}
+
+export function ProblemForm<Path extends string>({
+  heading,
+  submitLabel,
+  problemId,
+  values,
+  categories,
+  limits,
+  backHref,
+  backLabel,
+}: {
+  readonly heading: string;
+  readonly submitLabel: string;
+  readonly problemId: string | null;
+  readonly values?: ProblemFormValues;
+  readonly categories: readonly SelectOption[];
+  readonly limits: typeof problemLimits;
+  readonly backHref: Route<Path>;
+  readonly backLabel: string;
+}) {
+  const { state, pending, form } = useFormAction(
+    saveProblemAction.bind(null, problemId),
+    { status: "idle" },
+  );
+  const error = state.status === "failed" ? state.error : undefined;
+  const fieldMessages: Readonly<Record<ProblemField, string>> = {
+    title: `Enter a title of up to ${String(limits.title)} visible characters, on one line. ${hiddenCharacterRule}`,
+    description: `Describe the problem in up to ${String(limits.description)} visible characters. ${hiddenCharacterRule}`,
+    doneWhen: `Say when it is done in up to ${String(limits.doneWhen)} visible characters. ${hiddenCharacterRule}`,
+    rewardUsd: `Enter a whole number of dollars from ${String(limits.minRewardUsd)} to ${String(limits.maxRewardUsd)}.`,
+    category: "Choose a category.",
+  };
+  const errorsFor = (field: ProblemField) =>
+    error?.code === "invalid-input" && error.fields[field]
+      ? [fieldMessages[field]]
+      : undefined;
+
+  return (
+    <Card title={heading} titleAs="h1">
+      <FormError message={error && formMessages[error.code]} />
+      <form {...form} className="form">
+        <TextField
+          name="title"
+          label="Title"
+          defaultValue={values?.title}
+          maxLength={limits.title}
+          errors={errorsFor("title")}
+          required
+        />
+        <TextAreaField
+          name="description"
+          label="Description"
+          hint="What is wrong, and what a developer needs to know."
+          defaultValue={values?.description}
+          maxLength={limits.description}
+          errors={errorsFor("description")}
+          required
+        />
+        <TextAreaField
+          name="doneWhen"
+          label="Done when"
+          hint="How you will know the problem is solved."
+          defaultValue={values?.doneWhen}
+          maxLength={limits.doneWhen}
+          errors={errorsFor("doneWhen")}
+          required
+        />
+        <TextField
+          name="rewardUsd"
+          label="Reward in US dollars"
+          type="number"
+          inputMode="numeric"
+          min={limits.minRewardUsd}
+          max={limits.maxRewardUsd}
+          step={1}
+          defaultValue={values?.rewardUsd}
+          errors={errorsFor("rewardUsd")}
+          required
+        />
+        <SelectField
+          name="category"
+          label="Category"
+          options={categories}
+          placeholder="Choose a category"
+          defaultValue={values?.category}
+          errors={errorsFor("category")}
+          required
+        />
+        <Button type="submit" pending={pending}>
+          {submitLabel}
+        </Button>
+      </form>
+      <p>
+        <Link className="text-link" href={backHref}>
+          {backLabel}
+        </Link>
+      </p>
+    </Card>
+  );
+}

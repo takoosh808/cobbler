@@ -4,7 +4,7 @@ export type ButtonProps = Omit<
   ComponentPropsWithoutRef<"button">,
   "className"
 > & {
-  readonly variant?: "primary" | "secondary";
+  readonly variant?: "primary" | "secondary" | "danger";
   readonly pending?: boolean;
 };
 

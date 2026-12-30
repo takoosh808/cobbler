@@ -63,3 +63,14 @@ const visibleBase = /[^\p{M}\p{Zs}]/u;
 export function hasVisibleBase(value: string): boolean {
   return visibleBase.test(value);
 }
+
+export const hiddenCharacterRule =
+  "Hidden characters, such as zero-width spaces, text direction controls and control characters, are not allowed.";
+
+const attachedJoiner = /(\S)(?:\uFE0F?[\u200C\u200D]|\uFE0F)/gu;
+
+export function withoutJoiners(value: string): string {
+  return value.replace(attachedJoiner, (match: string, base: string) =>
+    isInvisible(base.codePointAt(0) ?? 0) ? match : base,
+  );
+}

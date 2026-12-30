@@ -37,3 +37,21 @@ export const badLinks = [
   "http://example.com",
   "javascript:alert(1)",
 ];
+
+export const joinedText = [
+  "Broken \u2764\ufe0f \u26a0\ufe0f",
+  "\u{1f468}\u200d\u{1f469}\u200d\u{1f467}",
+  "\u{1f3f3}\ufe0f\u200d\u{1f308}",
+  "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645",
+  "\u0915\u094d\u200d\u0937",
+];
+
+export const strayJoiners = [
+  "\u200d",
+  "a \u200d",
+  "a\u200d\u200d",
+  "a\ufe0f\ufe0f",
+  "\u202e\u200da",
+  "\u200b\ufe0fa",
+  "\u0301\u200c",
+];
