@@ -144,3 +144,4 @@ export default defineConfig(
     rules: { "local/import-boundary": "error" },
   },
 );
+
