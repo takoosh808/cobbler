@@ -29,5 +29,8 @@ export async function applyAction(
   if (result.error.code === "unauthenticated") {
     redirect("/sign-in");
   }
+  if (result.error.code === "problem-closed") {
+    refresh();
+  }
   return { status: "failed", error: result.error };
 }

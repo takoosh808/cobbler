@@ -74,7 +74,8 @@ describe("database constraints", () => {
       await unexpected(
         storable,
         (code) => ({ bio: `a${String.fromCodePoint(code)}b` }),
-        (code) => (layout.includes(code) ? "accepted" : "23514"),
+        (code) =>
+          layout.includes(code) || code === 0xfe0f ? "accepted" : "23514",
       ),
     ).toEqual([]);
   });

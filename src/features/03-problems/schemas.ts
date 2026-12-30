@@ -5,6 +5,8 @@ import {
   hasInvisible,
   hasInvisibleBeyondLayout,
   hasVisibleBase,
+  hiddenCharacterRule,
+  withoutJoiners,
 } from "../02-profiles/characters";
 
 export const problemCategories = Constants.public.Enums.problem_category;
@@ -17,7 +19,6 @@ export const problemLimits = {
   maxRewardUsd: 100_000,
 } as const;
 
-const invisible = "Remove invisible or control characters.";
 const blank = "Include at least one visible character.";
 
 const singleLine = (max: number) =>
@@ -26,8 +27,11 @@ const singleLine = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .refine((value) => !hasInvisible(value), invisible)
-    .refine(hasVisibleBase, blank);
+    .refine(
+      (value) => !hasInvisible(withoutJoiners(value)),
+      hiddenCharacterRule,
+    )
+    .refine((value) => hasVisibleBase(withoutJoiners(value)), blank);
 
 export const paragraph = (max: number) =>
   z
@@ -36,8 +40,11 @@ export const paragraph = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .refine((value) => !hasInvisibleBeyondLayout(value), invisible)
-    .refine((value) => /[^\p{M}\s]/u.test(value), blank);
+    .refine(
+      (value) => !hasInvisibleBeyondLayout(withoutJoiners(value)),
+      hiddenCharacterRule,
+    )
+    .refine((value) => /[^\p{M}\s]/u.test(withoutJoiners(value)), blank);
 
 const reward = z
   .union([

@@ -51,6 +51,9 @@ export async function saveProblemAction(
   if (result.error.code === "unauthenticated") {
     redirect("/sign-in");
   }
+  if (result.error.code === "problem-closed") {
+    refresh();
+  }
   return { status: "failed", error: result.error };
 }
 
@@ -64,6 +67,9 @@ export async function closeProblemAction(
   if (result.ok) {
     refresh();
     return { status: "idle" };
+  }
+  if (result.error.code === "problem-closed") {
+    refresh();
   }
   if (result.error.code === "unauthenticated") {
     redirect("/sign-in");

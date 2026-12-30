@@ -12,6 +12,7 @@ import {
   type SelectOption,
 } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
+import { hiddenCharacterRule } from "../02-profiles/characters";
 import { saveProblemAction, type ProblemFormState } from "./actions";
 import type { ProblemField, UpdateProblemError } from "./problems";
 import type { problemLimits } from "./schemas";
@@ -62,9 +63,9 @@ export function ProblemForm<Path extends string>({
   );
   const error = state.status === "failed" ? state.error : undefined;
   const fieldMessages: Readonly<Record<ProblemField, string>> = {
-    title: `Enter a title of up to ${String(limits.title)} visible characters, on one line.`,
-    description: `Describe the problem in up to ${String(limits.description)} visible characters.`,
-    doneWhen: `Say when it is done in up to ${String(limits.doneWhen)} visible characters.`,
+    title: `Enter a title of up to ${String(limits.title)} visible characters, on one line. ${hiddenCharacterRule}`,
+    description: `Describe the problem in up to ${String(limits.description)} visible characters. ${hiddenCharacterRule}`,
+    doneWhen: `Say when it is done in up to ${String(limits.doneWhen)} visible characters. ${hiddenCharacterRule}`,
     rewardUsd: `Enter a whole number of dollars from ${String(limits.minRewardUsd)} to ${String(limits.maxRewardUsd)}.`,
     category: "Choose a category.",
   };

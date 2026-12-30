@@ -143,7 +143,7 @@ describe("profile input", () => {
       (code) =>
         profileInput.safeParse({ ...profile, displayName: around(code) })
           .success ||
-        (![0x9, 0xa, 0xd].includes(code) &&
+        (![0x9, 0xa, 0xd, 0xfe0f].includes(code) &&
           profileInput.safeParse({ ...profile, bio: around(code) }).success),
     );
     expect(accepted).toEqual([]);

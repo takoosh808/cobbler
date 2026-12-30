@@ -5,6 +5,7 @@ import {
   createProblemWith,
   listOwnProblemsWith,
 } from "../../src/features/03-problems/problems";
+import { joinedText, strayJoiners } from "../fixtures";
 import { member, runSql, unfinished, visitor } from "./stack";
 
 type Account = Awaited<ReturnType<typeof member>>;
@@ -80,6 +81,32 @@ describe("posting a problem", () => {
         .insert({ ...row, ...change });
       if (error?.code !== "23514") {
         wrong.push(change);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("accepts joined emoji and scripts but no stray joiners", async () => {
+    const wrong: string[] = [];
+    for (const [texts, expected] of [
+      [joinedText, undefined],
+      [strayJoiners, "23514"],
+    ] as const) {
+      for (const text of texts) {
+        const posted = await business.client
+          .from("problems")
+          .insert({ ...row, title: text, description: text });
+        const bio = await business.client
+          .from("profiles")
+          .update({ bio: text })
+          .eq("id", business.id);
+        const bare = text === "\u0301\u200c";
+        if (
+          posted.error?.code !== expected ||
+          bio.error?.code !== (bare ? undefined : expected)
+        ) {
+          wrong.push(text);
+        }
       }
     }
     expect(wrong).toEqual([]);

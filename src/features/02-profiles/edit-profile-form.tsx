@@ -10,6 +10,7 @@ import {
   TextField,
 } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
+import { hiddenCharacterRule } from "./characters";
 import { updateProfileAction } from "./actions";
 import type { Profile, ProfileField, UpdateProfileError } from "./profiles";
 
@@ -22,7 +23,7 @@ const formMessages: Readonly<Record<UpdateProfileError["code"], string>> = {
 
 const fieldMessages: Readonly<Record<Exclude<ProfileField, "websiteUrl">, string>> = {
   displayName: "Enter a name of 1 to 80 characters, on one line.",
-  bio: "Use at most 1000 characters.",
+  bio: `Use at most 1000 characters. ${hiddenCharacterRule}`,
 };
 
 export function EditProfileForm({ profile }: { readonly profile: Profile }) {

@@ -3,6 +3,7 @@ import {
   browseInput,
   problemInput,
 } from "../src/features/03-problems/schemas";
+import { joinedText, strayJoiners } from "./fixtures";
 
 const input = {
   title: " Fix checkout ",
@@ -30,6 +31,16 @@ describe("problem input", () => {
     { category: "" },
   ])("is refused with %o", (change) => {
     expect(problemInput.safeParse({ ...input, ...change }).success).toBe(false);
+  });
+});
+
+describe("joiners and variation selectors", () => {
+  const parses = (description: string) =>
+    problemInput.safeParse({ ...input, description }).success;
+
+  it("are accepted only after a visible character", () => {
+    expect(joinedText.filter((text) => !parses(text))).toEqual([]);
+    expect(strayJoiners.filter(parses)).toEqual([]);
   });
 });
 

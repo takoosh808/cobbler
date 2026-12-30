@@ -2,6 +2,7 @@
 
 import { Button, Card, FormError, TextAreaField } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
+import { hiddenCharacterRule } from "../02-profiles/characters";
 import { applyAction } from "./actions";
 import type { ApplyError } from "./applications";
 
@@ -40,7 +41,7 @@ export function ApplyForm({
           errors={
             error?.code === "invalid-input" && error.fields.message
               ? [
-                  `Write a message of up to ${String(maxLength)} visible characters.`,
+                  `Write a message of up to ${String(maxLength)} visible characters. ${hiddenCharacterRule}`,
                 ]
               : undefined
           }

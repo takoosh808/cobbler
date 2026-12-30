@@ -42,6 +42,8 @@ function nav(page: Page, name: string) {
 
 test("a business posts, edits and closes its own problem", async ({
   page,
+  context,
+  browser,
 }) => {
   const title = newTitle();
   await register(page, newPerson("business"));
@@ -59,6 +61,13 @@ test("a business posts, edits and closes its own problem", async ({
   await expect(heading(page, `${title} today`)).toBeVisible();
   await expect(page.getByText("$250")).toBeVisible();
 
+  const staleEdit = await context.newPage();
+  await staleEdit.goto(`${page.url()}/edit`);
+  const developerContext = await browser.newContext();
+  const developer = await developerContext.newPage();
+  await register(developer, newPerson("developer"));
+  await developer.goto(page.url());
+
   await page.getByText("Close problem").click();
   await fitsViewport(page);
   await page.getByRole("button", { name: "Close for good" }).click();
@@ -66,10 +75,18 @@ test("a business posts, edits and closes its own problem", async ({
   await expect(page.getByRole("link", { name: "Edit problem" })).toHaveCount(
     0,
   );
-  await page.goto(`${page.url()}/edit`);
+  await staleEdit.getByRole("button", { name: "Save changes" }).click();
   await expect(
-    page.getByText("This problem is closed and can no longer be edited."),
+    staleEdit.getByText("This problem is closed and can no longer be edited."),
   ).toBeVisible();
+  await expect(staleEdit.getByLabel("Title")).toHaveCount(0);
+
+  await apply(developer, "Too late.");
+  await expect(developer.getByText(/^Closed /)).toBeVisible();
+  await expect(
+    developer.getByRole("button", { name: "Send application" }),
+  ).toHaveCount(0);
+  await developerContext.close();
 });
 
 test("a developer filters open problems and applies once", async ({
