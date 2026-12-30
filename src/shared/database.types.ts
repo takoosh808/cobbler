@@ -31,16 +31,86 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"problems": {
+                },"completed_jobs": {
                   Row: {
-                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"summary": string | null,"title": string,"updated_at": string
+                    "business_id": string,"completed_at": string,"developer_id": string,"ordinal": number,"problem_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"summary"?: never,"title": string,"updated_at"?: string
+                    "business_id": string,"completed_at"?: string,"developer_id": string,"ordinal"?: never,"problem_id": string
                   }
                   Update: {
-                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"summary"?: never,"title"?: string,"updated_at"?: string
+                    "business_id"?: string,"completed_at"?: string,"developer_id"?: string,"ordinal"?: never,"problem_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "completed_jobs_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "completed_jobs_developer_id_fkey"
+      columns: ["developer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "completed_jobs_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: true
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "business_confirmed_at": string | null,"business_id": string,"completed_at": string | null,"developer_confirmed_at": string | null,"developer_id": string,"feedback": string | null,"id": string,"ordinal": number,"picked_at": string,"problem_id": string,"revision": number,"state": Database["public"]['Enums']["job_state"],"submission_link": string | null,"submission_notes": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_confirmed_at"?: string | null,"business_id": string,"completed_at"?: string | null,"developer_confirmed_at"?: string | null,"developer_id": string,"feedback"?: string | null,"id"?: string,"ordinal"?: never,"picked_at"?: string,"problem_id": string,"revision"?: number,"state"?: Database["public"]['Enums']["job_state"],"submission_link"?: string | null,"submission_notes"?: string | null
+                  }
+                  Update: {
+                    "business_confirmed_at"?: string | null,"business_id"?: string,"completed_at"?: string | null,"developer_confirmed_at"?: string | null,"developer_id"?: string,"feedback"?: string | null,"id"?: string,"ordinal"?: never,"picked_at"?: string,"problem_id"?: string,"revision"?: number,"state"?: Database["public"]['Enums']["job_state"],"submission_link"?: string | null,"submission_notes"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "jobs_developer_id_fkey"
+      columns: ["developer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "jobs_picked_applicant_fkey"
+      columns: ["problem_id","developer_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["problem_id","developer_id"]
+    },{
+      foreignKeyName: "jobs_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: true
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"problems": {
+                  Row: {
+                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"summary": string | null,"taken": boolean,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"summary"?: never,"taken"?: boolean,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"summary"?: never,"taken"?: boolean,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -71,15 +141,136 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "complete_account":
+            "accept_work":
+{ Args: { "seen_revision": number,"target_job": string }; Returns: {
+              "business_confirmed_at": string | null,
+"business_id": string,
+"completed_at": string | null,
+"developer_confirmed_at": string | null,
+"developer_id": string,
+"feedback": string | null,
+"id": string,
+"ordinal": number,
+"picked_at": string,
+"problem_id": string,
+"revision": number,
+"state": Database["public"]['Enums']["job_state"],
+"submission_link": string | null,
+"submission_notes": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"complete_account":
 { Args: { "confirmed_adult": boolean,"new_display_name": string,"new_password": string,"new_role": Database["public"]['Enums']["account_role"] }; Returns: undefined
                            },
+"confirm_payment":
+{ Args: { "target_job": string }; Returns: {
+              "business_confirmed_at": string | null,
+"business_id": string,
+"completed_at": string | null,
+"developer_confirmed_at": string | null,
+"developer_id": string,
+"feedback": string | null,
+"id": string,
+"ordinal": number,
+"picked_at": string,
+"problem_id": string,
+"revision": number,
+"state": Database["public"]['Enums']["job_state"],
+"submission_link": string | null,
+"submission_notes": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "has_account":
 { Args: Record<PropertyKey, never>; Returns: boolean
-                           }
+                           },
+"pick_developer":
+{ Args: { "target_developer": string,"target_problem": string }; Returns: {
+              "business_confirmed_at": string | null,
+"business_id": string,
+"completed_at": string | null,
+"developer_confirmed_at": string | null,
+"developer_id": string,
+"feedback": string | null,
+"id": string,
+"ordinal": number,
+"picked_at": string,
+"problem_id": string,
+"revision": number,
+"state": Database["public"]['Enums']["job_state"],
+"submission_link": string | null,
+"submission_notes": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"refuse_job_change":
+{ Args: { "actor"?: Database["public"]['Enums']["account_role"],"target_job": string }; Returns: undefined
+                           },
+"request_changes":
+{ Args: { "note": string,"seen_revision": number,"target_job": string }; Returns: {
+              "business_confirmed_at": string | null,
+"business_id": string,
+"completed_at": string | null,
+"developer_confirmed_at": string | null,
+"developer_id": string,
+"feedback": string | null,
+"id": string,
+"ordinal": number,
+"picked_at": string,
+"problem_id": string,
+"revision": number,
+"state": Database["public"]['Enums']["job_state"],
+"submission_link": string | null,
+"submission_notes": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"require_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"submit_work":
+{ Args: { "link": string,"notes": string,"target_job": string }; Returns: {
+              "business_confirmed_at": string | null,
+"business_id": string,
+"completed_at": string | null,
+"developer_confirmed_at": string | null,
+"developer_id": string,
+"feedback": string | null,
+"id": string,
+"ordinal": number,
+"picked_at": string,
+"problem_id": string,
+"revision": number,
+"state": Database["public"]['Enums']["job_state"],
+"submission_link": string | null,
+"submission_notes": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
-            "account_role": "business"|"developer","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other"
+            "account_role": "business"|"developer","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -195,7 +386,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["business", "developer"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"]
+            "account_role": ["business", "developer"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"]
           }
         }
 } as const

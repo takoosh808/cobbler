@@ -7,4 +7,9 @@ export type {
   UpdateProfileError,
 } from "./profiles";
 export { getOwnProfile, getProfile, updateOwnProfile } from "./server";
-export { EditProfileScreen, OwnProfileScreen, ProfileScreen } from "./screens";
+export {
+  EditProfileScreen,
+  OwnProfileScreen,
+  ProfileScreen,
+  type ProfileHistory,
+} from "./screens";

@@ -201,7 +201,10 @@ export async function OwnProblemsScreen({
               status={
                 problem.state.status === "open"
                   ? { tone: "open", label: "Open" }
-                  : { tone: "closed", label: "Closed" }
+                  : {
+                      tone: "closed",
+                      label: problem.state.taken ? "Taken" : "Closed",
+                    }
               }
               summary={problem.summary}
               meta={problemMeta(problem, false)}
@@ -282,7 +285,11 @@ export async function EditProblemScreen({
     return (
       <PageNotice
         title={title}
-        message="This problem is closed and can no longer be edited."
+        message={
+          problem.state.taken
+            ? "This problem is taken and can no longer be edited."
+            : "This problem is closed and can no longer be edited."
+        }
         link={{ href: back, label: "Back to the problem" }}
       />
     );

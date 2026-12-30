@@ -27,6 +27,8 @@ const formMessages: Readonly<
   forbidden: "Only business accounts can post problems.",
   "not-found": "We could not find that problem among yours.",
   "problem-closed": "This problem is closed and can no longer be edited.",
+  "terms-locked":
+    "A developer has applied, so the reward and \"Done when\" are locked. Change them back, then save.",
   unavailable: "We could not save the problem. Try again in a moment.",
 };
 
@@ -98,7 +100,7 @@ export function ProblemForm<Path extends string>({
         <TextAreaField
           name="doneWhen"
           label="Done when"
-          hint="How you will know the problem is solved."
+          hint="How you will know the problem is solved. Locked once a developer applies."
           defaultValue={values?.doneWhen}
           maxLength={limits.doneWhen}
           errors={errorsFor("doneWhen")}
@@ -107,6 +109,7 @@ export function ProblemForm<Path extends string>({
         <TextField
           name="rewardUsd"
           label="Reward in US dollars"
+          hint="Locked once a developer applies."
           type="number"
           inputMode="numeric"
           min={limits.minRewardUsd}

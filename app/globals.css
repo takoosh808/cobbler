@@ -459,6 +459,10 @@ textarea.field__control {
   white-space: pre-line;
 }
 
+.application__message .form {
+  margin-top: var(--space-3);
+}
+
 .confirm {
   display: flex;
   flex-direction: column;
@@ -493,4 +497,83 @@ textarea.field__control {
   align-items: flex-start;
   gap: var(--space-3);
   margin-top: var(--space-3);
+}
+
+.completed-job {
+  gap: var(--space-2);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.step__marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: 2px solid var(--color-control-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.step--done .step__marker {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.step--current {
+  font-weight: 700;
+}
+
+.step--current .step__marker {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.step--upcoming {
+  color: var(--color-text-muted);
+}
+
+.feedback {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.feedback__text {
+  white-space: pre-line;
+}
+
+.payment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payment__party {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }

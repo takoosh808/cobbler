@@ -83,6 +83,7 @@ const ownRow = applicationRow.extend({
     title: z.string(),
     reward_usd: z.int(),
     closed_at: z.string().nullable(),
+    taken: z.boolean(),
   }),
 });
 
@@ -100,7 +101,7 @@ function toApplication(row: z.infer<typeof applicationRow>): Application {
 }
 
 function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
-  const { title, reward_usd, closed_at } = row.problem;
+  const { title, reward_usd, closed_at, taken } = row.problem;
   return {
     ...toApplication(row),
     problem: {
@@ -109,7 +110,7 @@ function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
       state:
         closed_at === null
           ? { status: "open" }
-          : { status: "closed", closedAt: closed_at },
+          : { status: "closed", closedAt: closed_at, taken },
     },
   };
 }
@@ -212,7 +213,7 @@ export async function listOwnApplicationsWith(
   }
   const query = client
     .from("applications")
-    .select(`${columns}, problem:problems(title, reward_usd, closed_at)`)
+    .select(`${columns}, problem:problems(title, reward_usd, closed_at, taken)`)
     .eq("developer_id", own.value)
     .order("ordinal", { ascending: false })
     .limit(pageSize + 1);

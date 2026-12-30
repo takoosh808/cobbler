@@ -10,12 +10,20 @@ const home: NavigationItem = { href: "/", label: "Home" };
 
 const profile: NavigationItem = { href: "/profile", label: "My profile" };
 
+const jobs: NavigationItem = { href: "/jobs", label: "Jobs" };
+
 const memberNavigation: Readonly<Record<Role, readonly NavigationItem[]>> = {
-  business: [home, { href: "/my-problems", label: "My problems" }, profile],
+  business: [
+    home,
+    { href: "/my-problems", label: "My problems" },
+    jobs,
+    profile,
+  ],
   developer: [
     home,
     { href: "/problems", label: "Problems" },
     { href: "/applications", label: "My applications" },
+    jobs,
     profile,
   ],
 };

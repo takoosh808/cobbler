@@ -1,0 +1,373 @@
+import { z } from "zod";
+import {
+  fail,
+  succeed,
+  type Forbidden,
+  type InvalidInput,
+  type NotFound,
+  type Page,
+  type Result,
+  type Unauthenticated,
+  type Unavailable,
+} from "../../shared";
+import { pageSize, toPage } from "../../shared/page";
+import type { Client } from "../../shared/supabase/client";
+import { signedInId } from "../../shared/supabase/signed-in";
+import type { FindUserId } from "../../shared/supabase/user";
+import { accountIdInput } from "../02-profiles/schemas";
+import type { ProblemClosed } from "../03-problems/problems";
+import { problemIdInput } from "../03-problems/schemas";
+import {
+  completedColumns,
+  completedRow,
+  jobColumns,
+  jobRow,
+  toCompletedJob,
+  toJob,
+  type CompletedJob,
+  type Job,
+} from "./rows";
+import {
+  acceptInput,
+  changesInput,
+  jobIdInput,
+  jobPageInput,
+  submissionInput,
+} from "./schemas";
+
+export type SubmissionField = keyof z.infer<typeof submissionInput>;
+export type ChangesField = keyof z.infer<typeof changesInput>;
+export type AcceptField = keyof z.infer<typeof acceptInput>;
+export type JobPageField = keyof z.infer<typeof jobPageInput>;
+
+export interface InvalidState {
+  readonly code: "invalid-state";
+}
+
+export interface NotAnApplicant {
+  readonly code: "not-an-applicant";
+}
+
+export type PickError =
+  | Unauthenticated
+  | Forbidden
+  | NotFound
+  | ProblemClosed
+  | NotAnApplicant
+  | Unavailable;
+
+export type JobStepError =
+  | Unauthenticated
+  | Forbidden
+  | NotFound
+  | InvalidState
+  | Unavailable;
+
+export type SubmitWorkError = InvalidInput<SubmissionField> | JobStepError;
+export type RequestChangesError = InvalidInput<ChangesField> | JobStepError;
+export type AcceptWorkError = InvalidInput<AcceptField> | JobStepError;
+export type ConfirmPaymentError = JobStepError;
+
+export type GetJobError = Unauthenticated | NotFound | Unavailable;
+
+export type ListJobsError =
+  | InvalidInput<JobPageField>
+  | Unauthenticated
+  | Unavailable;
+
+export type ListCompletedJobsError = ListJobsError | NotFound;
+
+interface Reply {
+  readonly data: unknown;
+  readonly error: { readonly code: string } | null;
+}
+
+const stepRefusals = {
+  "42501": "forbidden",
+  PT404: "not-found",
+  PT409: "invalid-state",
+} as const;
+
+const stepRefusal = z.enum(["42501", "PT404", "PT409"]);
+
+const pickRefusals = {
+  "42501": "forbidden",
+  PT404: "not-found",
+  PT409: "problem-closed",
+  "23503": "not-an-applicant",
+} as const;
+
+const pickRefusal = z.enum(["42501", "PT404", "PT409", "23503"]);
+
+function changedJob(response: Reply): Result<Job, Unavailable> {
+  const parsed = jobRow.safeParse(response.data);
+  return response.error || !parsed.success
+    ? fail({ code: "unavailable" })
+    : succeed(toJob(parsed.data));
+}
+
+function steppedJob(response: Reply): Result<Job, JobStepError> {
+  const refused = stepRefusal.safeParse(response.error?.code);
+  return refused.success
+    ? fail({ code: stepRefusals[refused.data] })
+    : changedJob(response);
+}
+
+function invalid<Input>(error: z.ZodError<Input>) {
+  return fail({
+    code: "invalid-input" as const,
+    fields: z.flattenError(error).fieldErrors,
+  });
+}
+
+async function actingOn(
+  client: Client,
+  jobId: unknown,
+): Promise<Result<string, Unauthenticated | NotFound | Unavailable>> {
+  const own = await signedInId(client);
+  if (!own.ok) {
+    return own;
+  }
+  const id = jobIdInput.safeParse(jobId);
+  return id.success ? succeed(id.data) : fail({ code: "not-found" });
+}
+
+export async function pickDeveloperWith(
+  client: Client,
+  problemId: unknown,
+  developerId: unknown,
+): Promise<Result<Job, PickError>> {
+  const own = await signedInId(client);
+  if (!own.ok) {
+    return own;
+  }
+  const problem = problemIdInput.safeParse(problemId);
+  const developer = accountIdInput.safeParse(developerId);
+  if (!problem.success) {
+    return fail({ code: "not-found" });
+  }
+  if (!developer.success) {
+    return fail({ code: "not-an-applicant" });
+  }
+  const response = await client
+    .rpc("pick_developer", {
+      target_problem: problem.data,
+      target_developer: developer.data,
+    })
+    .select(jobColumns)
+    .single();
+  const refused = pickRefusal.safeParse(response.error?.code);
+  return refused.success
+    ? fail({ code: pickRefusals[refused.data] })
+    : changedJob(response);
+}
+
+export async function submitWorkWith(
+  client: Client,
+  jobId: unknown,
+  input: unknown,
+): Promise<Result<Job, SubmitWorkError>> {
+  const parsed = submissionInput.safeParse(input);
+  if (!parsed.success) {
+    return invalid(parsed.error);
+  }
+  const id = await actingOn(client, jobId);
+  if (!id.ok) {
+    return id;
+  }
+  return steppedJob(
+    await client
+      .rpc("submit_work", { target_job: id.value, ...parsed.data })
+      .select(jobColumns)
+      .single(),
+  );
+}
+
+export async function requestChangesWith(
+  client: Client,
+  jobId: unknown,
+  input: unknown,
+): Promise<Result<Job, RequestChangesError>> {
+  const parsed = changesInput.safeParse(input);
+  if (!parsed.success) {
+    return invalid(parsed.error);
+  }
+  const id = await actingOn(client, jobId);
+  if (!id.ok) {
+    return id;
+  }
+  return steppedJob(
+    await client
+      .rpc("request_changes", {
+        target_job: id.value,
+        seen_revision: parsed.data.revision,
+        note: parsed.data.note,
+      })
+      .select(jobColumns)
+      .single(),
+  );
+}
+
+export async function acceptWorkWith(
+  client: Client,
+  jobId: unknown,
+  input: unknown,
+): Promise<Result<Job, AcceptWorkError>> {
+  const parsed = acceptInput.safeParse(input);
+  if (!parsed.success) {
+    return invalid(parsed.error);
+  }
+  const id = await actingOn(client, jobId);
+  if (!id.ok) {
+    return id;
+  }
+  return steppedJob(
+    await client
+      .rpc("accept_work", {
+        target_job: id.value,
+        seen_revision: parsed.data.revision,
+      })
+      .select(jobColumns)
+      .single(),
+  );
+}
+
+export async function confirmPaymentWith(
+  client: Client,
+  jobId: unknown,
+): Promise<Result<Job, ConfirmPaymentError>> {
+  const id = await actingOn(client, jobId);
+  if (!id.ok) {
+    return id;
+  }
+  return steppedJob(
+    await client
+      .rpc("confirm_payment", { target_job: id.value })
+      .select(jobColumns)
+      .single(),
+  );
+}
+
+function foundJob(response: Reply): Result<Job | null, Unavailable> {
+  const parsed = jobRow.nullable().safeParse(response.data);
+  return response.error || !parsed.success
+    ? fail({ code: "unavailable" })
+    : succeed(parsed.data && toJob(parsed.data));
+}
+
+export async function getJobWith(
+  client: Client,
+  jobId: unknown,
+  findUser?: FindUserId,
+): Promise<Result<Job, GetJobError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const id = jobIdInput.safeParse(jobId);
+  if (!id.success) {
+    return fail({ code: "not-found" });
+  }
+  const found = foundJob(
+    await client.from("jobs").select(jobColumns).eq("id", id.data).maybeSingle(),
+  );
+  if (!found.ok) {
+    return found;
+  }
+  return found.value ? succeed(found.value) : fail({ code: "not-found" });
+}
+
+export async function getJobForProblemWith(
+  client: Client,
+  problemId: unknown,
+  findUser?: FindUserId,
+): Promise<Result<Job | null, GetJobError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const id = problemIdInput.safeParse(problemId);
+  if (!id.success) {
+    return fail({ code: "not-found" });
+  }
+  return foundJob(
+    await client
+      .from("jobs")
+      .select(jobColumns)
+      .eq("problem_id", id.data)
+      .maybeSingle(),
+  );
+}
+
+export async function listOwnJobsWith(
+  client: Client,
+  input: unknown,
+  findUser?: FindUserId,
+): Promise<Result<Page<Job>, ListJobsError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const parsed = jobPageInput.safeParse(input);
+  if (!parsed.success) {
+    return invalid(parsed.error);
+  }
+  const account = await client
+    .from("profiles")
+    .select("role")
+    .eq("id", own.value)
+    .maybeSingle();
+  if (account.error) {
+    return fail({ code: "unavailable" });
+  }
+  const side =
+    account.data?.role === "business" ? "business_id" : "developer_id";
+  const query = client
+    .from("jobs")
+    .select(jobColumns)
+    .eq(side, own.value)
+    .order("ordinal", { ascending: false })
+    .limit(pageSize + 1);
+  const { after } = parsed.data;
+  const response = await (after === undefined
+    ? query
+    : query.lt("ordinal", after));
+  const rows = z.array(jobRow).safeParse(response.data);
+  return response.error || !rows.success
+    ? fail({ code: "unavailable" })
+    : succeed(toPage(rows.data, toJob));
+}
+
+export async function listCompletedJobsWith(
+  client: Client,
+  developerId: unknown,
+  input: unknown,
+  findUser?: FindUserId,
+): Promise<Result<Page<CompletedJob>, ListCompletedJobsError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const parsed = jobPageInput.safeParse(input);
+  if (!parsed.success) {
+    return invalid(parsed.error);
+  }
+  const developer = accountIdInput.safeParse(developerId);
+  if (!developer.success) {
+    return fail({ code: "not-found" });
+  }
+  const query = client
+    .from("completed_jobs")
+    .select(completedColumns)
+    .eq("developer_id", developer.data)
+    .order("ordinal", { ascending: false })
+    .limit(pageSize + 1);
+  const { after } = parsed.data;
+  const response = await (after === undefined
+    ? query
+    : query.lt("ordinal", after));
+  const rows = z.array(completedRow).safeParse(response.data);
+  return response.error || !rows.success
+    ? fail({ code: "unavailable" })
+    : succeed(toPage(rows.data, toCompletedJob));
+}

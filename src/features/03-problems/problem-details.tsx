@@ -13,7 +13,9 @@ export function ProblemDetails({ problem }: { readonly problem: Problem }) {
             ? { tone: "open", label: "Open" }
             : {
                 tone: "closed",
-                label: `Closed ${formatDate(problem.state.closedAt)}`,
+                label: problem.state.taken
+                  ? "Taken"
+                  : `Closed ${formatDate(problem.state.closedAt)}`,
               })}
         />
       </p>

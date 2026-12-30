@@ -2,6 +2,7 @@ import "server-only";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { Card } from "../../shared/ui";
 import { getViewer, SiteShell } from "../01-accounts";
 import { EditProfileForm } from "./edit-profile-form";
@@ -56,7 +57,13 @@ function Failed({
   );
 }
 
-export async function OwnProfileScreen() {
+export type ProfileHistory = (profile: Profile) => ReactNode;
+
+export async function OwnProfileScreen({
+  history,
+}: {
+  readonly history?: ProfileHistory;
+}) {
   const loaded = await load(getOwnProfile);
   if (loaded.state === "failed") {
     return <Failed currentPath="/profile" message={loaded.message} />;
@@ -72,6 +79,7 @@ export async function OwnProfileScreen() {
           <Link href={`/profiles/${loaded.profile.accountId.value}`}>your profile link</Link>.
         </p>
       </ProfileCard>
+      {history?.(loaded.profile)}
     </SiteShell>
   );
 }
@@ -90,8 +98,10 @@ export async function EditProfileScreen() {
 
 export async function ProfileScreen({
   params,
+  history,
 }: {
   readonly params: Promise<{ readonly accountId: string }>;
+  readonly history?: ProfileHistory;
 }) {
   const { accountId } = await params;
   const loaded = await load(() => getProfile(accountId));
@@ -101,6 +111,7 @@ export async function ProfileScreen({
   return (
     <SiteShell>
       <ProfileCard profile={loaded.profile} />
+      {history?.(loaded.profile)}
     </SiteShell>
   );
 }

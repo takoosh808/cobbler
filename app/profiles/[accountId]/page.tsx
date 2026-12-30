@@ -1,3 +1,3 @@
 export const metadata = { title: "Profile | Cobbler" };
 
-export { ProfileScreen as default } from "../../../src/features/02-profiles";
+export { PublicProfileScreen as default } from "../../../src/features/05-delivery";
