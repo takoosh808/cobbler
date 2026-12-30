@@ -7,7 +7,7 @@ export interface PaymentStatusProps {
   readonly viewer: PaymentParty;
   readonly confirmedBy: "nobody" | PaymentParty | "both";
   readonly titleAs?: "h2" | "h3";
-  readonly final?: boolean;
+  readonly window?: "open" | "passed" | "final";
   readonly children?: ReactNode;
 }
 
@@ -26,10 +26,13 @@ const actions: Readonly<Record<PaymentParty, string>> = {
 function summary(
   viewer: PaymentParty,
   confirmedBy: PaymentStatusProps["confirmedBy"],
-  final: boolean,
+  window: "open" | "passed" | "final",
 ): string {
-  if (final && confirmedBy !== "both") {
+  if (window === "final" && confirmedBy !== "both") {
     return "The payment deadline passed, so the job completed as delivered, payment unconfirmed.";
+  }
+  if (window === "passed") {
+    return "The payment deadline passed and confirmations are closed. The job will complete as delivered, payment unconfirmed.";
   }
   const other = viewer === "business" ? "developer" : "business";
   switch (confirmedBy) {
@@ -48,13 +51,13 @@ export function PaymentStatus({
   viewer,
   confirmedBy,
   titleAs: Title = "h2",
-  final = false,
+  window = "open",
   children,
 }: PaymentStatusProps) {
   return (
     <div className="card">
       <Title>Payment</Title>
-      <p>{summary(viewer, confirmedBy, final)}</p>
+      <p>{summary(viewer, confirmedBy, window)}</p>
       <ul className="payment">
         {parties.map((party) => (
           <li key={party} className="payment__party">

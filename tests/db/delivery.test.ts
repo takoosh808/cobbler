@@ -15,7 +15,7 @@ import {
   work,
   type Account,
 } from "./delivery-setup";
-import { member, raceAgainst } from "./stack";
+import { member, raceAgainst, runSql } from "./stack";
 
 let business: Account;
 let rival: Account;
@@ -160,6 +160,9 @@ describe("a job", () => {
     expect(await confirmPaymentWith(business.client, job)).toMatchObject({
       value: { status: { state: "completed" } },
     });
+    runSql(
+      `update public.problems set title = 'Renamed' where id = (select problem_id from public.jobs where id = '${job}');`,
+    );
     expect(await record()).toMatchObject({
       value: {
         items: [

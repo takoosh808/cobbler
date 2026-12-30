@@ -53,7 +53,7 @@ function NextStep({
       return viewer === "developer" ? (
         <SubmitWorkForm jobId={jobId} limits={deliveryLimits} />
       ) : (
-        <Waiting action={<CancelJobForm jobId={jobId} />}>
+        <Waiting action={<CancelJobForm jobId={jobId} recorded={false} />}>
           {`Waiting for ${job.developerName} to submit the work.`}
         </Waiting>
       );
@@ -80,7 +80,9 @@ function NextStep({
       ) : (
         <Waiting
           action={
-            status.deadline.passed ? <CancelJobForm jobId={jobId} /> : null
+            status.deadline.passed ? (
+              <CancelJobForm jobId={jobId} recorded />
+            ) : null
           }
         >
           {`Waiting for ${job.developerName} to resubmit.`}
@@ -88,7 +90,11 @@ function NextStep({
       );
     case "accepted":
       return (
-        <PaymentStatus viewer={viewer} confirmedBy={status.paymentConfirmedBy}>
+        <PaymentStatus
+          viewer={viewer}
+          confirmedBy={status.paymentConfirmedBy}
+          window={status.deadline.passed ? "passed" : "open"}
+        >
           {status.deadline.passed ||
           status.paymentConfirmedBy === viewer ? null : (
             <ConfirmPaymentForm
@@ -107,7 +113,7 @@ function NextStep({
         <PaymentStatus
           viewer={viewer}
           confirmedBy={status.paymentConfirmedBy}
-          final
+          window="final"
         />
       );
     case "cancelled":

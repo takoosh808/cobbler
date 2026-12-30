@@ -2,6 +2,8 @@ export type {
   AcceptField,
   AcceptWorkError,
   CancelJobError,
+  CountCancelledJobsError,
+  ListCancelledJobsError,
   ChangesField,
   ConfirmPaymentError,
   GetJobError,
@@ -17,6 +19,7 @@ export type {
   SubmitWorkError,
 } from "./jobs";
 export type {
+  CancelledJob,
   CompletedJob,
   ConfirmedByBoth,
   Deadline,
@@ -30,6 +33,8 @@ export {
   acceptWork,
   cancelJob,
   confirmPayment,
+  countCancelledJobs,
+  listCancelledJobs,
   getJob,
   getJobForProblem,
   listCompletedJobs,
@@ -41,4 +46,5 @@ export {
 export { JobScreen } from "./job-screen";
 export { JobsScreen } from "./jobs-screen";
 export { PickDeveloperForm } from "./pick-form";
+export { CancellationRecord } from "./cancellation-record";
 export { OwnWorkProfileScreen, PublicProfileScreen } from "./profile-screens";

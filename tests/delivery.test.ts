@@ -1,4 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   acceptWorkWith,
@@ -8,6 +10,7 @@ import {
 import { jobRow } from "../src/features/05-delivery/rows";
 import { submissionInput } from "../src/features/05-delivery/schemas";
 import type { Database } from "../src/shared/database.types";
+import { PaymentStatus } from "../src/shared/ui/payment-status";
 
 const offline = createClient<Database>("http://127.0.0.1:1", "k", {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -74,5 +77,19 @@ describe("a job row", () => {
     { state: "cancelled", cancelled_at: "2027-01-02T00:00:00Z", feedback: null },
   ])("is rejected when %j lacks what the state needs", (change) => {
     expect(jobRow.safeParse({ ...row, ...change }).success).toBe(false);
+  });
+});
+
+describe("payment past its deadline", () => {
+  it("no longer asks either side to confirm", () => {
+    const shown = renderToStaticMarkup(
+      createElement(PaymentStatus, {
+        viewer: "developer",
+        confirmedBy: "business",
+        window: "passed",
+      }),
+    );
+    expect(shown).toContain("confirmations are closed");
+    expect(shown).not.toContain("Confirm once");
   });
 });

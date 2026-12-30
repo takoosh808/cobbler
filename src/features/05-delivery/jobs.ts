@@ -19,12 +19,16 @@ import { accountIdInput } from "../02-profiles/schemas";
 import type { ProblemClosed } from "../03-problems/problems";
 import { problemIdInput } from "../03-problems/schemas";
 import {
+  cancelledColumns,
+  cancelledRow,
   completedColumns,
   completedRow,
   jobColumns,
   jobRow,
+  toCancelledJob,
   toCompletedJob,
   toJob,
+  type CancelledJob,
   type CompletedJob,
   type Job,
 } from "./rows";
@@ -78,6 +82,8 @@ export type ListJobsError =
   | Unavailable;
 
 export type ListCompletedJobsError = ListJobsError | NotFound;
+export type ListCancelledJobsError = ListCompletedJobsError;
+export type CountCancelledJobsError = GetJobError;
 
 interface Reply {
   readonly data: unknown;
@@ -387,4 +393,60 @@ export async function listCompletedJobsWith(
   return response.error || !rows.success
     ? fail({ code: "unavailable" })
     : succeed(toPage(rows.data, toCompletedJob));
+}
+
+export async function listCancelledJobsWith(
+  client: Client,
+  businessId: unknown,
+  input: unknown,
+  findUser?: FindUserId,
+): Promise<Result<Page<CancelledJob>, ListCancelledJobsError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const parsed = jobPageInput.safeParse(input);
+  if (!parsed.success) {
+    return invalid(parsed.error);
+  }
+  const business = accountIdInput.safeParse(businessId);
+  if (!business.success) {
+    return fail({ code: "not-found" });
+  }
+  const query = client
+    .from("cancelled_jobs")
+    .select(cancelledColumns)
+    .eq("business_id", business.data)
+    .order("ordinal", { ascending: false })
+    .limit(pageSize + 1);
+  const { after } = parsed.data;
+  const response = await (after === undefined
+    ? query
+    : query.lt("ordinal", after));
+  const rows = z.array(cancelledRow).safeParse(response.data);
+  return response.error || !rows.success
+    ? fail({ code: "unavailable" })
+    : succeed(toPage(rows.data, toCancelledJob));
+}
+
+export async function countCancelledJobsWith(
+  client: Client,
+  businessId: unknown,
+  findUser?: FindUserId,
+): Promise<Result<number, CountCancelledJobsError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const business = accountIdInput.safeParse(businessId);
+  if (!business.success) {
+    return fail({ code: "not-found" });
+  }
+  const response = await client
+    .from("cancelled_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", business.data);
+  return response.error || response.count === null
+    ? fail({ code: "unavailable" })
+    : succeed(response.count);
 }

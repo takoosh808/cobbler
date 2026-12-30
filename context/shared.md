@@ -13,3 +13,11 @@ Every Supabase call times out after 5 seconds (`supabase/fetch.ts`) and every se
 `ui/` holds the presentational components (import from `ui/index.ts`): `AppShell`, `Button`, `Card`, `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `FormError`, `FormStatus`, `ProblemList`, `ProblemCard`, `RewardBadge`, `StatusBadge`, `FilterBar` (a GET form), `EmptyState`, `Pagination`, `ApplicationList`, `ApplicationItem` and `ConfirmButton` (a no-script disclosure that reveals a destructive submit; place it inside the form it submits). `ProblemCard` is clickable as a whole, so it holds no other interactive content. `AppShell` renders `<main>`, so pages inside it must not. Design tokens and all styles are in `app/globals.css`; light theme only, WCAG AA contrast.
 
 `use-form-action.ts` submits a form to a server action without React clearing the typed values, `form-data.ts` reads form fields, and `error-screen.tsx` backs `app/error.tsx`.
+
+## Hosted steps
+
+Besides the Auth settings in `context/01-accounts.md`:
+
+1. Apply the migrations: `npx supabase link --project-ref <ref>`, then `npx supabase db push`. Do this before deploying code that needs them.
+2. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the Vercel production environment.
+3. Check that pg_cron is running, in the SQL editor: `select jobname, active from cron.job;` shows `settle-jobs` and `prune-cron-history` as active, and `select status, return_message from cron.job_run_details order by runid desc limit 5;` shows recent successful runs. Job deadlines are not applied while it is stopped.

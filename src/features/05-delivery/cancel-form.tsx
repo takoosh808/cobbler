@@ -8,7 +8,13 @@ import { stepMessages } from "./messages";
 
 const initial: ActionState<CancelJobError> = { status: "idle" };
 
-export function CancelJobForm({ jobId }: { readonly jobId: string }) {
+export function CancelJobForm({
+  jobId,
+  recorded,
+}: {
+  readonly jobId: string;
+  readonly recorded: boolean;
+}) {
   const [state, action, pending] = useActionState(
     cancelJobAction.bind(null, jobId),
     initial,
@@ -25,7 +31,11 @@ export function CancelJobForm({ jobId }: { readonly jobId: string }) {
       <ConfirmButton
         label="Cancel job"
         dismissLabel="Keep the job"
-        question="This ends the job for good and reopens the problem, so you can pick an applicant again."
+        question={
+          recorded
+            ? "This ends the job for good and reopens the problem. Your profile will show that you cancelled after work was submitted."
+            : "This ends the job for good and reopens the problem, so you can pick an applicant again."
+        }
         confirmLabel="Confirm cancellation"
         pending={pending}
       />

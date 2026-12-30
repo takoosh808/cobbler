@@ -50,10 +50,15 @@ async function submitted(): Promise<string> {
   return job;
 }
 
-function expire(job: string): void {
+function expire(job: string, ago = "1 second"): void {
   runSql(
-    `update public.jobs set deadline_at = now() - interval '1 second' where id = '${job}';`,
+    `update public.jobs set deadline_at = now() - interval '${ago}' where id = '${job}';`,
   );
+}
+
+function hasFullWindow(job: string): boolean {
+  const span = `select deadline_at - now() between interval '13 days 23 hours' and interval '14 days' from public.jobs where id = '${job}';`;
+  return runSql(span) === "t";
 }
 
 function settle(): void {
@@ -131,8 +136,7 @@ describe("cancelling", () => {
 describe("a deadline", () => {
   it("is 14 days of database time and runs on a schedule", async () => {
     const job = await submitted();
-    const span = `select deadline_at - now() between interval '13 days 23 hours' and interval '14 days' from public.jobs where id = '${job}';`;
-    expect(runSql(span)).toBe("t");
+    expect(hasFullWindow(job)).toBe(true);
     settle();
     expect(await status(job)).toMatchObject({
       state: "submitted",
@@ -143,9 +147,9 @@ describe("a deadline", () => {
     expect(runSql(schedule)).toBe("* * * * *|t");
   });
 
-  it("accepts unreviewed work even against a late review", async () => {
+  it("accepts unreviewed work late with a full payment window", async () => {
     const job = await submitted();
-    expire(job);
+    expire(job, "30 days");
     expect(
       await requestChangesWith(business.client, job, {
         revision: 1,
@@ -161,6 +165,7 @@ describe("a deadline", () => {
       paymentConfirmedBy: "nobody",
       deadline: { passed: false },
     });
+    expect(hasFullWindow(job)).toBe(true);
   });
 
   it("completes accepted work as payment unconfirmed", async () => {

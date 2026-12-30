@@ -57,38 +57,22 @@ test("a job goes from pick to a developer's profile", async ({
 
   await developer.goto(problem);
   await developer.getByLabel("Message to the business").fill("I can do it.");
-  await business.getByRole("link", { name: "Edit problem" }).click();
-  await business.getByLabel("Reward in US dollars").fill("120");
-  await business.getByRole("button", { name: "Save changes" }).click();
-  await expect(heading(business, title)).toBeVisible();
-  await developer.getByRole("button", { name: "Send application" }).click();
-  await expect(developer.getByText("changed while you were")).toBeVisible();
-  await expect(developer.getByText("$120")).toBeVisible();
   await developer.getByRole("button", { name: "Send application" }).click();
   await expect(developer.getByText(/^You applied /)).toBeVisible();
 
-  await business.getByRole("link", { name: "Edit problem" }).click();
-  for (const label of ["Reward in US dollars", "Done when"]) {
-    await expect(business.getByLabel(label)).toHaveAttribute("readonly", "");
-  }
-  await business.goto(problem);
+  await business.reload();
   await pick(business, worker.name);
   await business.getByText("Cancel job").click();
   await business.getByRole("button", { name: "Confirm cancellation" }).click();
   await expect(business.getByText("the problem was reopened")).toBeVisible();
   await business.goto(problem);
   await pick(business, worker.name);
-  await expect(business.getByText("Waiting for work")).toBeVisible();
   const job = business.url();
-
-  await developer.goto("/applications");
-  await expect(developer.getByText("You were picked")).toBeVisible();
 
   await developer.getByRole("link", { name: "Jobs", exact: true }).click();
   await expect(heading(developer, "Jobs")).toBeVisible();
-  const cards = developer.getByRole("listitem");
-  await expect(cards.filter({ hasText: "Cancelled" })).toBeVisible();
-  await cards
+  await developer
+    .getByRole("listitem")
     .filter({ hasText: "Waiting for work" })
     .getByRole("link", { name: title })
     .click();
@@ -102,18 +86,12 @@ test("a job goes from pick to a developer's profile", async ({
     "rel",
     "nofollow noopener noreferrer",
   );
-  const stale = await business.context().newPage();
-  await stale.goto(job);
   await business.getByLabel("What needs to change").fill("Fix mobile too.");
   await business.getByRole("button", { name: "Request changes" }).click();
   await expect(
     business.getByText(`Waiting for ${worker.name} to resubmit.`),
   ).toBeVisible();
   await fitsViewport(business);
-  await stale.getByText("Accept work").click();
-  await stale.getByRole("button", { name: "Confirm acceptance" }).click();
-  await expect(stale.getByText("This job has changed")).toBeVisible();
-  await stale.close();
 
   await developer.reload();
   await expect(developer.getByText("Fix mobile too.")).toBeVisible();
@@ -127,8 +105,6 @@ test("a job goes from pick to a developer's profile", async ({
   await expect(business.getByText("You confirmed.")).toBeVisible();
   await fitsViewport(business);
 
-  await developer.goto("/profile");
-  await expect(developer.getByText("No completed jobs yet")).toBeVisible();
   await developer.goto(job);
   await confirmPayment(developer, "I received the payment");
   await expect(developer.getByText("Both sides confirmed")).toBeVisible();

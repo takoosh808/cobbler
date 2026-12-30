@@ -74,11 +74,19 @@ export interface CompletedJob {
   readonly payment: "confirmed" | "unconfirmed";
 }
 
+export interface CancelledJob {
+  readonly id: Id<"cancelled-job">;
+  readonly title: string;
+  readonly cancelledAt: string;
+}
+
 export const jobColumns =
-  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, problem:problems(title, reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
+  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
-  "ordinal, problem_id, business_id, completed_at, payment_confirmed, problem:problems(title, reward_usd), business:profiles!completed_jobs_business_id_fkey(display_name)";
+  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, problem:problems(reward_usd), business:profiles!completed_jobs_business_id_fkey(display_name)";
+
+export const cancelledColumns = "id, ordinal, title, cancelled_at";
 
 const name = z.object({ display_name: z.string() });
 
@@ -89,8 +97,8 @@ const shared = z.object({
   business_id: z.uuid(),
   developer_id: z.uuid(),
   picked_at: z.string(),
+  title: z.string(),
   problem: z.object({
-    title: z.string(),
     reward_usd: z.int(),
     done_when: z.string(),
   }),
@@ -144,7 +152,8 @@ export const completedRow = z.object({
   business_id: z.uuid(),
   completed_at: z.string(),
   payment_confirmed: z.boolean(),
-  problem: z.object({ title: z.string(), reward_usd: z.int() }),
+  title: z.string(),
+  problem: z.object({ reward_usd: z.int() }),
   business: name,
 });
 
@@ -235,7 +244,7 @@ export function toJob(row: z.infer<typeof jobRow>): Job {
     businessName: row.business.display_name,
     developerId: { kind: "account", value: row.developer_id },
     developerName: row.developer.display_name,
-    title: row.problem.title,
+    title: row.title,
     rewardUsd: row.problem.reward_usd,
     doneWhen: row.problem.done_when,
     pickedAt: row.picked_at,
@@ -250,9 +259,26 @@ export function toCompletedJob(
     problemId: { kind: "problem", value: row.problem_id },
     businessId: { kind: "account", value: row.business_id },
     businessName: row.business.display_name,
-    title: row.problem.title,
+    title: row.title,
     rewardUsd: row.problem.reward_usd,
     completedAt: row.completed_at,
     payment: row.payment_confirmed ? "confirmed" : "unconfirmed",
+  };
+}
+
+export const cancelledRow = z.object({
+  id: z.uuid(),
+  ordinal: z.int(),
+  title: z.string(),
+  cancelled_at: z.string(),
+});
+
+export function toCancelledJob(
+  row: z.infer<typeof cancelledRow>,
+): CancelledJob {
+  return {
+    id: { kind: "cancelled-job", value: row.id },
+    title: row.title,
+    cancelledAt: row.cancelled_at,
   };
 }

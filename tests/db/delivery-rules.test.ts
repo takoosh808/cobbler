@@ -3,6 +3,7 @@ import { updateProblemWith } from "../../src/features/03-problems/problems";
 import { applyToProblemWith } from "../../src/features/04-applications/applications";
 import {
   getJobWith,
+  listCancelledJobsWith,
   listCompletedJobsWith,
   listOwnJobsWith,
   pickDeveloperWith,
@@ -146,13 +147,18 @@ describe("job lists", () => {
         select id, '${owner.id}', '${worker.id}', 'completed', 1,
           'https://example.com', 'Done', now(), now(), now() from posted order by ordinal;
       insert into public.completed_jobs (problem_id, business_id, developer_id, payment_confirmed)
-        select id, '${owner.id}', '${worker.id}', true from posted order by ordinal;`);
+        select id, '${owner.id}', '${worker.id}', true from posted order by ordinal;
+      insert into public.cancelled_jobs (business_id, title, cancelled_at)
+        select '${owner.id}', title, now() from public.problems
+        where business_id = '${owner.id}' order by ordinal;`);
 
     const lists = [
       (after?: string) => listOwnJobsWith(owner.client, "business", { after }),
       (after?: string) => listOwnJobsWith(worker.client, "developer", { after }),
       (after?: string) =>
         listCompletedJobsWith(other.client, worker.id, { after }),
+      (after?: string) =>
+        listCancelledJobsWith(other.client, owner.id, { after }),
     ];
     for (const list of lists) {
       const first = await list();

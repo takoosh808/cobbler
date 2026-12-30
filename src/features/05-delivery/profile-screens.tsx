@@ -14,7 +14,7 @@ import {
 } from "../02-profiles";
 import { formatDate, formatReward } from "../03-problems";
 import type { ListCompletedJobsError } from "./jobs";
-import { listCompletedJobs } from "./server";
+import { listCancelledJobs, listCompletedJobs } from "./server";
 
 type SearchParams = Promise<
   Readonly<Record<string, string | readonly string[] | undefined>>
@@ -29,7 +29,7 @@ function listFailure(error: ListCompletedJobsError): string {
     case "invalid-input":
       return "That page link is not valid.";
     case "unavailable":
-      return "We could not load completed jobs. Reload the page in a moment.";
+      return "We could not load these jobs. Reload the page in a moment.";
   }
 }
 
@@ -93,6 +93,62 @@ async function CompletedWork({
   );
 }
 
+async function CancelledWork({
+  businessId,
+  searchParams,
+  path,
+}: {
+  readonly businessId: string;
+  readonly searchParams: SearchParams;
+  readonly path: ProfilePath;
+}) {
+  const { after } = await searchParams;
+  const result = await listCancelledJobs(businessId, { after });
+  return (
+    <>
+      <h2>Cancelled after work was submitted</h2>
+      {after ? (
+        <p>
+          <Link className="text-link" href={path}>
+            Back to newest
+          </Link>
+        </p>
+      ) : null}
+      {!result.ok ? (
+        <p>{listFailure(result.error)}</p>
+      ) : result.value.items.length === 0 ? (
+        <EmptyState
+          title={after ? "Nothing on this page" : "No cancelled jobs"}
+          titleAs="h3"
+        >
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : "Jobs cancelled after a developer submitted work show here."}
+        </EmptyState>
+      ) : (
+        <>
+          <CompletedJobList>
+            {result.value.items.map((job) => (
+              <CompletedJobItem
+                key={job.id.value}
+                title={job.title}
+                meta={`Cancelled ${formatDate(job.cancelledAt)}`}
+              />
+            ))}
+          </CompletedJobList>
+          <Pagination
+            nextHref={
+              result.value.next === null
+                ? undefined
+                : `${path}?after=${result.value.next}`
+            }
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 function historyFor(
   searchParams: SearchParams,
   path: (accountId: string) => ProfilePath,
@@ -105,7 +161,13 @@ function historyFor(
         searchParams={searchParams}
         path={path(value)}
       />
-    ) : null;
+    ) : (
+      <CancelledWork
+        businessId={value}
+        searchParams={searchParams}
+        path={path(value)}
+      />
+    );
   };
 }
 

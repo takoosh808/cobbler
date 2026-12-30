@@ -12,6 +12,8 @@ import {
   acceptWorkWith,
   cancelJobWith,
   confirmPaymentWith,
+  countCancelledJobsWith,
+  listCancelledJobsWith,
   getJobForProblemWith,
   getJobWith,
   listCompletedJobsWith,
@@ -22,6 +24,8 @@ import {
   type AcceptWorkError,
   type CancelJobError,
   type ConfirmPaymentError,
+  type CountCancelledJobsError,
+  type ListCancelledJobsError,
   type GetJobError,
   type ListCompletedJobsError,
   type ListJobsError,
@@ -29,7 +33,7 @@ import {
   type RequestChangesError,
   type SubmitWorkError,
 } from "./jobs";
-import type { CompletedJob, Job } from "./rows";
+import type { CancelledJob, CompletedJob, Job } from "./rows";
 
 export async function pickDeveloper(
   problemId: unknown,
@@ -111,5 +115,22 @@ export async function listCompletedJobs(
 ): Promise<Result<Page<CompletedJob>, ListCompletedJobsError>> {
   return withDeadline(
     listCompletedJobsWith(await requestClient(), developerId, input, requestUserId),
+  );
+}
+
+export async function listCancelledJobs(
+  businessId: unknown,
+  input: unknown,
+): Promise<Result<Page<CancelledJob>, ListCancelledJobsError>> {
+  return withDeadline(
+    listCancelledJobsWith(await requestClient(), businessId, input, requestUserId),
+  );
+}
+
+export async function countCancelledJobs(
+  businessId: unknown,
+): Promise<Result<number, CountCancelledJobsError>> {
+  return withDeadline(
+    countCancelledJobsWith(await requestClient(), businessId, requestUserId),
   );
 }

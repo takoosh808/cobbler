@@ -20,7 +20,11 @@ import {
   ProblemDetails,
   type Problem,
 } from "../03-problems";
-import { getJobForProblem, PickDeveloperForm } from "../05-delivery";
+import {
+  CancellationRecord,
+  getJobForProblem,
+  PickDeveloperForm,
+} from "../05-delivery";
 import type { ListApplicantsError, OwnApplication } from "./applications";
 import { ApplyForm } from "./apply-form";
 import { applicationLimits } from "./schemas";
@@ -217,11 +221,14 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
     );
   }
   return problem.state.status === "open" ? (
-    <ApplyForm
-      problemId={problem.id.value}
-      termsVersion={problem.termsVersion}
-      maxLength={applicationLimits.message}
-    />
+    <>
+      <CancellationRecord businessId={problem.businessId.value} />
+      <ApplyForm
+        problemId={problem.id.value}
+        termsVersion={problem.termsVersion}
+        maxLength={applicationLimits.message}
+      />
+    </>
   ) : (
     <Card title="Apply">
       <p>

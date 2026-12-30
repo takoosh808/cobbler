@@ -75,12 +75,19 @@ describe("job tables", () => {
           business_id: account.id,
           developer_id: account.id,
           payment_confirmed: true,
+          title: "Forged",
         }),
+        await account.client.from("cancelled_jobs").insert({
+          business_id: account.id,
+          title: "Forged",
+          cancelled_at: new Date().toISOString(),
+        }),
+        await account.client.from("cancelled_jobs").delete().neq("title", ""),
         await account.client.rpc("settle_jobs"),
         await account.client.rpc("refuse_job_change", { target_job: job }),
       ];
       expect(results.map((result) => result.error?.code)).toEqual(
-        Array(5).fill("42501"),
+        Array(7).fill("42501"),
       );
     }
     const pending = await unfinished();
@@ -90,6 +97,11 @@ describe("job tables", () => {
     expect(direct.error?.code).toBe("42501");
     const hidden = await pending.client.from("jobs").select("id");
     expect(hidden.data).toEqual([]);
+    runSql(
+      `insert into public.cancelled_jobs (business_id, title, cancelled_at) values ('${business.id}', 'Recorded', now());`,
+    );
+    const record = await pending.client.from("cancelled_jobs").select("id");
+    expect(record.data).toEqual([]);
     expect(await getJobForProblemWith(other.client, job)).toEqual({
       ok: true,
       value: null,

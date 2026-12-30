@@ -31,16 +31,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"completed_jobs": {
+                },"cancelled_jobs": {
                   Row: {
-                    "business_id": string,"completed_at": string,"developer_id": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string
+                    "business_id": string,"cancelled_at": string,"id": string,"ordinal": number,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"completed_at"?: string,"developer_id": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id": string
+                    "business_id": string,"cancelled_at": string,"id"?: string,"ordinal"?: never,"title": string
                   }
                   Update: {
-                    "business_id"?: string,"completed_at"?: string,"developer_id"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string
+                    "business_id"?: string,"cancelled_at"?: string,"id"?: string,"ordinal"?: never,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cancelled_jobs_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"completed_jobs": {
+                  Row: {
+                    "business_id": string,"completed_at": string,"developer_id": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"completed_at"?: string,"developer_id": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id": string,"title": string
+                  }
+                  Update: {
+                    "business_id"?: string,"completed_at"?: string,"developer_id"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -65,14 +85,14 @@ isOneToOne: true
                   ]
                 },"jobs": {
                   Row: {
-                    "business_confirmed_at": string | null,"business_id": string,"cancelled_at": string | null,"completed_at": string | null,"deadline_at": string | null,"developer_confirmed_at": string | null,"developer_id": string,"feedback": string | null,"id": string,"ordinal": number,"picked_at": string,"problem_id": string,"revision": number,"state": Database["public"]['Enums']["job_state"],"submission_link": string | null,"submission_notes": string | null,"is_overdue": boolean | null
+                    "business_confirmed_at": string | null,"business_id": string,"cancelled_at": string | null,"completed_at": string | null,"deadline_at": string | null,"developer_confirmed_at": string | null,"developer_id": string,"feedback": string | null,"id": string,"ordinal": number,"picked_at": string,"problem_id": string,"revision": number,"state": Database["public"]['Enums']["job_state"],"submission_link": string | null,"submission_notes": string | null,"title": string,"is_overdue": boolean | null
                   }
                   ComputedFields: "is_overdue"
                   Insert: {
-                    "business_confirmed_at"?: string | null,"business_id": string,"cancelled_at"?: string | null,"completed_at"?: string | null,"deadline_at"?: string | null,"developer_confirmed_at"?: string | null,"developer_id": string,"feedback"?: string | null,"id"?: string,"ordinal"?: never,"picked_at"?: string,"problem_id": string,"revision"?: number,"state"?: Database["public"]['Enums']["job_state"],"submission_link"?: string | null,"submission_notes"?: string | null
+                    "business_confirmed_at"?: string | null,"business_id": string,"cancelled_at"?: string | null,"completed_at"?: string | null,"deadline_at"?: string | null,"developer_confirmed_at"?: string | null,"developer_id": string,"feedback"?: string | null,"id"?: string,"ordinal"?: never,"picked_at"?: string,"problem_id": string,"revision"?: number,"state"?: Database["public"]['Enums']["job_state"],"submission_link"?: string | null,"submission_notes"?: string | null,"title": string
                   }
                   Update: {
-                    "business_confirmed_at"?: string | null,"business_id"?: string,"cancelled_at"?: string | null,"completed_at"?: string | null,"deadline_at"?: string | null,"developer_confirmed_at"?: string | null,"developer_id"?: string,"feedback"?: string | null,"id"?: string,"ordinal"?: never,"picked_at"?: string,"problem_id"?: string,"revision"?: number,"state"?: Database["public"]['Enums']["job_state"],"submission_link"?: string | null,"submission_notes"?: string | null
+                    "business_confirmed_at"?: string | null,"business_id"?: string,"cancelled_at"?: string | null,"completed_at"?: string | null,"deadline_at"?: string | null,"developer_confirmed_at"?: string | null,"developer_id"?: string,"feedback"?: string | null,"id"?: string,"ordinal"?: never,"picked_at"?: string,"problem_id"?: string,"revision"?: number,"state"?: Database["public"]['Enums']["job_state"],"submission_link"?: string | null,"submission_notes"?: string | null,"title"?: string
                   }
                   Relationships: [
                     {
@@ -158,7 +178,8 @@ isOneToOne: false
 "revision": number,
 "state": Database["public"]['Enums']["job_state"],
 "submission_link": string | null,
-"submission_notes": string | null
+"submission_notes": string | null,
+"title": string
             }
                           SetofOptions: {
         from: "*"
@@ -183,7 +204,8 @@ isOneToOne: false
 "revision": number,
 "state": Database["public"]['Enums']["job_state"],
 "submission_link": string | null,
-"submission_notes": string | null
+"submission_notes": string | null,
+"title": string
             }
                           SetofOptions: {
         from: "*"
@@ -211,7 +233,8 @@ isOneToOne: false
 "revision": number,
 "state": Database["public"]['Enums']["job_state"],
 "submission_link": string | null,
-"submission_notes": string | null
+"submission_notes": string | null,
+"title": string
             }
                           SetofOptions: {
         from: "*"
@@ -242,7 +265,8 @@ isOneToOne: false
 "revision": number,
 "state": Database["public"]['Enums']["job_state"],
 "submission_link": string | null,
-"submission_notes": string | null
+"submission_notes": string | null,
+"title": string
             }
                           SetofOptions: {
         from: "*"
@@ -270,7 +294,8 @@ isOneToOne: false
 "revision": number,
 "state": Database["public"]['Enums']["job_state"],
 "submission_link": string | null,
-"submission_notes": string | null
+"submission_notes": string | null,
+"title": string
             }
                           SetofOptions: {
         from: "*"
@@ -304,7 +329,8 @@ isOneToOne: false
 "revision": number,
 "state": Database["public"]['Enums']["job_state"],
 "submission_link": string | null,
-"submission_notes": string | null
+"submission_notes": string | null,
+"title": string
             }
                           SetofOptions: {
         from: "*"

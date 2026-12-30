@@ -11,7 +11,7 @@ export interface CompletedJobItemProps<Path extends string = string> {
   readonly title: string;
   readonly titleAs?: "h2" | "h3";
   readonly href?: Route<Path> | undefined;
-  readonly reward: string;
+  readonly reward?: string | undefined;
   readonly meta?: string | undefined;
 }
 
@@ -41,9 +41,11 @@ export function CompletedJobItem<Path extends string>({
           </Link>
         )}
       </Title>
-      <p className="badges">
-        <RewardBadge reward={reward} />
-      </p>
+      {reward === undefined ? null : (
+        <p className="badges">
+          <RewardBadge reward={reward} />
+        </p>
+      )}
       {meta === undefined ? null : <p className="meta">{meta}</p>}
     </li>
   );
