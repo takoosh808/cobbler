@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { Button, Card, FormError, TextField } from "../../shared/ui";
+import { useFormAction } from "../../shared/use-form-action";
+import { signInAction } from "./actions";
+import type { SignInError, SignInField } from "./auth";
+
+const formMessages: Readonly<Record<SignInError["code"], string>> = {
+  "invalid-input": "Check the highlighted fields.",
+  "invalid-credentials": "The email or password is not correct.",
+  "email-not-confirmed":
+    "Confirm your email first. Open the link we sent you, then sign in.",
+  "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
+  unavailable: "We could not sign you in. Try again in a moment.",
+};
+
+const fieldMessages: Readonly<Record<SignInField, string>> = {
+  email: "Enter a valid email address.",
+  password: "Enter your password.",
+};
+
+export function SignInForm() {
+  const { state, pending, form } = useFormAction(signInAction, {
+    status: "idle",
+  });
+  const error = state.status === "failed" ? state.error : undefined;
+  const errorsFor = (field: SignInField) =>
+    error?.code === "invalid-input" && error.fields[field]
+      ? [fieldMessages[field]]
+      : undefined;
+
+  return (
+    <Card title="Sign in" titleAs="h1">
+      <FormError message={error && formMessages[error.code]} />
+      <form {...form} className="form">
+        <TextField
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          errors={errorsFor("email")}
+          required
+        />
+        <TextField
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={72}
+          errors={errorsFor("password")}
+          required
+        />
+        <Button type="submit" pending={pending}>
+          Sign in
+        </Button>
+      </form>
+      <p>
+        New to Cobbler? <Link href="/sign-up">Sign up</Link>
+      </p>
+    </Card>
+  );
+}

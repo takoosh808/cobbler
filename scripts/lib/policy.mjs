@@ -32,6 +32,7 @@ const rootFiles = new Set([
   "package-lock.json",
   "package.json",
   "postcss.config.mjs",
+  "proxy.ts",
   "tsconfig.json",
   "vercel.json",
   "vitest.config.mts",
@@ -139,6 +140,44 @@ function hasUnquoted(text, markers, quotes) {
   return false;
 }
 
+const namedEntities = new Map([
+  ["colon", ":"],
+  ["tab", "\t"],
+  ["newline", "\n"],
+]);
+
+function decodeEntities(text) {
+  return text.replace(/&(?:#x([0-9a-f]+)|#([0-9]+)|([a-z]+));/gi, (match, hex, decimal, name) => {
+    if (name) {
+      return namedEntities.get(name.toLowerCase()) ?? match;
+    }
+    const code = Number.parseInt(hex ?? decimal, hex ? 16 : 10);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
+}
+
+const activeElement = /<\s*(?:[^\s<>/:]+:)?(?:script|foreignobject|iframe|embed|object|handler|listener)(?![a-z0-9_-])/i;
+const eventHandler = /[\s/"'](?:[a-z0-9_-]+:)?on[a-z-]+\s*=/i;
+const animatedLink = /attributename\s*=\s*["']?\s*(?:[a-z0-9_-]+:)?(?:href|on)/i;
+const scriptLink = /(?:javascript|vbscript|livescript):|data:(?:text\/html|text\/xml|image\/svg|application\/x)/i;
+
+function markupProblem(text) {
+  if (/<!--|\/\*/.test(text)) {
+    return "markup comments are not allowed";
+  }
+  if (text.includes("\0") || /encoding\s*=\s*["'](?!utf-8["'])/i.test(text)) {
+    return "markup must be UTF-8";
+  }
+  if (/<!(?:doctype|entity|\[cdata)|<\?(?!xml\s)/i.test(text)) {
+    return "markup declarations and processing instructions are not allowed";
+  }
+  const decoded = decodeEntities(text);
+  if (activeElement.test(text) || eventHandler.test(text) || animatedLink.test(decoded)) {
+    return "scripts and event handlers are not allowed in markup";
+  }
+  return scriptLink.test(decoded.replace(/[\s\p{Cc}]/gu, "")) ? "script links are not allowed in markup" : null;
+}
+
 function isJson(text) {
   try {
     JSON.parse(text);
@@ -152,7 +191,8 @@ const contentChecks = new Map([
   ["sql", (text) => (sqlHasComment(text) ? "SQL comments are not allowed" : null)],
   ["css", (text) => (hasUnquoted(text, ["/*"], ['"', "'"]) ? "CSS comments are not allowed" : null)],
   ["toml", (text) => (hasUnquoted(text, ["#"], ['"""', "'''", '"', "'"]) ? "TOML comments are not allowed" : null)],
-  ["svg", (text) => (/<!--|\/\*|<script/i.test(text) ? "SVG comments and scripts are not allowed" : null)],
+  ["svg", markupProblem],
+  ["xml", markupProblem],
   ["json", (text) => (isJson(text) ? null : "JSON must be strict, without comments")],
 ]);
 

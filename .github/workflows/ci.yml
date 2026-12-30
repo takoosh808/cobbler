@@ -13,6 +13,8 @@ jobs:
     name: ci
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      DO_NOT_TRACK: "1"
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
@@ -29,3 +31,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
+      - run: npm run db:start
+      - run: npm run db:types
+      - run: git diff --exit-code -- src/shared/database.types.ts
+      - run: npm run test:db

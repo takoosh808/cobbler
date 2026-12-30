@@ -1,0 +1,22 @@
+import { z } from "zod";
+import { Constants } from "../../shared/database.types";
+import { displayName } from "../02-profiles/schemas";
+
+export const roles = Constants.public.Enums.account_role;
+
+const email = z.string().trim().pipe(z.email().max(254));
+
+export const signUpInput = z.object({
+  email,
+  password: z.string().min(8).max(72),
+  role: z.enum(roles),
+  displayName,
+  confirmedAdult: z.union([z.literal(true), z.literal("on")], {
+    error: "You must confirm that you are 18 or older.",
+  }),
+});
+
+export const signInInput = z.object({
+  email,
+  password: z.string().min(1).max(72),
+});

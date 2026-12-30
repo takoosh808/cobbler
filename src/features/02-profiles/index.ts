@@ -1,13 +1,10 @@
-import type { Id } from "../../shared";
-
-export type Profile =
-  | {
-      readonly role: "business";
-      readonly accountId: Id<"account">;
-      readonly businessName: string;
-    }
-  | {
-      readonly role: "developer";
-      readonly accountId: Id<"account">;
-      readonly displayName: string;
-    };
+export type {
+  GetProfileError,
+  NotFound,
+  Profile,
+  ProfileField,
+  Unauthenticated,
+  UpdateProfileError,
+} from "./profiles";
+export { getOwnProfile, getProfile, updateOwnProfile } from "./server";
+export { EditProfileScreen, OwnProfileScreen, ProfileScreen } from "./screens";

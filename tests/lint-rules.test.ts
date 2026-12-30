@@ -57,6 +57,28 @@ describe("import boundary", () => {
   });
 });
 
+describe("declaration files", () => {
+  it.each(["src/shared/a.d.css.ts", "app/a.d.json.ts", "tests/a.d.x.y.ts"])(
+    "rejects %s",
+    async (file) => {
+      const config: unknown = await eslint.calculateConfigForFile(
+        path.join(root, file),
+      );
+      expect(config).toHaveProperty(["rules", "local/typescript-only"]);
+    },
+  );
+});
+
+describe("root proxy", () => {
+  it("gets the strict source rules", async () => {
+    const config: unknown = await eslint.calculateConfigForFile(
+      path.join(root, "proxy.ts"),
+    );
+    expect(config).toHaveProperty(["rules", "local/import-boundary"]);
+    expect(config).not.toHaveProperty(["rules", "local/outside-source"]);
+  });
+});
+
 describe("banned constructs", () => {
   it.each([
     ["#!hidden note\nexport const a = 1;", "local/no-comments"],

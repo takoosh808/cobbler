@@ -11,6 +11,7 @@ const scripts = "**/*.{js,jsx,mjs,cjs}";
 const typed = "**/*.{ts,tsx,mts,cts}";
 const folders = "{app,src,tests,supabase}";
 const sources = `${folders}/**/*`;
+const rootSources = "proxy.ts";
 
 const definiteAssignment = {
   selector:
@@ -71,7 +72,11 @@ export default defineConfig(
     },
   },
   {
-    files: [`${sources}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}`],
+    files: ["src/shared/database.types.ts"],
+    rules: { "@typescript-eslint/no-redundant-type-constituents": "off" },
+  },
+  {
+    files: [`${sources}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}`, rootSources],
     plugins: { local },
     rules: {
       "local/no-comments": ["error", { shebang: "forbid" }],
@@ -112,7 +117,7 @@ export default defineConfig(
     },
   },
   {
-    files: [`${sources}.d.{ts,mts,cts}`],
+    files: [`${sources}.d.{ts,mts,cts}`, `${sources}.d.*.ts`],
     plugins: { local },
     rules: { "local/typescript-only": "error" },
   },
@@ -121,6 +126,7 @@ export default defineConfig(
     ignores: [
       "{app,src,tests,supabase,tooling,scripts,.claude,.github}/**",
       "*.config.{ts,mjs}",
+      rootSources,
     ],
     plugins: { local },
     rules: { "local/outside-source": "error" },

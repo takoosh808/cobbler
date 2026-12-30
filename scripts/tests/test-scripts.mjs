@@ -64,6 +64,15 @@ test("context check fails on deletion, stubs and bad names", (t) => {
     (root) => write(root, "context/01-accounts.md", "# 01-accounts\n"),
     (root) => write(root, "context/01-accounts.md", "No heading but plenty of real words here.\n"),
     (root) => write(root, "src/features/bad/index.ts", ""),
+    ...[
+      "[//]: # (hidden)",
+      "[comment]: <> (hidden)",
+      '  [x]: # "hidden"',
+      "> [//]: # hidden",
+      "- [//]: # hidden",
+      "[a\\]b]: # hidden",
+      "[\n//\n]: # hidden",
+    ].map((line) => (root) => write(root, "context/shared.md", `# shared\n\nThis area does one clear thing.\n\n${line}\n`)),
     (root) => write(root, "src/features/01-again/index.ts", ""),
   ];
   for (const change of changes) {
