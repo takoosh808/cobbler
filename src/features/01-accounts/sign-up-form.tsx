@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   Button,
   Card,
@@ -28,6 +29,7 @@ const fieldMessages: Readonly<Record<SignUpField, string>> = {
 };
 
 export function SignUpForm({ siteKey }: { readonly siteKey: string }) {
+  const [blocked, setBlocked] = useState(false);
   const { state, pending, form } = useFormAction(signUpAction, {
     status: "idle",
   });
@@ -79,8 +81,13 @@ export function SignUpForm({ siteKey }: { readonly siteKey: string }) {
           errors={errorsFor("confirmedAdult")}
           required
         />
-        <SecurityCheck siteKey={siteKey} attempt={state} />
-        <Button type="submit" pending={pending}>
+        <SecurityCheck
+          siteKey={siteKey}
+          attempt={state}
+          onBlocked={setBlocked}
+        />
+        <Button type="submit" pending={pending}
+          disabled={blocked}>
           Send confirmation link
         </Button>
       </form>

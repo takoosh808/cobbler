@@ -42,7 +42,10 @@ test("a member reports a problem and a person", async ({ page }) => {
 });
 
 test("a visitor reads the terms and privacy pages", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/sign-up");
+  const check = page.locator(".security-check");
+  await expect(check).toHaveCSS("min-height", "140px");
   const footer = page.getByRole("navigation", { name: "Policies" });
   await footer.getByRole("link", { name: "Terms" }).click();
   await expect(heading(page, "Terms of use")).toBeVisible();

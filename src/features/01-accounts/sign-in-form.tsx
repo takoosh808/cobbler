@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Button, Card, FormError, TextField } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import { signInAction } from "./actions";
@@ -22,6 +23,7 @@ const fieldMessages: Readonly<Record<SignInField, string>> = {
 };
 
 export function SignInForm({ siteKey }: { readonly siteKey: string }) {
+  const [blocked, setBlocked] = useState(false);
   const { state, pending, form } = useFormAction(signInAction, {
     status: "idle",
   });
@@ -53,8 +55,13 @@ export function SignInForm({ siteKey }: { readonly siteKey: string }) {
           errors={errorsFor("password")}
           required
         />
-        <SecurityCheck siteKey={siteKey} attempt={state} />
-        <Button type="submit" pending={pending}>
+        <SecurityCheck
+          siteKey={siteKey}
+          attempt={state}
+          onBlocked={setBlocked}
+        />
+        <Button type="submit" pending={pending}
+          disabled={blocked}>
           Sign in
         </Button>
       </form>

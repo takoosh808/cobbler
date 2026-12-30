@@ -31,6 +31,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"auth_requests": {
+                  Row: {
+                    "kind": string,"requested_at": string,"source": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kind": string,"requested_at"?: string,"source": unknown
+                  }
+                  Update: {
+                    "kind"?: string,"requested_at"?: string,"source"?: unknown
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"cancelled_jobs": {
                   Row: {
                     "business_id": string | null,"business_name": string,"cancelled_at": string,"id": string,"ordinal": number,"problem_id": string | null,"title": string
@@ -225,6 +239,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admit_auth_request":
+{ Args: { "action": string,"visitor": unknown }; Returns: boolean
+                           },
 "cancel_job":
 { Args: { "target_job": string }; Returns: {
               "business_confirmed_at": string | null,

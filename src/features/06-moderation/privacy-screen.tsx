@@ -37,8 +37,17 @@ const sections: readonly PolicySection[] = [
     items: [
       "The site uses cookies to sign you in and to keep you signed in. The site code adds no advertising or analytics cookies.",
       "To stop abuse, the site counts your recent problems, applications, picks and reports.",
+      "To stop abuse of sign up, sign in and email requests, the site keeps your IP address and the time of each request. It deletes them after about one hour.",
       "The login service limits sign-in and email requests. For email links and to keep you signed in, the site can send your IP address to the login service.",
       "Sign up, sign in and email request forms have a security check from Cloudflare (Turnstile). Your browser connects to Cloudflare, which gets your IP address and data about your browser to tell people from programs. The login service asks Cloudflare if the check passed.",
+      "Cloudflare also uses this data for its own purpose: to make its detection of programs better.",
+      <>
+        Read the{" "}
+        <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
+          Cloudflare Turnstile privacy addendum
+        </a>
+        .
+      </>,
     ],
   },
   {
@@ -57,7 +66,11 @@ const sections: readonly PolicySection[] = [
       "The site does not delete the data that you add after a set time.",
       "You can edit your profile. You can close a problem, but you cannot delete it.",
       "The site has no button to delete your account or your reports.",
-      "If the site owner deletes an account, completed job records, cancellation records and reports stay. They keep the display names. A report also keeps a copy of the reported text.",
+      "If the site owner deletes an account, the site deletes its sign-in data, profile, problems, applications and jobs.",
+      "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a business accepted also stays on record when the business account is deleted.",
+      "Cancellation records stay, with the business name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text.",
+      "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
+      "You can ask the site owner to remove your name from the records that stay.",
       "The site owner must add a contact for questions and for requests to see or delete data.",
     ],
   },

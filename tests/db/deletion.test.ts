@@ -122,4 +122,37 @@ describe("deleting an account", () => {
       "account|business|developer|1|0",
     ]);
   });
+
+  it("keeps accepted work on record and frees an open job", async () => {
+    const [business, developer, other] = await Promise.all([
+      member("business"),
+      member("developer"),
+      member("business"),
+    ]);
+    const pick = async (owner: Account) => {
+      const problem = await postWithApplicants(owner, developer);
+      const made = await pickDeveloperWith(owner.client, problem, developer.id);
+      return { problem, job: made.ok ? made.value.id.value : "" };
+    };
+    const accepted = await pick(business);
+    await submitWorkWith(developer.client, accepted.job, work(0));
+    await acceptWorkWith(business.client, accepted.job, { revision: 1 });
+    const open = await pick(other);
+
+    await remove(business);
+    expect(
+      await listCompletedJobsWith(developer.client, developer.id, {}),
+    ).toMatchObject({
+      value: {
+        items: [{ businessName: "business", payment: "unconfirmed" }],
+      },
+    });
+
+    await remove(developer);
+    expect(
+      runSql(
+        `select concat_ws('|', taken, closed_at is null) from public.problems where id = '${open.problem}';`,
+      ),
+    ).toBe("f|t");
+  });
 });

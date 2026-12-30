@@ -645,6 +645,16 @@ textarea.field__control {
   padding-inline-start: var(--space-6);
 }
 
+.security-check-area {
+  container-type: inline-size;
+}
+
 .security-check {
   min-height: 65px;
+}
+
+@container (width < 300px) {
+  .security-check {
+    min-height: 140px;
+  }
 }

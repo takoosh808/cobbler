@@ -50,7 +50,14 @@ A cancellation before the first submission records nothing, so other applicants 
 
 `completed_jobs`, `cancelled_jobs` and `reports` stay when an account or a problem is deleted. The references become empty, and the rows keep copies of the names. `completed_jobs` also keeps the title and reward. Thus a developer keeps a completed job after the business is deleted, without a link to the problem.
 
-`jobs` rows, with delivery text, are deleted with the business, the developer or the problem. Thus the other person loses the job page. If a developer with an open job is deleted, the problem stays taken.
+`jobs` rows, with delivery text, are deleted with the business, the developer or the problem. Thus the other person loses the job page.
+
+A trigger runs before a profile is deleted:
+
+- If the business of an `accepted` job is deleted, the database writes the job to `completed_jobs` as "Delivered, payment unconfirmed". Thus the developer keeps the record.
+- If the developer of a job that is not completed or cancelled is deleted, the problem opens again.
+
+A job in another state leaves no record when the business is deleted. A problem that the owner deletes alone also leaves no record of its open job.
 
 ## Access and code
 

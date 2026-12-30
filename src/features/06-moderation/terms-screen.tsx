@@ -63,6 +63,14 @@ const sections: readonly PolicySection[] = [
     ],
   },
   {
+    heading: "Limits for each internet address",
+    items: [
+      "Sign in: 20 attempts in 10 minutes.",
+      "Sign up, password reset and new confirmation email: 10 requests in one hour, all together.",
+      "People who share one internet connection share these limits.",
+    ],
+  },
+  {
     heading: "Not yet in these terms",
     items: [
       "The site owner must add the name of the operator, a contact and all necessary legal terms.",

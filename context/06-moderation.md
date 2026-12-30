@@ -29,6 +29,33 @@ A client component must not import `index.ts`, so `report-section.tsx` gives the
 
 Change the text when the app stores new data, or when a limit or time limit changes.
 
+## Remove a name on request
+
+The records of a deleted account keep its display name. When a person asks, the owner removes the name in the SQL editor. Names are not unique. First find the rows and make sure that they are about that person.
+
+```sql
+select ordinal, developer_name, business_name, title from public.completed_jobs
+where (developer_id is null and developer_name = '<name>') or (business_id is null and business_name = '<name>');
+select ordinal, business_name, title from public.cancelled_jobs
+where business_id is null and business_name = '<name>';
+select id, reporter_name, target_name, target_title, target_text, details from public.reports
+where '<name>' in (reporter_name, target_name) or strpos(concat_ws(' ', target_title, target_text, details), '<name>') > 0;
+```
+
+Then change only those rows.
+
+```sql
+update public.completed_jobs set developer_name = 'Removed' where ordinal in (<ordinals>);
+update public.completed_jobs set business_name = 'Removed' where ordinal in (<ordinals>);
+update public.cancelled_jobs set business_name = 'Removed' where ordinal in (<ordinals>);
+update public.reports set reporter_name = 'Removed' where id = '<id>';
+update public.reports set target_name = 'Removed' where id = '<id>';
+```
+
+A job title or the text of a report can also contain the name. Edit `title`, `target_title`, `target_text` or `details` in the same way.
+
+Auth keeps log rows with the email address after a deletion. To remove them, run `delete from auth.audit_log_entries where payload->>'actor_username' = '<email>';`. An administrator action on the account can be in other rows. Find them with `select * from auth.audit_log_entries where payload::text like '%<email>%';`. The logs and backups of Supabase, Vercel, Cloudflare and the email service are separate.
+
 ## Read and close reports
 
 The owner does this in the Supabase dashboard. Open the SQL editor and run this query.

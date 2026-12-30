@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button, FormError, FormStatus, TextField } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import {
@@ -39,6 +40,7 @@ export function EmailRequestForm({
   readonly email?: string;
   readonly siteKey: string;
 }) {
+  const [blocked, setBlocked] = useState(false);
   const { action, fieldId, label } = requests[kind];
   const { state, pending, form } = useFormAction(action, { status: "idle" });
   const error = state.status === "failed" ? state.error : undefined;
@@ -71,11 +73,16 @@ export function EmailRequestForm({
             : undefined
         }
       />
-      <SecurityCheck siteKey={siteKey} attempt={state} />
+      <SecurityCheck
+          siteKey={siteKey}
+          attempt={state}
+          onBlocked={setBlocked}
+        />
       <Button
         type="submit"
         variant={email === undefined ? "primary" : "secondary"}
         pending={pending}
+          disabled={blocked}
       >
         {label}
       </Button>
