@@ -5,6 +5,7 @@ import { Button, Card, FormError, TextField } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import { signInAction } from "./actions";
 import type { SignInError, SignInField } from "./auth";
+import { EmailRequestForm } from "./email-request-form";
 
 const formMessages: Readonly<Record<SignInError["code"], string>> = {
   "invalid-input": "Check the highlighted fields.",
@@ -56,6 +57,13 @@ export function SignInForm() {
           Sign in
         </Button>
       </form>
+      {state.status === "failed" &&
+      state.error.code === "email-not-confirmed" ? (
+        <EmailRequestForm kind="confirmation" email={state.email} />
+      ) : null}
+      <p>
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
       <p>
         New to Cobbler? <Link href="/sign-up">Sign up</Link>
       </p>

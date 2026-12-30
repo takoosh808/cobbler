@@ -1,14 +1,24 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { withDeadline } from "../deadline";
+import { succeed } from "../index";
 import type { Database } from "../database.types";
-import { readSupabaseConfig, sessionCookieOptions } from "./config";
+import {
+  readSupabaseConfig,
+  sessionCookieOptions,
+  trustedClientIp,
+} from "./config";
+import { createSupabaseFetch, requestTimeoutMs } from "./fetch";
 
 export async function refreshSession(
   request: NextRequest,
 ): Promise<NextResponse> {
   let response = NextResponse.next({ request });
   const config = readSupabaseConfig();
-  if (!config) {
+  const hasSession = request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+  if (!config || !hasSession) {
     return response;
   }
   const client = createServerClient<Database>(
@@ -16,6 +26,9 @@ export async function refreshSession(
     config.publishableKey,
     {
       cookieOptions: sessionCookieOptions,
+      global: {
+        fetch: createSupabaseFetch(config, trustedClientIp(request.headers)),
+      },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (updates, headers) => {
@@ -33,6 +46,9 @@ export async function refreshSession(
       },
     },
   );
-  await client.auth.getUser();
+  await withDeadline(
+    client.auth.getClaims().then(() => succeed(null)),
+    requestTimeoutMs,
+  );
   return response;
 }

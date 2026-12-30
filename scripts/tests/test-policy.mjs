@@ -130,6 +130,16 @@ test("rejects active content in SVG and XML", () => {
   assert.equal(contentProblem("public/a.svg", clean), null);
 });
 
+test("allows only clean email templates as HTML, and only in supabase", () => {
+  const path = "supabase/templates/a.html";
+  assert.equal(pathProblem(path), null);
+  assert.equal(contentProblem(path, '<a href="{{ .SiteURL }}/auth/confirm">x</a>'), null);
+  assert.ok(contentProblem(path, "<script>a()</script>"));
+  assert.ok(contentProblem(path, "<!-- why --><p>x</p>"));
+  assert.ok(pathProblem("src/a.html"));
+  assert.ok(pathProblem("public/a.html"));
+});
+
 test("finds comments in other checked formats", () => {
   assert.ok(contentProblem("app/a.css", "a { color: red; /* why */ }"));
   assert.equal(contentProblem("app/a.css", 'a::after { content: "/*"; }'), null);

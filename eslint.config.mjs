@@ -138,6 +138,14 @@ export default defineConfig(
     rules: { "local/typescript-only": "error" },
   },
   {
+    files: ["tests/**/*.{ts,tsx,mts,cts}", "scripts/tests/**/*.mjs"],
+    plugins: { local },
+    rules: {
+      "local/test-discipline": "error",
+      "max-lines": ["error", { max: 200 }],
+    },
+  },
+  {
     files: ["**/*.css"],
     plugins: { css, local },
     language: "css/css",

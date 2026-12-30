@@ -1,0 +1,78 @@
+"use client";
+
+import { Button, FormError, FormStatus, TextField } from "../../shared/ui";
+import { useFormAction } from "../../shared/use-form-action";
+import {
+  requestPasswordResetAction,
+  resendConfirmationAction,
+} from "./email-actions";
+import type { EmailRequestError } from "./auth";
+
+const requests = {
+  reset: {
+    action: requestPasswordResetAction,
+    fieldId: "reset-email",
+    label: "Send reset link",
+  },
+  confirmation: {
+    action: resendConfirmationAction,
+    fieldId: "confirmation-email",
+    label: "Resend confirmation email",
+  },
+} as const;
+
+const formMessages: Readonly<Record<EmailRequestError["code"], string>> = {
+  "invalid-input": "Enter a valid email address.",
+  "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
+  unavailable: "We could not send the email. Try again in a moment.",
+};
+
+export function EmailRequestForm({
+  kind,
+  email,
+}: {
+  readonly kind: keyof typeof requests;
+  readonly email?: string;
+}) {
+  const { action, fieldId, label } = requests[kind];
+  const { state, pending, form } = useFormAction(action, { status: "idle" });
+  const error = state.status === "failed" ? state.error : undefined;
+
+  return (
+    <form {...form} className="form">
+      <FormError message={error && formMessages[error.code]} />
+      {email === undefined ? (
+        <TextField
+          id={fieldId}
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          errors={
+            error?.code === "invalid-input"
+              ? [formMessages["invalid-input"]]
+              : undefined
+          }
+          required
+        />
+      ) : (
+        <input type="hidden" name="email" value={email} />
+      )}
+      <FormStatus
+        message={
+          state.status === "sent" && !pending
+            ? "If an account exists for that address, we sent an email."
+            : undefined
+        }
+      />
+      <Button
+        type="submit"
+        variant={email === undefined ? "primary" : "secondary"}
+        pending={pending}
+      >
+        {label}
+      </Button>
+    </form>
+  );
+}

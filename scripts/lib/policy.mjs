@@ -8,7 +8,7 @@ const folderExtensions = new Map([
   ["app", sourceExtensions],
   ["src", sourceExtensions],
   ["tests", sourceExtensions],
-  ["supabase", new Set([...code, "sql", "json", "toml"])],
+  ["supabase", new Set([...code, "sql", "json", "toml", "html"])],
   ["tooling", new Set(["mjs", "mts", "ts"])],
   ["scripts", new Set(["mjs", "mts"])],
   ["context", new Set(["md"])],
@@ -31,6 +31,7 @@ const rootFiles = new Set([
   "next.config.ts",
   "package-lock.json",
   "package.json",
+  "playwright.config.ts",
   "postcss.config.mjs",
   "proxy.ts",
   "tsconfig.json",
@@ -193,6 +194,7 @@ const contentChecks = new Map([
   ["toml", (text) => (hasUnquoted(text, ["#"], ['"""', "'''", '"', "'"]) ? "TOML comments are not allowed" : null)],
   ["svg", markupProblem],
   ["xml", markupProblem],
+  ["html", markupProblem],
   ["json", (text) => (isJson(text) ? null : "JSON must be strict, without comments")],
 ]);
 

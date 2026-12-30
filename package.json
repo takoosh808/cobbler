@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --exclude 'tests/db/**'",
     "test:db": "node scripts/test-db.mjs",
-    "db:start": "supabase start --exclude realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor",
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "db:start": "supabase start --exclude realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor",
     "db:stop": "supabase stop --no-backup",
     "db:types": "supabase gen types typescript --schema public > src/shared/database.types.ts"
   },
@@ -31,6 +32,7 @@
     "@eslint/css": "2.0.1",
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.3",
+    "@playwright/test": "1.63.0",
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

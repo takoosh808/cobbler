@@ -9,6 +9,7 @@ import {
 } from "../../shared";
 import { Constants } from "../../shared/database.types";
 import type { Client } from "../../shared/supabase/client";
+import { findUserId, type FindUserId } from "../../shared/supabase/user";
 import type { Role } from "../01-accounts/auth";
 import { accountIdInput, profileInput } from "./schemas";
 
@@ -69,16 +70,15 @@ function toProfile(response: {
 
 async function signedInId(
   client: Client,
+  findUser: FindUserId,
 ): Promise<Result<string, Unauthenticated | Unavailable>> {
-  const { data, error } = await client.auth.getUser();
-  if (!error) {
-    return succeed(data.user.id);
+  const user = await findUser(client);
+  if (!user.ok) {
+    return user;
   }
-  const status = error.status ?? 0;
-  return error.name === "AuthSessionMissingError" ||
-    (status >= 400 && status < 500)
+  return user.value === null
     ? fail({ code: "unauthenticated" })
-    : fail({ code: "unavailable" });
+    : succeed(user.value);
 }
 
 async function readProfile(client: Client, id: string) {
@@ -89,16 +89,18 @@ async function readProfile(client: Client, id: string) {
 
 export async function getOwnProfileWith(
   client: Client,
+  findUser: FindUserId = findUserId,
 ): Promise<Result<Profile, GetProfileError>> {
-  const id = await signedInId(client);
+  const id = await signedInId(client, findUser);
   return id.ok ? readProfile(client, id.value) : id;
 }
 
 export async function getProfileWith(
   client: Client,
   accountId: unknown,
+  findUser: FindUserId = findUserId,
 ): Promise<Result<Profile, GetProfileError>> {
-  const own = await signedInId(client);
+  const own = await signedInId(client, findUser);
   if (!own.ok) {
     return own;
   }
@@ -119,7 +121,7 @@ export async function updateOwnProfileWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const id = await signedInId(client);
+  const id = await signedInId(client, findUserId);
   if (!id.ok) {
     return id;
   }

@@ -29,9 +29,16 @@ jobs:
       - run: node --test scripts/tests/*.mjs
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test
       - run: npm run build
       - run: npm run db:start
       - run: npm run db:types
       - run: git diff --exit-code -- src/shared/database.types.ts
-      - run: npm run test:db
+      - name: unit and database tests
+        timeout-minutes: 2
+        run: |
+          npm run test
+          npm run test:db
+      - run: node_modules/.bin/playwright install --with-deps chromium
+      - name: end-to-end tests
+        timeout-minutes: 5
+        run: npm run test:e2e

@@ -7,4 +7,13 @@
 - `supabase/`: local stack settings and SQL migrations.
 - `proxy.ts`: refreshes the session cookie on each request.
 - `tooling/eslint/`: local lint rules.
-- `tests/`: Vitest. `tests/db/` needs the local Supabase stack: `npm run db:start`, then `npm run test:db`.
+- `tests/`: Vitest. `tests/db/` needs the local Supabase stack: `npm run db:start`, then `npm run test:db`. Sent mail is shown at `http://127.0.0.1:54324`.
+
+## Test limits
+
+- Test each thing once, at the cheapest level that catches it.
+- Unit (`tests/`): validation and state, with few boundary cases.
+- Database (`tests/db/`): who can read or change what, once per role and action, and each database rule.
+- End to end (`tests/e2e/`): complete user journeys only, one per acceptance criterion plus password reset. The phone viewport runs all of them, desktop only those tagged `@desktop`.
+- CI allows 2 minutes for unit and database tests together and 5 minutes for end-to-end tests.
+- Lint rejects duplicate titles, skipped or focused tests, fixed sleeps and test files over 200 lines.

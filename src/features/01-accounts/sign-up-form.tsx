@@ -12,11 +12,10 @@ import {
 import { useFormAction } from "../../shared/use-form-action";
 import { signUpAction } from "./actions";
 import type { Role, SignUpError, SignUpField } from "./auth";
+import { EmailRequestForm } from "./email-request-form";
 
 const formMessages: Readonly<Record<SignUpError["code"], string>> = {
   "invalid-input": "Check the highlighted fields.",
-  "email-taken":
-    "An account already uses that email. Sign in, or use a different email.",
   "weak-password": "That password is too easy to guess. Choose a stronger one.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
   unavailable: "We could not create your account. Try again in a moment.",
@@ -47,6 +46,7 @@ export function SignUpForm() {
           If an account can be created for that address, we have sent it a
           confirmation link. Open the link, then sign in.
         </p>
+        <EmailRequestForm kind="confirmation" email={state.email} />
         <p>
           <Link href="/sign-in">Go to sign in</Link>
         </p>

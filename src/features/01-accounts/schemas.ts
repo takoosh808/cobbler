@@ -16,6 +16,17 @@ export const signUpInput = z.object({
   }),
 });
 
+export const emailInput = z.object({ email });
+
+export const emailLinkInput = z.object({
+  token_hash: z.string().min(1).max(256),
+  type: z.enum(["email", "recovery"]),
+});
+
+export const newPasswordInput = z.object({
+  password: z.string().min(8).max(72),
+});
+
 export const signInInput = z.object({
   email,
   password: z.string().min(1).max(72),

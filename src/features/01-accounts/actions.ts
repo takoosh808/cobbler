@@ -8,12 +8,16 @@ import { signIn, signOut, signUp } from "./server";
 
 export type SignUpState =
   | { readonly status: "idle" }
-  | { readonly status: "confirm-email" }
+  | { readonly status: "confirm-email"; readonly email: string }
   | { readonly status: "failed"; readonly error: SignUpError };
 
 export type SignInState =
   | { readonly status: "idle" }
-  | { readonly status: "failed"; readonly error: SignInError };
+  | {
+      readonly status: "failed";
+      readonly error: SignInError;
+      readonly email: string;
+    };
 
 export interface SignOutState {
   readonly status: "idle" | "failed";
@@ -37,7 +41,7 @@ export async function signUpAction(
     return { status: "failed", error: result.error };
   }
   if (result.value.status === "confirm-email") {
-    return { status: "confirm-email" };
+    return { status: "confirm-email", email: formText(formData, "email") };
   }
   redirect("/profile");
 }
@@ -47,14 +51,15 @@ export async function signInAction(
   formData: FormData,
 ): Promise<SignInState> {
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, email: "" };
   }
+  const email = formText(formData, "email");
   const result = await signIn({
-    email: formText(formData, "email"),
+    email,
     password: formText(formData, "password"),
   });
   if (!result.ok) {
-    return { status: "failed", error: result.error };
+    return { status: "failed", error: result.error, email };
   }
   redirect("/profile");
 }

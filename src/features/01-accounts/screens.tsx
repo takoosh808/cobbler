@@ -1,7 +1,7 @@
 import "server-only";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Card } from "../../shared/ui";
+import { AppShell, Card } from "../../shared/ui";
 import { SignInForm } from "./sign-in-form";
 import { SignUpForm } from "./sign-up-form";
 import { SiteShell } from "./site-shell";
@@ -69,13 +69,13 @@ export async function SignInScreen() {
 
 export function NotFoundScreen() {
   return (
-    <SiteShell>
+    <AppShell navigation={[{ href: "/", label: "Home" }]} actions={null}>
       <Card title="Not found" titleAs="h1">
         <p>That page or profile does not exist.</p>
         <p>
           <Link href="/">Go to the home page</Link>
         </p>
       </Card>
-    </SiteShell>
+    </AppShell>
   );
 }

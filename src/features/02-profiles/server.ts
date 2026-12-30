@@ -1,6 +1,12 @@
 import "server-only";
+import { cache } from "react";
+import { withDeadline } from "../../shared/deadline";
 import type { Result } from "../../shared";
-import { createSessionClient } from "../../shared/supabase/server";
+import {
+  createSessionClient,
+  requestClient,
+  requestUserId,
+} from "../../shared/supabase/server";
 import {
   getOwnProfileWith,
   getProfileWith,
@@ -10,20 +16,22 @@ import {
   type UpdateProfileError,
 } from "./profiles";
 
-export async function getOwnProfile(): Promise<
-  Result<Profile, GetProfileError>
-> {
-  return getOwnProfileWith(await createSessionClient());
-}
+export const getOwnProfile = cache(
+  async (): Promise<Result<Profile, GetProfileError>> =>
+    withDeadline(getOwnProfileWith(await requestClient(), requestUserId)),
+);
 
-export async function getProfile(
-  accountId: unknown,
-): Promise<Result<Profile, GetProfileError>> {
-  return getProfileWith(await createSessionClient(), accountId);
-}
+export const getProfile = cache(
+  async (accountId: unknown): Promise<Result<Profile, GetProfileError>> =>
+    withDeadline(
+      getProfileWith(await requestClient(), accountId, requestUserId),
+    ),
+);
 
 export async function updateOwnProfile(
   input: unknown,
 ): Promise<Result<Profile, UpdateProfileError>> {
-  return updateOwnProfileWith(await createSessionClient(), input);
+  return withDeadline(
+    updateOwnProfileWith(await createSessionClient(), input),
+  );
 }

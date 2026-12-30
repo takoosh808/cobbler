@@ -4,4 +4,6 @@ One profile per account, created at signup, editable only by its owner. Row leve
 
 Public surface: `index.ts` (server only). Logic taking a client is in `profiles.ts`, input schemas in `schemas.ts`. Limits in the schemas match the table constraints.
 
+Names reject control, invisible and direction-override characters (bios allow tabs and line breaks). The list is in `characters.ts` and repeated in the migration; change both. Website links must be https to a domain name with no user name or password, and are stored in normal form. Internationalised (punycode) domains are refused.
+
 Pages: `/profile`, `/profile/edit` and `/profiles/[accountId]`, built in `screens.tsx`. Signed-out visitors are redirected to `/sign-in`; an unknown account shows the not found page.
