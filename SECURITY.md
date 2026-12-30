@@ -8,10 +8,8 @@ Include what is affected, the steps to reproduce it and the impact you expect.
 ## What to expect
 This is a small project. We aim to reply within 7 days and to tell you when a fix ships.
 
-## Merging and agent credentials
-The repository owner merges any pull request that touches protected files, including Dependabot updates and new dependencies. Its `protected-paths` check fails by design. The owner reads the diff, sets the branch ruleset to **Disabled**, merges, then sets it back to **Active** straight away.
-
-Agents must use a GitHub identity that has neither **Administration** nor **Workflows** permission. Without that separation, acceptance criterion 5 (agents cannot change branch rules) and owner-only merging are not enforced: an agent with Administration can change the ruleset, one with Workflows can forge passing checks, and because the ruleset requires no approval, any identity that can write to the repository can merge a green pull request.
+## Merging
+The repository owner merges any pull request that touches protected files, including Dependabot updates and new dependencies. Its `protected-paths` check fails by design, so the owner reads the diff before merging.
 
 ## Supported versions
 Only the latest commit on `main` is supported.
