@@ -108,7 +108,7 @@ export async function signUp(page: Page, person: Person): Promise<void> {
   await page.getByLabel("Email").fill(person.email);
   await page.getByLabel("I confirm that I am 18 or older.").check();
   await page.getByRole("button", { name: "Send confirmation link" }).click();
-  await expect(heading(page, "Check your email")).toBeVisible();
+  await expect(heading(page, "Look at your email")).toBeVisible();
 }
 
 export async function confirmEmail(page: Page, link: string): Promise<void> {
@@ -118,7 +118,7 @@ export async function confirmEmail(page: Page, link: string): Promise<void> {
 
 export async function finishAccount(page: Page, person: Person): Promise<void> {
   await expect(heading(page, "Finish your account")).toBeVisible();
-  await page.getByLabel("I am signing up as a").selectOption(person.role);
+  await page.getByLabel("My account type").selectOption(person.role);
   await page.getByLabel("Display name").fill(person.name);
   await page.getByLabel("Password").fill(password);
   await page.getByLabel("I confirm that I am 18 or older.").check();

@@ -22,14 +22,14 @@ type SaveError = Extract<ProblemFormState, { status: "failed" }>["error"];
 const formMessages: Readonly<
   Record<SaveError["code"] | UpdateProblemError["code"], string>
 > = {
-  "invalid-input": "Check the highlighted fields.",
+  "invalid-input": "Correct the marked fields.",
   unauthenticated: "You are signed out. Sign in, then try again.",
   forbidden: "Only business accounts can post problems.",
-  "not-found": "We could not find that problem among yours.",
-  "problem-closed": "This problem is closed and can no longer be edited.",
+  "not-found": "We could not find that problem in your problems.",
+  "problem-closed": "This problem is closed. You cannot edit it.",
   "terms-locked":
-    "A developer has applied, so the reward and \"Done when\" are locked. Change them back, then save.",
-  unavailable: "We could not save the problem. Try again in a moment.",
+    "A developer applied, so you cannot change the reward or \"Done when\". Restore them, then save.",
+  unavailable: "We could not save the problem. Wait a moment, then try again.",
 };
 
 export interface ProblemFormValues {
@@ -67,15 +67,15 @@ export function ProblemForm<Path extends string>({
   );
   const error = state.status === "failed" ? state.error : undefined;
   const fieldMessages: Readonly<Record<ProblemField, string>> = {
-    title: `Enter a title of up to ${String(limits.title)} visible characters, on one line. ${hiddenCharacterRule}`,
-    description: `Describe the problem in up to ${String(limits.description)} visible characters. ${hiddenCharacterRule}`,
-    doneWhen: `Say when it is done in up to ${String(limits.doneWhen)} visible characters. ${hiddenCharacterRule}`,
+    title: `Enter a title of ${String(limits.title)} visible characters or less, on one line. ${hiddenCharacterRule}`,
+    description: `Describe the problem. Use ${String(limits.description)} visible characters or less. ${hiddenCharacterRule}`,
+    doneWhen: `Tell when the work is done. Use ${String(limits.doneWhen)} visible characters or less. ${hiddenCharacterRule}`,
     rewardUsd: `Enter a whole number of dollars from ${String(limits.minRewardUsd)} to ${String(limits.maxRewardUsd)}.`,
-    category: "Choose a category.",
+    category: "Select a category.",
   };
   const termsHint = termsLocked
-    ? "Locked because a developer has applied."
-    : "Locked once a developer applies.";
+    ? "Locked, because a developer applied."
+    : "This locks when a developer applies.";
   const errorsFor = (field: ProblemField) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
@@ -96,7 +96,7 @@ export function ProblemForm<Path extends string>({
         <TextAreaField
           name="description"
           label="Description"
-          hint="What is wrong, and what a developer needs to know."
+          hint="Tell what is wrong and what a developer must know."
           defaultValue={values?.description}
           maxLength={limits.description}
           errors={errorsFor("description")}
@@ -105,7 +105,7 @@ export function ProblemForm<Path extends string>({
         <TextAreaField
           name="doneWhen"
           label="Done when"
-          hint={`How you will know the problem is solved. ${termsHint}`}
+          hint={`Tell how you will know that the problem is solved. ${termsHint}`}
           readOnly={termsLocked}
           defaultValue={values?.doneWhen}
           maxLength={limits.doneWhen}
@@ -130,7 +130,7 @@ export function ProblemForm<Path extends string>({
           name="category"
           label="Category"
           options={categories}
-          placeholder="Choose a category"
+          placeholder="Select a category"
           defaultValue={values?.category}
           errors={errorsFor("category")}
           required

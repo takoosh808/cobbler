@@ -42,9 +42,9 @@ const navigation: Readonly<
 };
 
 const serviceMessages: Readonly<Partial<Record<Viewer["state"], string>>> = {
-  unconfigured: "Accounts are not set up on this site yet.",
+  unconfigured: "This site cannot use accounts yet.",
   unavailable:
-    "We cannot reach the account service. Reload the page in a moment.",
+    "We cannot connect to the account service. Wait a moment, then reload the page.",
 };
 
 export async function SiteShell({

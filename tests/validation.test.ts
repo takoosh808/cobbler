@@ -177,8 +177,8 @@ describe("profile input", () => {
   });
 
   it.each([
-    ["https://bücher.example", /International domain names/],
-    [`https://example.com/${"é".repeat(40)}`, /once special characters/],
+    ["https://bücher.example", /international domain names/],
+    [`https://example.com/${"é".repeat(40)}`, /we encode special characters/],
     ["http://example.com", /starts with https/],
   ])("explains why %s is refused", (websiteUrl, message) => {
     const result = profileInput.safeParse({ ...profile, websiteUrl });

@@ -20,7 +20,7 @@ const acceptMessages: Readonly<Record<AcceptWorkError["code"], string>> = {
 
 const changeMessages: Readonly<Record<RequestChangesError["code"], string>> = {
   ...stepMessages,
-  "invalid-input": "Check the highlighted field.",
+  "invalid-input": "Correct the marked field.",
 };
 
 export function ReviewForms({
@@ -50,7 +50,7 @@ export function ReviewForms({
           <input type="hidden" name="revision" value={revision} />
           <ConfirmButton
             label="Accept work"
-            question="Accepting is final. You cannot ask for changes afterwards, and payment comes next."
+            question="You cannot undo this. After you accept, you cannot ask for changes. Payment is the next step."
             confirmLabel="Confirm acceptance"
             pending={accept.pending}
           />
@@ -62,12 +62,12 @@ export function ReviewForms({
           <input type="hidden" name="revision" value={revision} />
           <TextAreaField
             name="note"
-            label="What needs to change"
+            label="What must change"
             maxLength={noteLimit}
             errors={
               changeError?.code === "invalid-input" && changeError.fields.note
                 ? [
-                    `Write a note of up to ${String(noteLimit)} visible characters. ${hiddenCharacterRule}`,
+                    `Write a note of ${String(noteLimit)} visible characters or less. ${hiddenCharacterRule}`,
                   ]
                 : undefined
             }

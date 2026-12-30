@@ -13,22 +13,22 @@ function describeDeadline({
 }: Job): string | null {
   switch (status.state) {
     case "picked":
-      return `No deadline yet. ${businessName} can cancel the job until work is submitted.`;
+      return `There is no deadline yet. ${businessName} can cancel the job until the developer submits work.`;
     case "submitted":
     case "changes-requested":
     case "accepted": {
       const at = `${moment.format(new Date(status.deadline.at))} UTC`;
       if (status.state === "changes-requested") {
         return status.deadline.passed
-          ? `The deadline to resubmit was ${at}. ${businessName} can now cancel the job. Work can be resubmitted until then.`
+          ? `The deadline to resubmit was ${at}. ${businessName} can now cancel the job. The developer can resubmit the work until the business cancels the job.`
           : `Resubmit by ${at}. After that, ${businessName} can cancel the job.`;
       }
       if (status.deadline.passed) {
-        return `The deadline was ${at}. This job updates within a few minutes. Reload the page.`;
+        return `The deadline was ${at}. The system updates this job in a few minutes. Reload the page.`;
       }
       return status.state === "submitted"
-        ? `${businessName} has until ${at} to review. After that the work is accepted automatically.`
-        : `Both sides have until ${at} to confirm payment. After that the job completes as delivered, payment unconfirmed.`;
+        ? `${businessName} must review the work before ${at}. After that, the system accepts the work automatically.`
+        : `The business and the developer must confirm payment before ${at}. After that, the job completes as delivered, payment unconfirmed.`;
     }
     case "completed":
     case "cancelled":

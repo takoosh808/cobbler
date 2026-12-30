@@ -1,19 +1,24 @@
 # architecture
 
 - `app/`: routes only.
-- `src/features/NN-name/`: one folder per feature, public surface in `index.ts`.
-- `src/shared/`: cross-feature code.
-- `context/`: one file per feature folder, same name.
+- `src/features/NN-name/`: one folder for each feature, with its public surface in `index.ts`.
+- `src/shared/`: code that features share.
+- `context/`: one file for each feature folder, with the same name.
 - `supabase/`: local stack settings and SQL migrations.
 - `proxy.ts`: refreshes the session cookie on each request.
 - `tooling/eslint/`: local lint rules.
-- `tests/`: Vitest. `tests/db/` needs the local Supabase stack: `npm run db:start`, then `npm run test:db`. Sent mail is shown at `http://127.0.0.1:54324`. Right after `db:start`, Auth sends its default emails for a few seconds, so database and end-to-end tests first wait, for at most a minute, until the custom templates are active (`tests/mail.ts`).
+- `tests/`: Vitest.
+
+The tests in `tests/db/` need the local Supabase stack. Run `npm run db:start`, then `npm run test:db`. See sent mail at `http://127.0.0.1:54324`.
+
+Immediately after `db:start`, Auth sends its default emails for a few seconds. Thus database and end-to-end tests wait first until the custom templates are active (`tests/mail.ts`). They wait at most one minute.
 
 ## Test limits
 
-- Test each thing once, at the cheapest level that catches it.
+- Test each item only one time, at the lowest cost level that finds the fault.
 - Unit (`tests/`): validation and state, with few boundary cases.
-- Database (`tests/db/`): who can read or change what, once per role and action, and each database rule.
-- End to end (`tests/e2e/`): complete user journeys only, one per acceptance criterion plus password reset. The phone viewport runs all of them, desktop only those tagged `@desktop`.
-- CI allows 2 minutes for unit and database tests together and 5 minutes for end-to-end tests.
-- Lint rejects duplicate titles, skipped or focused tests, fixed sleeps and test files over 200 lines.
+- Database (`tests/db/`): access to read or change data, one time for each role and action. Also test each database rule.
+- End to end (`tests/e2e/`): complete user journeys only. Write one for each acceptance criterion, plus one for password reset.
+- The phone viewport runs all journeys. The desktop viewport runs only those with the tag `@desktop`.
+- CI gives 2 minutes for unit and database tests together, and 5 minutes for end-to-end tests.
+- Lint refuses duplicate titles, skipped or focused tests, fixed sleeps and test files of more than 200 lines.

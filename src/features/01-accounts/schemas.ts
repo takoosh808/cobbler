@@ -13,7 +13,7 @@ const password = z
   .min(8, "Use at least 8 characters.")
   .refine(
     (value) => new TextEncoder().encode(value).length <= passwordByteLimit,
-    "That password is too long. Use at most 72 bytes: 72 English letters, or 36 Cyrillic ones.",
+    "That password is too long. Use 72 bytes or less: 72 English letters, or 36 Cyrillic letters.",
   );
 
 const confirmedAdult = z.union([z.literal(true), z.literal("on")], {

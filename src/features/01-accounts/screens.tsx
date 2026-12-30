@@ -24,7 +24,7 @@ export async function HomeScreen() {
       ) : null}
       {viewer.state === "unfinished" ? (
         <p>
-          <Link href="/finish-account">Finish creating your account</Link>.
+          <Link href="/finish-account">Finish your account</Link>.
         </p>
       ) : null}
       {viewer.state === "member" ? (
@@ -56,7 +56,7 @@ export async function SignUpScreen() {
         <SignUpForm />
       ) : (
         <Card title="Sign up" titleAs="h1">
-          <p>Sign up is not available right now.</p>
+          <p>Sign up is not available now.</p>
         </Card>
       )}
     </SiteShell>
@@ -77,7 +77,7 @@ export async function SignInScreen() {
         <SignInForm />
       ) : (
         <Card title="Sign in" titleAs="h1">
-          <p>Sign in is not available right now.</p>
+          <p>Sign in is not available now.</p>
         </Card>
       )}
     </SiteShell>

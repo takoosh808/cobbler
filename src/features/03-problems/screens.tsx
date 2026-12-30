@@ -31,7 +31,7 @@ const categories = problemCategories.map((value) => ({
   label: categoryNames[value],
 }));
 
-const unavailable = "Problems are not available right now.";
+const unavailable = "Problems are not available now.";
 
 function listFailure(
   error: BrowseProblemsError | ListOwnProblemsError,
@@ -42,7 +42,7 @@ function listFailure(
     case "invalid-input":
       return "That filter or page link is not valid.";
     case "unavailable":
-      return "We could not load problems. Reload the page in a moment.";
+      return "We could not load problems. Wait a moment, then reload the page.";
   }
 }
 
@@ -105,17 +105,17 @@ export async function BrowseProblemsScreen({
       {after ? (
         <p>
           <Link className="text-link" href={filtered}>
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
       {result.value.items.length === 0 ? (
         <EmptyState title={after ? "Nothing on this page" : "No open problems"}>
           {after
-            ? "There is nothing further back. Go back to the newest."
+            ? "There are no older items. Show the newest items."
             : chosen
-              ? "Nothing is open in this category. Try another one."
-              : "Check back soon."}
+              ? "This category has no open problems. Select a different category."
+              : "Look again later."}
         </EmptyState>
       ) : (
         <ProblemList>
@@ -180,15 +180,15 @@ export async function OwnProblemsScreen({
       {after ? (
         <p>
           <Link className="text-link" href="/my-problems">
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
       {items.length === 0 ? (
         <EmptyState title={after ? "Nothing on this page" : "No problems yet"}>
           {after
-            ? "There is nothing further back. Go back to the newest."
-            : "Post a problem and developers can apply to solve it."}
+            ? "There are no older items. Show the newest items."
+            : "Post a problem. Then developers can apply to solve it."}
         </EmptyState>
       ) : (
         <ProblemList>
@@ -243,7 +243,7 @@ export async function NewProblemScreen() {
         categories={categories}
         limits={problemLimits}
         backHref="/my-problems"
-        backLabel="Back to my problems"
+        backLabel="Go to my problems"
       />
     </SiteShell>
   );
@@ -273,7 +273,7 @@ export async function EditProblemScreen({
         return (
           <PageNotice
             title={title}
-            message="We could not load this problem. Reload the page in a moment."
+            message="We could not load this problem. Wait a moment, then reload the page."
           />
         );
     }
@@ -289,10 +289,10 @@ export async function EditProblemScreen({
         title={title}
         message={
           problem.state.taken
-            ? "This problem is taken and can no longer be edited."
-            : "This problem is closed and can no longer be edited."
+            ? "This problem is taken. You cannot edit it."
+            : "This problem is closed. You cannot edit it."
         }
-        link={{ href: back, label: "Back to the problem" }}
+        link={{ href: back, label: "Go to the problem" }}
       />
     );
   }
@@ -313,7 +313,7 @@ export async function EditProblemScreen({
         categories={categories}
         limits={problemLimits}
         backHref={back}
-        backLabel="Back to the problem"
+        backLabel="Go to the problem"
       />
     </SiteShell>
   );

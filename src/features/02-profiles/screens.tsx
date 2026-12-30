@@ -19,7 +19,7 @@ async function load(
 ): Promise<Loaded> {
   const viewer = await getViewer();
   if (viewer.state === "unconfigured" || viewer.state === "unavailable") {
-    return { state: "failed", message: "Profiles are not available right now." };
+    return { state: "failed", message: "Profiles are not available now." };
   }
   if (viewer.state === "unfinished") {
     redirect("/finish-account");
@@ -37,7 +37,7 @@ function failureMessage(error: GetProfileError): string {
     case "not-found":
       return notFound();
     case "unavailable":
-      return "We could not load this profile. Reload the page in a moment.";
+      return "We could not load this profile. Wait a moment, then reload the page.";
   }
 }
 

@@ -1,9 +1,13 @@
 # 02-profiles
 
-One profile per account, created when the account is completed, editable only by its owner. Row level security limits updates to the owner, and column grants limit them to display name, bio and website. Accounts with a profile can read profiles; visitors and unfinished accounts cannot. Nobody but the database can read the age confirmation time.
+Each account has one profile. Account completion creates it, and only its owner can edit it. Row level security lets only the owner update it. Column grants limit updates to display name, bio and website. Accounts with a profile can read profiles. Visitors and unfinished accounts cannot. Only the database can read the time of the age confirmation.
 
-Public surface: `index.ts` (server only). Logic taking a client is in `profiles.ts`, input schemas in `schemas.ts`. Limits in the schemas match the table constraints.
+The public surface is `index.ts` (server only). Logic that takes a client is in `profiles.ts`. Input schemas are in `schemas.ts`. The limits in the schemas agree with the table constraints.
 
-Names reject control, invisible and direction-override characters and private-use characters (bios allow tabs and line breaks), and names need at least one character that is not a space or combining mark. The list is in `characters.ts` and repeated in the migrations; change both. Bios, problem text and application messages also accept the emoji selector U+FE0F and the joiners U+200D and U+200C directly after a visible character (`withoutJoiners`, and the same `regexp_replace` in the database); display names do not. Website links must be https to a domain name with no user name or password, and are stored in normal form. Internationalised (punycode) domains are refused.
+Names refuse these characters: control, invisible, direction-override and private-use. Bios also refuse them, but bios accept tabs and line breaks. A name needs at least one character that is not a space or combining mark. The list is in `characters.ts`, and the migrations contain a copy. Change both.
 
-Pages: `/profile`, `/profile/edit` and `/profiles/[accountId]`, built in `screens.tsx`. `05-delivery` renders the two profile routes and passes `history`, which adds completed jobs under a developer's profile. Signed-out visitors are redirected to `/sign-in`; an unknown account shows the not found page.
+Bios, problem text and application messages accept the emoji selector U+FE0F. They also accept the joiners U+200D and U+200C. These characters must come immediately after a visible character. The code uses `withoutJoiners`, and the database uses the same `regexp_replace`. Display names do not accept these characters.
+
+A website link must use https and a domain name, with no user name or password. The app stores the link in normal form. It refuses internationalised (punycode) domains.
+
+The pages are `/profile`, `/profile/edit` and `/profiles/[accountId]`, from `screens.tsx`. `05-delivery` renders the two profile routes and passes `history`. This adds completed jobs below the profile of a developer. The app redirects signed-out visitors to `/sign-in`. An unknown account shows the not found page.

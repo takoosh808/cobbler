@@ -1,11 +1,21 @@
 # 04-applications
 
-A developer applies to an open problem once, with a message. An application cannot be edited or withdrawn. It is visible only to the applicant and the posting business.
+A developer applies to an open problem only one time, with a message. Nobody can edit or withdraw an application. Only the applicant and the business that posted the problem can see it.
 
-The database allows inserts only to developers, for themselves; a trigger, run after the access check, locks the problem row and refuses a closed one (error `PT409`, HTTP 409), so closing and applying cannot cross. An application carries the problem's `terms_version` the developer saw; the same trigger refuses another one (`PT412`, `terms-changed`), and the page reloads the terms while keeping the message.
+The database lets only developers insert an application, and only for themselves. A trigger runs after the access check. It locks the problem row and refuses a closed problem (error `PT409`, HTTP 409). Thus a close and an application cannot cross.
 
-Planner statistics are off for the application columns, so `count=planned` cannot reveal how many applications a problem has. It still shows roughly how many applications exist in total.
+An application contains the `terms_version` of the problem that the developer saw. The same trigger refuses a different version (`PT412`, `terms-changed`). The page then loads the terms again and keeps the message.
 
-Public surface: `index.ts` (server only): `applyToProblem`, `getOwnApplication`, `listOwnApplications` (with your newest job, and whether it was cancelled, when you were picked), `listApplicants` (posting business only, otherwise `not-found`) and `applicationLimits`. Logic taking a client is in `applications.ts`. Lists are newest first and paged like problems.
+Planner statistics are off for the application columns. Thus `count=planned` cannot show the number of applications for a problem. It still shows the approximate total number of applications.
 
-Pages: `/problems/[problemId]`, `/problems/[problemId]/edit` (the `03-problems` form, told whether anyone applied) and `/applications`, built in `screens.tsx`. The problem page shows the owner the close control and the applicants, each with a pick button from `05-delivery` while the problem is open, and shows a developer the apply form or their own application. On a taken problem the two parties also get a link to the job.
+The public surface is `index.ts` (server only):
+
+- `applyToProblem`, `getOwnApplication` and `applicationLimits`.
+- `listOwnApplications`. If the business picked you, it includes your newest job and tells if that job was cancelled.
+- `listApplicants`. Only the business that posted the problem can use it. Others get `not-found`.
+
+Logic that takes a client is in `applications.ts`. Lists show the newest items first and use pages in the same way as problems.
+
+The pages are `/problems/[problemId]`, `/problems/[problemId]/edit` and `/applications`, from `screens.tsx`. The edit page uses the `03-problems` form and tells it if a developer applied.
+
+The problem page shows the owner the close control and the applicants. While the problem is open, each applicant has a pick button from `05-delivery`. The page shows a developer the apply form or the developer's application. On a taken problem, the business and the picked developer also get a link to the job.

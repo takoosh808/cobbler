@@ -54,7 +54,7 @@ function NextStep({
         <SubmitWorkForm jobId={jobId} limits={deliveryLimits} />
       ) : (
         <Waiting action={<CancelJobForm jobId={jobId} recorded={false} />}>
-          {`Waiting for ${job.developerName} to submit the work.`}
+          {`Next, ${job.developerName} must submit the work.`}
         </Waiting>
       );
     case "submitted":
@@ -68,7 +68,7 @@ function NextStep({
           noteLimit={deliveryLimits.changeNote}
         />
       ) : (
-        <Waiting>{`Waiting for ${job.businessName} to review your work.`}</Waiting>
+        <Waiting>{`Next, ${job.businessName} must review your work.`}</Waiting>
       );
     case "changes-requested":
       return viewer === "developer" ? (
@@ -85,7 +85,7 @@ function NextStep({
             ) : null
           }
         >
-          {`Waiting for ${job.developerName} to resubmit.`}
+          {`Next, ${job.developerName} must resubmit the work.`}
         </Waiting>
       );
     case "accepted":
@@ -120,7 +120,7 @@ function NextStep({
       return (
         <Card title="Cancelled">
           <p>
-            {job.businessName} cancelled this job and the problem was reopened.
+            {job.businessName} cancelled this job and reopened the problem.
           </p>
         </Card>
       );
@@ -148,7 +148,7 @@ export async function JobScreen({
   const member = await getMember();
   if (!member) {
     return (
-      <PageNotice title="Job" message="Jobs are not available right now." />
+      <PageNotice title="Job" message="Jobs are not available now." />
     );
   }
   const { jobId } = await params;
@@ -163,7 +163,7 @@ export async function JobScreen({
         return (
           <PageNotice
             title="Job"
-            message="We could not load this job. Reload the page in a moment."
+            message="We could not load this job. Wait a moment, then reload the page."
           />
         );
     }

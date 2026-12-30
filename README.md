@@ -1,23 +1,23 @@
 # Cobbler
 
-Cobbler connects small businesses that have a real problem with developers who want experience. It works like a bug bounty for everyday business pain points, with small rewards.
+Cobbler connects small businesses that have a real problem with developers who want experience. It is like a bug bounty for usual business problems, with small rewards.
 
 ## Who it is for
-- **Small businesses** that need something fixed or built and cannot justify hiring for it.
-- **Developers and small creators** who want real work they can point to.
+- **Small businesses** that need a fix or a new item, but cannot justify the cost of an employee for it.
+- **Developers and small creators** who want real work that they can show.
 
 ## How it works
 1. A business posts a problem, a reward and a "done when" statement.
 2. Developers browse open problems and apply.
-3. The business picks one.
+3. The business picks one developer.
 4. The developer submits the work.
-5. The business accepts it or asks for changes.
-6. Payment happens off the site. Both sides confirm it, and the job appears on the developer's profile.
+5. The business accepts the work or asks for changes.
+6. The business pays outside the site. The business and the developer confirm the payment. Then the developer's profile shows the job.
 
-Not in the first version: built-in payments, chat, mobile apps and automated matching.
+The first version does not have built-in payments, chat, mobile apps or automatic matching.
 
 ## Status
-Early development. The steps above are the plan, not yet a working product.
+Development is at an early stage. The steps above are the plan. They are not yet a product that works.
 
 | Stage | Goal |
 |---|---|
@@ -25,18 +25,18 @@ Early development. The steps above are the plan, not yet a working product.
 | 2 | Accounts and profiles |
 | 3 | Problems and applications |
 | 4 | Delivery and reputation |
-| 5 | Hardening and launch |
+| 5 | Security, quality and launch |
 
-## How it is built
-TypeScript and React, with strict types and numbered feature folders so the code explains itself.
+## How we build it
+We use TypeScript and React, with strict types. Numbered feature folders make the code clear without comments.
 
-A team of agents (frontend, backend, design, verification and review) works in a loop: create, verify, test, fix, ship. A stage ships only when every acceptance criterion passes. The review agent starts with fresh context and looks for holes in completeness, security and performance.
+A team of agents works in a loop: create, verify, test, fix, ship. The agents are frontend, backend, design, verification and review. We ship a stage only when it passes every acceptance criterion. The review agent starts with no earlier context. It looks for gaps in completeness, security and performance.
 
-Code has no comments. Changes reach `main` through pull requests.
+Code has no comments. Changes go to `main` through pull requests.
 
 
 ## Read next
-[VISION.md](VISION.md) holds the acceptance criteria. [context/architecture.md](context/architecture.md) maps the code.
+[VISION.md](VISION.md) contains the acceptance criteria. [context/architecture.md](context/architecture.md) shows the layout of the code.
 
 ## Run it
 ```

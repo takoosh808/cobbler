@@ -70,14 +70,14 @@ test("a business posts, edits and closes its own problem", async ({
 
   await page.getByText("Close problem").click();
   await fitsViewport(page);
-  await page.getByRole("button", { name: "Close for good" }).click();
+  await page.getByRole("button", { name: "Close permanently" }).click();
   await expect(page.getByText(/^Closed /)).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit problem" })).toHaveCount(
     0,
   );
   await staleEdit.getByRole("button", { name: "Save changes" }).click();
   await expect(
-    staleEdit.getByText("This problem is closed and can no longer be edited."),
+    staleEdit.getByText("This problem is closed. You cannot edit it."),
   ).toBeVisible();
   await expect(staleEdit.getByLabel("Title")).toHaveCount(0);
 
@@ -121,7 +121,7 @@ test("a developer filters open problems and applies once", async ({
     ).toHaveCount(0);
     await apply(second, "Again.");
     await expect(
-      second.getByText("You have already applied to this problem."),
+      second.getByText("You applied to this problem before."),
     ).toBeVisible();
     await second.close();
 

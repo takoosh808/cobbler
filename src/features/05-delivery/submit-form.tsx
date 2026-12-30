@@ -17,7 +17,7 @@ import type { deliveryLimits } from "./schemas";
 
 const formMessages: Readonly<Record<SubmitWorkError["code"], string>> = {
   ...stepMessages,
-  "invalid-input": "Check the highlighted fields, or reload the page.",
+  "invalid-input": "Correct the marked fields, or reload the page.",
 };
 
 export function SubmitWorkForm({
@@ -54,13 +54,13 @@ export function SubmitWorkForm({
         <TextAreaField
           name="notes"
           label="Notes"
-          hint={`What you did and how to check it. Up to ${String(limits.notes)} characters.`}
+          hint={`Tell what you did and how to do a check of it. Use ${String(limits.notes)} characters or less.`}
           defaultValue={previous?.notes}
           maxLength={limits.notes}
           errors={
             fields?.notes
               ? [
-                  `Write notes of up to ${String(limits.notes)} visible characters. ${hiddenCharacterRule}`,
+                  `Write notes of ${String(limits.notes)} visible characters or less. ${hiddenCharacterRule}`,
                 ]
               : undefined
           }

@@ -15,15 +15,15 @@ import { updateProfileAction } from "./actions";
 import type { Profile, ProfileField, UpdateProfileError } from "./profiles";
 
 const formMessages: Readonly<Record<UpdateProfileError["code"], string>> = {
-  "invalid-input": "Check the highlighted fields.",
+  "invalid-input": "Correct the marked fields.",
   unauthenticated: "You are signed out. Sign in, then try again.",
   "not-found": "We could not find your profile.",
-  unavailable: "We could not save your profile. Try again in a moment.",
+  unavailable: "We could not save your profile. Wait a moment, then try again.",
 };
 
 const fieldMessages: Readonly<Record<Exclude<ProfileField, "websiteUrl">, string>> = {
   displayName: "Enter a name of 1 to 80 characters, on one line.",
-  bio: `Use at most 1000 characters. ${hiddenCharacterRule}`,
+  bio: `Use 1000 characters or less. ${hiddenCharacterRule}`,
 };
 
 export function EditProfileForm({ profile }: { readonly profile: Profile }) {
@@ -52,7 +52,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
         <TextAreaField
           name="bio"
           label="Bio"
-          hint="Optional. Up to 1000 characters."
+          hint="Optional. Use 1000 characters or less."
           defaultValue={profile.bio}
           maxLength={1000}
           errors={errorsFor("bio")}
@@ -74,7 +74,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
         />
         <FormStatus
           message={
-            state.status === "saved" && !pending ? "Profile saved." : undefined
+            state.status === "saved" && !pending ? "We saved your profile." : undefined
           }
         />
         <Button type="submit" pending={pending}>
@@ -82,7 +82,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
         </Button>
       </form>
       <p>
-        <Link href="/profile">Back to my profile</Link>
+        <Link href="/profile">Go to my profile</Link>
       </p>
     </Card>
   );

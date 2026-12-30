@@ -65,7 +65,7 @@ export function hasVisibleBase(value: string): boolean {
 }
 
 export const hiddenCharacterRule =
-  "Hidden characters, such as zero-width spaces, text direction controls and control characters, are not allowed.";
+  "Do not use hidden characters, such as zero-width spaces, text direction controls or control characters.";
 
 const attachedJoiner = /(\S)(?:\uFE0F?[\u200C\u200D]|\uFE0F)/gu;
 

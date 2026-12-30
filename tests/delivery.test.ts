@@ -104,7 +104,7 @@ describe("payment past its deadline", () => {
         window: "passed",
       }),
     );
-    expect(shown).toContain("confirmations are closed");
-    expect(shown).not.toContain("Confirm once");
+    expect(shown).toContain("You cannot confirm now");
+    expect(shown).not.toContain("Confirm after");
   });
 });

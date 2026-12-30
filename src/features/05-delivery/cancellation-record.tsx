@@ -17,7 +17,7 @@ export async function CancellationRecord({
       redirect("/sign-in")
     ) : (
       <Card title="Business record">
-        <p>We could not check this business&apos;s record. Reload the page.</p>
+        <p>We could not load the record of this business. Reload the page.</p>
       </Card>
     );
   }
@@ -37,15 +37,15 @@ export async function CancellationRecord({
       ) : null}
       {onThisProblem ? (
         <p>
-          A job on this problem was cancelled after work was submitted, with no
-          resubmission after changes were requested.
+          The business cancelled a job on this problem after submitted work. There
+          was no resubmission after a change request.
         </p>
       ) : null}
       {count === 0 ? null : (
         <>
           <p>
-            Jobs this business cancelled after work was submitted, with no
-            resubmission after changes were requested: {String(count)}.
+            Jobs that this business cancelled after submitted work, with no
+            resubmission after a change request: {String(count)}.
           </p>
           <p>
             <Link className="text-link" href={`/profiles/${businessId}`}>
