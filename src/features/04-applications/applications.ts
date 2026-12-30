@@ -17,6 +17,8 @@ import { signedInId } from "../../shared/supabase/signed-in";
 import type { FindUserId } from "../../shared/supabase/user";
 import {
   getProblemWith,
+  type GetProblemError,
+  type Problem,
   type ProblemClosed,
   type ProblemState,
 } from "../03-problems/problems";
@@ -120,10 +122,10 @@ const refusals = {
   "42501": "forbidden",
   "23503": "not-found",
   "23505": "already-applied",
-  "55000": "problem-closed",
+  PT409: "problem-closed",
 } as const;
 
-const refusal = z.enum(["42501", "23503", "23505", "55000"]);
+const refusal = z.enum(["42501", "23503", "23505", "PT409"]);
 
 export async function applyToProblemWith(
   client: Client,
@@ -228,6 +230,8 @@ export async function listApplicantsWith(
   problemId: unknown,
   input: unknown,
   findUser?: FindUserId,
+  findProblem: () => Promise<Result<Problem, GetProblemError>> = () =>
+    getProblemWith(client, problemId, findUser),
 ): Promise<Result<Page<Applicant>, ListApplicantsError>> {
   const own = await signedInId(client, findUser);
   if (!own.ok) {
@@ -237,7 +241,7 @@ export async function listApplicantsWith(
   if (!after.ok) {
     return after;
   }
-  const problem = await getProblemWith(client, problemId, findUser);
+  const problem = await findProblem();
   if (!problem.ok) {
     return problem;
   }

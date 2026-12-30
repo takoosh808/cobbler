@@ -20,6 +20,7 @@ import {
   type GetProblemError,
   type ListOwnProblemsError,
   type Problem,
+  type ProblemSummary,
   type UpdateProblemError,
 } from "./problems";
 
@@ -32,7 +33,7 @@ export const getProblem = cache(
 
 export async function browseProblems(
   input: unknown,
-): Promise<Result<Page<Problem>, BrowseProblemsError>> {
+): Promise<Result<Page<ProblemSummary>, BrowseProblemsError>> {
   return withDeadline(
     browseProblemsWith(await requestClient(), input, requestUserId),
   );
@@ -40,7 +41,7 @@ export async function browseProblems(
 
 export async function listOwnProblems(
   input: unknown,
-): Promise<Result<Page<Problem>, ListOwnProblemsError>> {
+): Promise<Result<Page<ProblemSummary>, ListOwnProblemsError>> {
   return withDeadline(
     listOwnProblemsWith(await requestClient(), input, requestUserId),
   );

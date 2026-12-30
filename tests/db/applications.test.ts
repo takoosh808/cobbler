@@ -9,7 +9,7 @@ import {
   listApplicantsWith,
   listOwnApplicationsWith,
 } from "../../src/features/04-applications/applications";
-import { member, visitor } from "./stack";
+import { member, openSqlSession, runSql, visitor } from "./stack";
 
 type Account = Awaited<ReturnType<typeof member>>;
 
@@ -55,20 +55,48 @@ describe("applying", () => {
     );
   });
 
-  it("is refused once the problem is closed", async () => {
+  it("is refused once the problem is closed, even mid-close", async () => {
     const id = await post();
-    await closeProblemWith(business.client, id);
-    expect(await applyToProblemWith(developer.client, id, input)).toEqual(
-      failed("problem-closed"),
+    const closing = openSqlSession();
+    await closing.run(
+      `begin; update public.problems set closed_at = now() where id = '${id}';`,
     );
+    let settled = false;
+    const applying = applyToProblemWith(developer.client, id, input).finally(
+      () => {
+        settled = true;
+      },
+    );
+    await expect
+      .poll(
+        () =>
+          settled ||
+          runSql(
+            "select exists (select 1 from pg_stat_activity where wait_event_type = 'Lock' and query ilike '%applications%');",
+          ) === "t",
+        { timeout: 5000 },
+      )
+      .toBe(true);
+    await closing.run("commit;");
+    closing.end();
+    expect(await applying).toEqual(failed("problem-closed"));
+
+    const direct = await other.client
+      .from("applications")
+      .insert({ problem_id: id, ...input });
+    expect(direct.status).toBe(409);
   });
 
   it("is refused to businesses, visitors and unknown problems", async () => {
     const id = await post();
-    for (const account of [business, rival]) {
-      expect(await applyToProblemWith(account.client, id, input)).toEqual(
-        failed("forbidden"),
-      );
+    const closed = await post();
+    await closeProblemWith(business.client, closed);
+    for (const problem of [id, closed]) {
+      for (const account of [business, rival]) {
+        expect(
+          await applyToProblemWith(account.client, problem, input),
+        ).toEqual(failed("forbidden"));
+      }
     }
     const direct = await visitor()
       .from("applications")

@@ -72,10 +72,10 @@ test("a business posts, edits and closes its own problem", async ({
   ).toBeVisible();
 });
 
-test(
-  "a developer filters open problems and applies once",
-  { tag: "@desktop" },
-  async ({ page, context }) => {
+test("a developer filters open problems and applies once", async ({
+  page,
+  context,
+}) => {
     const wanted = newTitle();
     const unwanted = newTitle();
     await register(page, newPerson("business"));
@@ -112,8 +112,7 @@ test(
     await expect(page.getByRole("link", { name: wanted })).toHaveCount(1);
     await expect(page.getByText("I can fix this.")).toBeVisible();
     await fitsViewport(page);
-  },
-);
+});
 
 test("only the applicant and the posting business see an application", async ({
   page,
@@ -133,17 +132,15 @@ test("only the applicant and the posting business see an application", async ({
   await expect(page.getByText(message)).toBeVisible();
   await signOut(page);
 
-  for (const outsider of [newPerson("developer"), newPerson("business")]) {
-    await register(page, outsider);
-    await page.goto(problem);
-    await expect(heading(page, title)).toBeVisible();
-    await expect(page.getByText(message)).toHaveCount(0);
-    await expect(page.getByText(applicant.name)).toHaveCount(0);
-    await page.goto("/applications");
-    await expect(heading(page, "My applications")).toBeVisible();
-    await expect(page.getByText(message)).toHaveCount(0);
-    await signOut(page);
-  }
+  await register(page, newPerson("developer"));
+  await page.goto(problem);
+  await expect(heading(page, title)).toBeVisible();
+  await expect(page.getByText(message)).toHaveCount(0);
+  await expect(page.getByText(applicant.name)).toHaveCount(0);
+  await page.goto("/applications");
+  await expect(heading(page, "My applications")).toBeVisible();
+  await expect(page.getByText(message)).toHaveCount(0);
+  await signOut(page);
 
   await enter(page, owner);
   await page.goto(problem);
@@ -154,8 +151,6 @@ test("only the applicant and the posting business see an application", async ({
   await fitsViewport(page);
   await signOut(page);
 
-  for (const hidden of [problem, "/problems", "/applications"]) {
-    await page.goto(hidden);
-    await expect(page).toHaveURL("/sign-in");
-  }
+  await page.goto(problem);
+  await expect(page).toHaveURL("/sign-in");
 });

@@ -1,5 +1,3 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   browseProblemsWith,
@@ -7,7 +5,7 @@ import {
   createProblemWith,
   listOwnProblemsWith,
 } from "../../src/features/03-problems/problems";
-import { member, unfinished, visitor } from "./stack";
+import { member, runSql, unfinished, visitor } from "./stack";
 
 type Account = Awaited<ReturnType<typeof member>>;
 
@@ -89,22 +87,22 @@ describe("posting a problem", () => {
 });
 
 describe("browsing", () => {
-  it("pages through open problems of one category", async () => {
+  it("pages through open problems of one category and through your own", async () => {
     const owner = await member("business");
+    const run = crypto.randomUUID().slice(0, 8);
     const closing = await createProblemWith(owner.client, {
       ...input,
       category: "integration",
     });
     const rows = Array.from({ length: 21 }, (_, index) => ({
       ...row,
-      title: `Paged ${String(index)}`,
+      title: `${run} ${String(index)}`,
+      description: "a".repeat(300),
       category: "integration" as const,
     }));
     await owner.client.from("problems").insert(rows);
-    await closeProblemWith(
-      owner.client,
-      closing.ok ? closing.value.id.value : "",
-    );
+    const closed = closing.ok ? closing.value.id.value : "";
+    await closeProblemWith(owner.client, closed);
 
     const filter = { category: "integration" };
     const first = await browseProblemsWith(developer.client, filter);
@@ -112,16 +110,29 @@ describe("browsing", () => {
       throw new Error("Expected a second page");
     }
     expect(first.value.items).toHaveLength(20);
-    expect(first.value.items[0]?.title).toBe("Paged 20");
+    expect(first.value.items[0]).toMatchObject({
+      title: `${run} 20`,
+      summary: `${"a".repeat(200)}…`,
+    });
     const second = await browseProblemsWith(developer.client, {
       ...filter,
       after: first.value.next,
     });
-    expect(second).toMatchObject({
-      value: { items: [{ title: "Paged 0" }], next: null },
-    });
+    expect(second.ok && second.value.items[0]?.title).toBe(`${run} 0`);
+
     const own = await listOwnProblemsWith(owner.client, {});
-    expect(own.ok && own.value.items).toHaveLength(20);
+    if (!own.ok || own.value.next === null) {
+      throw new Error("Expected a second page of own problems");
+    }
+    const rest = await listOwnProblemsWith(owner.client, {
+      after: own.value.next,
+    });
+    expect(rest).toMatchObject({
+      value: {
+        items: [{ title: `${run} 0` }, { id: { value: closed } }],
+        next: null,
+      },
+    });
     expect(await listOwnProblemsWith(developer.client, {})).toMatchObject({
       value: { items: [] },
     });
@@ -130,11 +141,6 @@ describe("browsing", () => {
 
 describe("new database objects", () => {
   it("grant nothing to visitors or accounts until asked to", () => {
-    const config = readFileSync(
-      new URL("../../supabase/config.toml", import.meta.url),
-      "utf8",
-    );
-    const project = /^project_id = "([^"]+)"/m.exec(config)?.[1] ?? "";
     const sql = `begin;
       create table public.probe (id int);
       create function public.probe() returns int language sql as 'select 1';
@@ -142,11 +148,6 @@ describe("new database objects", () => {
         or has_function_privilege(name, 'public.probe()', 'execute'))
       from unnest(array['anon', 'authenticated']) as name;
       rollback;`;
-    const output = execFileSync(
-      "docker",
-      ["exec", "-i", `supabase_db_${project}`, "psql", "-U", "postgres", "-qtA"],
-      { input: sql, encoding: "utf8" },
-    );
-    expect(output.trim()).toBe("f");
+    expect(runSql(sql)).toBe("f");
   });
 });

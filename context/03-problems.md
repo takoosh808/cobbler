@@ -2,7 +2,9 @@
 
 A business posts a problem with a title, description, "done when" statement, reward in whole US dollars (1 to 100000) and a category, and can edit it or close it. Closing is final: a closed problem cannot be edited or reopened, and nothing is deleted.
 
-Every account with a profile can read every problem, closed ones included; visitors and unfinished accounts cannot. Only a business can insert, only the posting business can update, and only while the problem is open (row level security). Column grants keep the owner, order and times out of reach, and a trigger stamps `closed_at` with the database time. Text rules live in the `single_line_text` and `paragraph_text` database domains and match `schemas.ts`; change both.
+Every account with a profile can read every problem, closed ones included; visitors and unfinished accounts cannot. Only a business can insert, only the posting business can update, and only while the problem is open (row level security). Column grants keep the owner, order and times out of reach, and a trigger stamps `closed_at` with the database time. `category_filter` is a generated text copy of the category: under row level security only leakproof comparisons can use an index, and enum equality is not one, so browsing filters on the copy (add new categories to its `case`). `authenticated` runs with `plan_cache_mode = force_custom_plan`, so a generic plan cached for common categories is not reused for rare ones. `summary` is a generated copy of the start of the description; lists read it instead of the full text (`ProblemSummary`).
+
+Text rules live in the `single_line_text` and `paragraph_text` database domains and match `schemas.ts`; change both.
 
 New tables, sequences and functions in `public` grant nothing to `anon` or `authenticated` until a migration grants it.
 

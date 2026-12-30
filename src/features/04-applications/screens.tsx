@@ -76,8 +76,13 @@ async function OwnerSection({
       {!result.ok ? (
         <p>{listFailure(result.error)}</p>
       ) : result.value.items.length === 0 ? (
-        <EmptyState title="No applicants yet" titleAs="h3">
-          Applications from developers will show here.
+        <EmptyState
+          title={after ? "Nothing on this page" : "No applicants yet"}
+          titleAs="h3"
+        >
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : "Applications from developers will show here."}
         </EmptyState>
       ) : (
         <>
@@ -247,13 +252,19 @@ export async function OwnApplicationsScreen({
       ) : null}
       {items.length === 0 ? (
         <EmptyState
-          title="No applications yet"
+          title={after ? "Nothing on this page" : "No applications yet"}
           action={
-            <Link className="text-link" href="/problems">
-              Browse open problems
-            </Link>
+            after ? undefined : (
+              <Link className="text-link" href="/problems">
+                Browse open problems
+              </Link>
+            )
           }
-        />
+        >
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : undefined}
+        </EmptyState>
       ) : (
         <ApplicationList>
           {items.map((application) => (

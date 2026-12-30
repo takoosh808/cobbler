@@ -17,7 +17,7 @@ import { ProblemForm } from "./problem-form";
 import type {
   BrowseProblemsError,
   ListOwnProblemsError,
-  Problem,
+  ProblemSummary,
 } from "./problems";
 import { problemCategories, problemLimits } from "./schemas";
 import { browseProblems, getProblem, listOwnProblems } from "./server";
@@ -46,7 +46,7 @@ function listFailure(
   }
 }
 
-function problemMeta(problem: Problem, showBusiness: boolean): string {
+function problemMeta(problem: ProblemSummary, showBusiness: boolean): string {
   return [
     categoryNames[problem.category],
     ...(showBusiness ? [problem.businessName] : []),
@@ -110,10 +110,12 @@ export async function BrowseProblemsScreen({
         </p>
       ) : null}
       {result.value.items.length === 0 ? (
-        <EmptyState title="No open problems">
-          {chosen
-            ? "Nothing is open in this category. Try another one."
-            : "Check back soon."}
+        <EmptyState title={after ? "Nothing on this page" : "No open problems"}>
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : chosen
+              ? "Nothing is open in this category. Try another one."
+              : "Check back soon."}
         </EmptyState>
       ) : (
         <ProblemList>
@@ -124,7 +126,7 @@ export async function BrowseProblemsScreen({
               title={problem.title}
               reward={formatReward(problem.rewardUsd)}
               status={{ tone: "open", label: "Open" }}
-              summary={problem.description}
+              summary={problem.summary}
               meta={problemMeta(problem, true)}
             />
           ))}
@@ -183,8 +185,10 @@ export async function OwnProblemsScreen({
         </p>
       ) : null}
       {items.length === 0 ? (
-        <EmptyState title="No problems yet">
-          Post a problem and developers can apply to solve it.
+        <EmptyState title={after ? "Nothing on this page" : "No problems yet"}>
+          {after
+            ? "There is nothing further back. Go back to the newest."
+            : "Post a problem and developers can apply to solve it."}
         </EmptyState>
       ) : (
         <ProblemList>
@@ -199,7 +203,7 @@ export async function OwnProblemsScreen({
                   ? { tone: "open", label: "Open" }
                   : { tone: "closed", label: "Closed" }
               }
-              summary={problem.description}
+              summary={problem.summary}
               meta={problemMeta(problem, false)}
             />
           ))}

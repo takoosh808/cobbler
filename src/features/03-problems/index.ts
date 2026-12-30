@@ -11,6 +11,7 @@ export type {
   ProblemClosed,
   ProblemField,
   ProblemState,
+  ProblemSummary,
   UpdateProblemError,
 } from "./problems";
 export { problemCategories, problemLimits } from "./schemas";

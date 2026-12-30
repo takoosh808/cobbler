@@ -30,17 +30,21 @@ export type ProblemState =
   | { readonly status: "open" }
   | { readonly status: "closed"; readonly closedAt: string };
 
-export interface Problem {
+export interface ProblemSummary {
   readonly id: Id<"problem">;
   readonly businessId: Id<"account">;
   readonly businessName: string;
   readonly title: string;
-  readonly description: string;
-  readonly doneWhen: string;
+  readonly summary: string;
   readonly rewardUsd: number;
   readonly category: ProblemCategory;
   readonly postedAt: string;
   readonly state: ProblemState;
+}
+
+export interface Problem extends ProblemSummary {
+  readonly description: string;
+  readonly doneWhen: string;
 }
 
 export type ProblemField = keyof z.infer<typeof problemInput>;
@@ -79,16 +83,21 @@ export type UpdateProblemError =
   | InvalidInput<ProblemField>
   | CloseProblemError;
 
-const columns =
-  "id, ordinal, business_id, title, description, done_when, reward_usd, category, created_at, closed_at, business:profiles!problems_business_id_fkey(display_name)";
+const sharedColumns =
+  "id, ordinal, business_id, title, reward_usd, category, created_at, closed_at, business:profiles!problems_business_id_fkey(display_name)";
 
-const problemRow = z.object({
+const listColumns = `${sharedColumns}, summary` as const;
+
+const columns = `${sharedColumns}, summary, description, done_when` as const;
+
+const summaryLength = 200;
+
+const summaryRow = z.object({
   id: z.uuid(),
   ordinal: z.int(),
   business_id: z.uuid(),
   title: z.string(),
-  description: z.string(),
-  done_when: z.string(),
+  summary: z.string(),
   reward_usd: z.int(),
   category: z.enum(problemCategories),
   created_at: z.string(),
@@ -96,14 +105,25 @@ const problemRow = z.object({
   business: z.object({ display_name: z.string() }),
 });
 
-function toProblem(row: z.infer<typeof problemRow>): Problem {
+const problemRow = summaryRow.extend({
+  description: z.string(),
+  done_when: z.string(),
+});
+
+function shortened(summary: string): string {
+  const characters = Array.from(summary);
+  return characters.length > summaryLength
+    ? `${characters.slice(0, summaryLength).join("")}…`
+    : summary;
+}
+
+function toSummary(row: z.infer<typeof summaryRow>): ProblemSummary {
   return {
     id: { kind: "problem", value: row.id },
     businessId: { kind: "account", value: row.business_id },
     businessName: row.business.display_name,
     title: row.title,
-    description: row.description,
-    doneWhen: row.done_when,
+    summary: shortened(row.summary),
     rewardUsd: row.reward_usd,
     category: row.category,
     postedAt: row.created_at,
@@ -111,6 +131,14 @@ function toProblem(row: z.infer<typeof problemRow>): Problem {
       row.closed_at === null
         ? { status: "open" }
         : { status: "closed", closedAt: row.closed_at },
+  };
+}
+
+function toProblem(row: z.infer<typeof problemRow>): Problem {
+  return {
+    ...toSummary(row),
+    description: row.description,
+    doneWhen: row.done_when,
   };
 }
 
@@ -129,18 +157,18 @@ function oneProblem(response: Reply): Result<Problem | null, Unavailable> {
 
 function manyProblems(
   response: Reply,
-): Result<Page<Problem>, Unavailable> {
-  const parsed = z.array(problemRow).safeParse(response.data);
+): Result<Page<ProblemSummary>, Unavailable> {
+  const parsed = z.array(summaryRow).safeParse(response.data);
   if (response.error || !parsed.success) {
     return fail({ code: "unavailable" });
   }
-  return succeed(toPage(parsed.data, toProblem));
+  return succeed(toPage(parsed.data, toSummary));
 }
 
 function newest(client: Client, after: number | undefined) {
   const query = client
     .from("problems")
-    .select(columns)
+    .select(listColumns)
     .order("ordinal", { ascending: false })
     .limit(pageSize + 1);
   return after === undefined ? query : query.lt("ordinal", after);
@@ -178,7 +206,7 @@ export async function browseProblemsWith(
   client: Client,
   input: unknown,
   findUser?: FindUserId,
-): Promise<Result<Page<Problem>, BrowseProblemsError>> {
+): Promise<Result<Page<ProblemSummary>, BrowseProblemsError>> {
   const own = await signedInId(client, findUser);
   if (!own.ok) {
     return own;
@@ -193,7 +221,7 @@ export async function browseProblemsWith(
   const { category, after } = parsed.data;
   const open = newest(client, after).is("closed_at", null);
   return manyProblems(
-    await (category ? open.eq("category", category) : open),
+    await (category ? open.eq("category_filter", category) : open),
   );
 }
 
@@ -201,7 +229,7 @@ export async function listOwnProblemsWith(
   client: Client,
   input: unknown,
   findUser?: FindUserId,
-): Promise<Result<Page<Problem>, ListOwnProblemsError>> {
+): Promise<Result<Page<ProblemSummary>, ListOwnProblemsError>> {
   const own = await signedInId(client, findUser);
   if (!own.ok) {
     return own;

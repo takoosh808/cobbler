@@ -1,3 +1,5 @@
+import { execFileSync, spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { vi } from "vitest";
 import { z } from "zod";
@@ -23,6 +25,50 @@ const environment = z
     TEST_MAIL_URL: z.url(),
   })
   .parse(process.env);
+
+const config = readFileSync(
+  new URL("../../supabase/config.toml", import.meta.url),
+  "utf8",
+);
+const projectId = /^project_id = "([^"]+)"/m.exec(config)?.[1] ?? "";
+
+const psql = [
+  "exec",
+  "-i",
+  `supabase_db_${projectId}`,
+  "psql",
+  "-U",
+  "postgres",
+  "-qtA",
+  "-v",
+  "ON_ERROR_STOP=1",
+];
+
+export function runSql(sql: string): string {
+  return execFileSync("docker", psql, {
+    input: sql,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  }).trim();
+}
+
+export function openSqlSession() {
+  const child = spawn("docker", psql, { stdio: ["pipe", "pipe", "inherit"] });
+  child.stdout.setEncoding("utf8");
+  return {
+    run(sql: string): Promise<void> {
+      return new Promise((resolve) => {
+        child.stdout.once("data", () => {
+          resolve();
+        });
+        child.stdin.write(`${sql}\nselect 'done';\n`);
+      });
+    },
+    end(): void {
+      child.stdin.end();
+    },
+  };
+}
 
 const auth = {
   persistSession: false,

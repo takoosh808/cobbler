@@ -6,6 +6,7 @@ import {
   requestClient,
   requestUserId,
 } from "../../shared/supabase/server";
+import { getProblem } from "../03-problems/server";
 import {
   applyToProblemWith,
   getOwnApplicationWith,
@@ -55,6 +56,7 @@ export async function listApplicants(
       problemId,
       input,
       requestUserId,
+      () => getProblem(problemId),
     ),
   );
 }

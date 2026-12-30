@@ -31,6 +31,17 @@ create table public.problems (
   done_when public.paragraph_text not null,
   reward_usd integer not null,
   category public.problem_category not null,
+  category_filter text not null generated always as (
+    case category
+      when 'website' then 'website'
+      when 'automation' then 'automation'
+      when 'data' then 'data'
+      when 'mobile' then 'mobile'
+      when 'integration' then 'integration'
+      when 'other' then 'other'
+    end
+  ) stored,
+  summary text generated always as (left(description, 201)) stored,
   closed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -42,7 +53,7 @@ create table public.problems (
 
 create index problems_open_idx on public.problems (ordinal desc) where closed_at is null;
 
-create index problems_open_category_idx on public.problems (category, ordinal desc) where closed_at is null;
+create index problems_open_category_idx on public.problems (category_filter, ordinal desc) where closed_at is null;
 
 create index problems_business_idx on public.problems (business_id, ordinal desc);
 
@@ -108,6 +119,12 @@ create index applications_problem_idx on public.applications (problem_id, ordina
 
 create index applications_developer_idx on public.applications (developer_id, ordinal desc);
 
+alter table public.applications
+  alter column problem_id set statistics 0,
+  alter column developer_id set statistics 0,
+  alter column message set statistics 0,
+  alter column created_at set statistics 0;
+
 alter table public.applications enable row level security;
 
 revoke all on table public.applications from public, anon, authenticated;
@@ -149,7 +166,7 @@ begin
   select closed_at into closed from public.problems where id = new.problem_id for share;
 
   if closed is not null then
-    raise exception 'the problem is closed' using errcode = 'object_not_in_prerequisite_state';
+    raise sqlstate 'PT409' using message = 'the problem is closed';
   end if;
 
   return new;
@@ -157,5 +174,9 @@ end;
 $$;
 
 create trigger applications_require_open_problem
-  before insert on public.applications
+  after insert on public.applications
   for each row execute function public.refuse_application_to_closed_problem();
+
+alter role authenticated set plan_cache_mode = 'force_custom_plan';
+
+notify pgrst, 'reload config';

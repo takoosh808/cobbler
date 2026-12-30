@@ -33,14 +33,14 @@ isOneToOne: false
                   ]
                 },"problems": {
                   Row: {
-                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"title": string,"updated_at": string
+                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"summary": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"title": string,"updated_at"?: string
+                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"summary"?: never,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"title"?: string,"updated_at"?: string
+                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"summary"?: never,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
