@@ -50,7 +50,9 @@ Auth does not do the check for a request with the secret key. Thus the app does 
 
 The CSP in `next.config.ts` allows `https://challenges.cloudflare.com` for scripts and frames, on every page, because a move between pages does not load a new policy.
 
-The local stack uses the Cloudflare test keys (`supabase/config.toml`). The local Auth service and the browser must reach `challenges.cloudflare.com`.
+The local stack uses the Cloudflare test keys (`supabase/config.toml`). The local Auth service and the browser must reach `challenges.cloudflare.com`. The test secret accepts every token. Thus database tests show only that Auth refuses a request with no token. `tests/captcha.test.ts` shows how the app reads a refusal.
+
+A widget that is narrower than 300 pixels uses the compact size.
 
 The check does not stop a person or a paid solving service. Each account that a person finishes gets its own rate limits (`context/shared.md`).
 

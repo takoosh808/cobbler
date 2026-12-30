@@ -11,7 +11,7 @@ interface Turnstile {
     options: {
       readonly sitekey: string;
       readonly theme: "light";
-      readonly size: "flexible";
+      readonly size: "flexible" | "compact";
       readonly callback: () => void;
       readonly "expired-callback": () => void;
       readonly "timeout-callback": () => void;
@@ -37,6 +37,8 @@ function loadedTurnstile(): Turnstile | undefined {
 
 const source =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+const flexibleMinimumWidth = 300;
 
 const problems = {
   expired: "The security check expired. Complete it again.",
@@ -66,7 +68,10 @@ export function SecurityCheck({
     const id = api.render(container.current, {
       sitekey: siteKey,
       theme: "light",
-      size: "flexible",
+      size:
+        container.current.clientWidth < flexibleMinimumWidth
+          ? "compact"
+          : "flexible",
       callback: () => {
         setProblem(null);
       },
