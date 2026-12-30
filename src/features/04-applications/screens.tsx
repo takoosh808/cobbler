@@ -25,6 +25,7 @@ import {
   getJobForProblem,
   PickDeveloperForm,
 } from "../05-delivery";
+import { ReportSection } from "../06-moderation";
 import type { ListApplicantsError, OwnApplication } from "./applications";
 import { ApplyForm } from "./apply-form";
 import { applicationLimits } from "./schemas";
@@ -306,6 +307,13 @@ export async function ProblemScreen({
       {member.role === "developer" ? (
         <DeveloperSection problem={problem} />
       ) : null}
+      {problem.businessId.value === member.id.value ? null : (
+        <ReportSection
+          key={problem.id.value}
+          kind="problem"
+          targetId={problem.id.value}
+        />
+      )}
     </SiteShell>
   );
 }

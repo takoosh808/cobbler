@@ -41,6 +41,10 @@ export interface Forbidden {
   readonly code: "forbidden";
 }
 
+export interface RateLimited {
+  readonly code: "rate-limited";
+}
+
 export interface NotFound {
   readonly code: "not-found";
 }

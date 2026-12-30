@@ -14,6 +14,8 @@ When a job goes to `submitted`, `changes-requested` or `accepted`, `deadline_at`
 
 `settle_jobs()` accepts overdue submissions and completes overdue accepted jobs. A submission that it accepts late gets the full payment period from that run. Thus no run takes a job from `submitted` to `completed`.
 
+A business can pick 3 times for one problem and 30 times in total in 24 hours. This stops a loop of pick and cancel (`context/shared.md`).
+
 The step functions do not wait for `settle_jobs()`. `request_changes`, `accept_work` and `confirm_payment` refuse a passed deadline. Thus nobody can use the time before the next run. `is_overdue` is a computed column, so pages also compare with database time.
 
 pg_cron runs `settle_jobs()` every minute (`settle-jobs`). It also removes old run history each day. The hosted project needs the `pg_cron` extension, which the migration creates. pg_cron must run. A paused project processes the overdue jobs when it starts again. Hosted steps are in `context/shared.md`.
@@ -30,6 +32,7 @@ The functions refuse with these errors:
 - `42501`: the step belongs to the other party.
 - `PT409`: the state is wrong, or the problem is closed.
 - `23503`: the developer is not an applicant.
+- `PT429`: the pick limit is reached.
 
 ## Cancellation record
 

@@ -161,6 +161,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"reports": {
+                  Row: {
+                    "account_id": string | null,"created_at": string,"details": string,"id": string,"problem_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolved_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id"?: string | null,"created_at"?: string,"details": string,"id"?: string,"problem_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolved_at"?: string | null
+                  }
+                  Update: {
+                    "account_id"?: string | null,"created_at"?: string,"details"?: string,"id"?: string,"problem_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolved_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -254,6 +286,9 @@ isOneToOne: false
 "is_overdue":
 { Args: { "job": Omit<Database["public"]['Tables']["jobs"]['Row'], Database["public"]['Tables']["jobs"]['ComputedFields']> }; Returns: boolean
                            },
+"lock_rate_limit":
+{ Args: { "account": string,"action": string }; Returns: undefined
+                           },
 "pick_developer":
 { Args: { "target_developer": string,"target_problem": string }; Returns: {
               "business_confirmed_at": string | null,
@@ -346,7 +381,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "account_role": "business"|"developer","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other"
+            "account_role": "business"|"developer","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -462,7 +497,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["business", "developer"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"]
+            "account_role": ["business", "developer"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"]
           }
         }
 } as const

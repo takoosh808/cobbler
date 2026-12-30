@@ -8,6 +8,8 @@ An application contains the `terms_version` of the problem that the developer sa
 
 Planner statistics are off for the application columns. Thus `count=planned` cannot show the number of applications for a problem. It still shows the approximate total number of applications.
 
+A developer can send 30 applications in 24 hours (`context/shared.md`).
+
 The public surface is `index.ts` (server only):
 
 - `applyToProblem`, `getOwnApplication` and `applicationLimits`.

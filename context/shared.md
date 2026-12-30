@@ -24,11 +24,27 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ApplicationList`, `ApplicationItem`
 - `ConfirmButton`
 
+`AppShell` also renders the footer with the links to `/terms` and `/privacy`.
+
 `ConfirmButton` is a disclosure that needs no script. It shows a destructive submit button. Put it inside the form that it submits.
 
 A user can click any part of a `ProblemCard`, so put no other interactive content in it. `AppShell` renders `<main>`, so the pages inside it must not. Design tokens and all styles are in `app/globals.css`. There is only a light theme, with WCAG AA contrast.
 
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. `app/error.tsx` uses `error-screen.tsx`.
+
+## Rate limits
+
+The database applies these limits to each account, for each period of 24 hours before now. Thus direct REST calls have the same limits. A refused request has the error `PT429` (HTTP 429, `rate-limited`).
+
+| Action | Limit |
+|---|---|
+| Post a problem | 30 |
+| Apply | 30 |
+| Pick a developer, one problem | 3 |
+| Pick a developer, all problems | 30 |
+| Send a report (`06-moderation`) | 10 |
+
+An `after insert` trigger counts the rows. It first takes a lock for the account and action. Thus parallel requests cannot pass the limit. SQL that has no signed-in user (dashboard, seeds) has no limit. Cancel has no limit of its own, because each cancel needs a pick.
 
 ## Hosted steps
 
@@ -41,3 +57,15 @@ Also apply the Auth settings in `context/01-accounts.md`.
    - `select status, return_message from cron.job_run_details order by runid desc limit 5;` must show recent successful runs.
 
 The system does not apply job deadlines while pg_cron is stopped.
+
+## Check the deployed site
+
+`tests/e2e/launch.e2e.ts` does the full path through the pages. With `npm run test:e2e`, it makes new accounts on the local stack. With `E2E_BASE_URL`, it signs in to a deployed site.
+
+1. On the deployed site, sign up one business account and one developer account. Finish both.
+2. Set `E2E_BASE_URL`, `E2E_BUSINESS_EMAIL`, `E2E_BUSINESS_PASSWORD`, `E2E_DEVELOPER_EMAIL` and `E2E_DEVELOPER_PASSWORD`.
+3. Run `npx playwright test launch --project=phone`.
+
+The run does not test sign up, because it cannot read the email of a deployed site. Each run adds one completed job with a title that starts with "Launch check". Members can see it, and no button deletes it.
+
+`playwright.config.ts` also builds and starts a local server for this run, so port 3000 must be free. To stop that, the owner must change the config.

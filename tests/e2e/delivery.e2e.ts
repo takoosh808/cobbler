@@ -37,7 +37,7 @@ async function submit(page: Page, link: string, button: string) {
   await page.getByLabel("Link to your work").fill(link);
   await page.getByLabel("Notes").fill(`See ${link}`);
   await page.getByRole("button", { name: button }).click();
-  await expect(page.getByText("Review necessary")).toBeVisible();
+  await expect(page.getByText("Review not done")).toBeVisible();
 }
 
 async function pick(page: Page, name: string) {
@@ -101,7 +101,7 @@ test("a job goes from pick to a developer's profile", async ({
   await expect(heading(developer, "Jobs")).toBeVisible();
   await developer
     .getByRole("listitem")
-    .filter({ hasText: "Work necessary" })
+    .filter({ hasText: "Work not submitted" })
     .getByRole("link", { name: title })
     .click();
   await submit(developer, first, "Submit work");
@@ -128,7 +128,7 @@ test("a job goes from pick to a developer's profile", async ({
   await business.reload();
   await business.getByText("Accept work").click();
   await business.getByRole("button", { name: "Confirm acceptance" }).click();
-  await expect(business.getByText("Payment necessary")).toBeVisible();
+  await expect(business.getByText("Payment not confirmed")).toBeVisible();
   await confirmPayment(business, "I sent the payment");
   await expect(business.getByText("You confirmed.")).toBeVisible();
   await fitsViewport(business);

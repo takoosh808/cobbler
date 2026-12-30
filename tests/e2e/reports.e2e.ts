@@ -1,0 +1,58 @@
+import { expect, type Page } from "@playwright/test";
+import {
+  fitsViewport,
+  heading,
+  newPerson,
+  register,
+  signOut,
+  test,
+} from "./user";
+
+async function send(page: Page, button: string) {
+  await page.getByText(button).click();
+  await page.getByLabel("Reason").selectOption("scam");
+  await page.getByLabel("What happened?").fill("Asks for free work.");
+  await fitsViewport(page);
+  await page.getByRole("button", { name: "Send report" }).click();
+}
+
+test("a member reports a problem and a person", async ({ page }) => {
+  const title = `Fix report ${crypto.randomUUID().slice(0, 8)}`;
+  await register(page, newPerson("business"));
+  await page.goto("/problems/new");
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Description").fill("The total is wrong.");
+  await page.getByLabel("Done when").fill("The total is right.");
+  await page.getByLabel("Reward in US dollars").fill("50");
+  await page.getByLabel("Category").selectOption("other");
+  await page.getByRole("button", { name: "Post problem" }).click();
+  await expect(heading(page, title)).toBeVisible();
+  await expect(page.getByText("Report this problem")).toHaveCount(0);
+  const problem = page.url();
+  await signOut(page);
+
+  await register(page, newPerson("developer"));
+  await expect(page.getByText("Report this person")).toHaveCount(0);
+  await page.goto(problem);
+  await send(page, "Report this problem");
+  await expect(page.getByText("We received your report.")).toBeVisible();
+  await page.reload();
+  await send(page, "Report this problem");
+  await expect(page.getByText("It is still open.")).toBeVisible();
+
+  await page.getByRole("link", { name: /^business / }).click();
+  await send(page, "Report this person");
+  await expect(page.getByText("We received your report.")).toBeVisible();
+});
+
+test("a visitor reads the terms and privacy pages", async ({ page }) => {
+  await page.goto("/sign-up");
+  const footer = page.getByRole("navigation", { name: "Policies" });
+  await footer.getByRole("link", { name: "Terms" }).click();
+  await expect(heading(page, "Terms of use")).toBeVisible();
+  await expect(page.getByText("must review this page")).toBeVisible();
+  await fitsViewport(page);
+  await footer.getByRole("link", { name: "Privacy" }).click();
+  await expect(heading(page, "Privacy")).toBeVisible();
+  await fitsViewport(page);
+});

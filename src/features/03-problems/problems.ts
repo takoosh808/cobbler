@@ -7,6 +7,7 @@ import {
   type InvalidInput,
   type NotFound,
   type Page,
+  type RateLimited,
   type Result,
   type Unauthenticated,
   type Unavailable,
@@ -80,6 +81,7 @@ export type CreateProblemError =
   | InvalidInput<ProblemField>
   | Unauthenticated
   | Forbidden
+  | RateLimited
   | Unavailable;
 
 export type CloseProblemError =
@@ -290,6 +292,9 @@ export async function createProblemWith(
     .single();
   if (response.error?.code === "42501") {
     return fail({ code: "forbidden" });
+  }
+  if (response.error?.code === "PT429") {
+    return fail({ code: "rate-limited" });
   }
   const created = oneProblem(response);
   if (!created.ok) {

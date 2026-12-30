@@ -27,6 +27,8 @@ const formMessages: Readonly<
   forbidden: "Only business accounts can post problems.",
   "not-found": "We could not find that problem in your problems.",
   "problem-closed": "This problem is closed. You cannot edit it.",
+  "rate-limited":
+    "You posted the maximum number of problems for 24 hours. Try again later.",
   "terms-locked":
     "A developer applied, so you cannot change the reward or \"Done when\". Restore them, then save.",
   unavailable: "We could not save the problem. Wait a moment, then try again.",

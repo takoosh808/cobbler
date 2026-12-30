@@ -7,19 +7,20 @@ import {
   type LinkType,
 } from "../mail";
 
-const environment = z
-  .object({
-    SUPABASE_URL: z.url(),
-    SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
-    TEST_MAIL_URL: z.url(),
-  })
-  .parse(process.env);
+const environment = z.object({
+  SUPABASE_URL: z.url(),
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  TEST_MAIL_URL: z.url(),
+});
 
-const stack = {
-  url: environment.SUPABASE_URL,
-  publishableKey: environment.SUPABASE_PUBLISHABLE_KEY,
-  mailUrl: environment.TEST_MAIL_URL,
-};
+function localStack() {
+  const values = environment.parse(process.env);
+  return {
+    url: values.SUPABASE_URL,
+    publishableKey: values.SUPABASE_PUBLISHABLE_KEY,
+    mailUrl: values.TEST_MAIL_URL,
+  };
+}
 
 interface Fixtures {
   readonly healthy: undefined;
@@ -33,7 +34,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   templates: [
     async ({ browserName }, provide) => {
       await expect
-        .poll(() => customTemplatesActive(stack), {
+        .poll(() => customTemplatesActive(localStack()), {
           message: `Custom email templates are active (${browserName})`,
           timeout: 60_000,
           intervals: [1000],
@@ -75,7 +76,7 @@ export function newPerson(role: Role = "developer"): Person {
 }
 
 export function mailCount(email: string): Promise<number> {
-  return countMail(stack.mailUrl, email);
+  return countMail(localStack().mailUrl, email);
 }
 
 export async function emailLink(
@@ -85,7 +86,7 @@ export async function emailLink(
   let link = "";
   await expect
     .poll(async () => {
-      link = (await newestLink(stack.mailUrl, email, type))?.href ?? "";
+      link = (await newestLink(localStack().mailUrl, email, type))?.href ?? "";
       return link;
     })
     .not.toBe("");

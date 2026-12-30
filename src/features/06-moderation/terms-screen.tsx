@@ -1,0 +1,81 @@
+import "server-only";
+import Link from "next/link";
+import { PolicyPage, type PolicySection } from "./policy-page";
+
+const sections: readonly PolicySection[] = [
+  {
+    heading: "Accounts",
+    items: [
+      "You must be 18 or older.",
+      "Each account is a business account or a developer account. You cannot change the type.",
+      "Sign up needs an email address that you can read. The site does not check who you are.",
+    ],
+  },
+  {
+    heading: "Problems and jobs",
+    items: [
+      "A business posts a problem with a reward and a \"done when\" statement. Developers apply. The business picks one developer.",
+      "After a developer applies, the business cannot change the reward or the \"done when\" statement.",
+      "You cannot edit or remove an application.",
+      "The developer sends a link and notes. The business accepts the work or asks for changes.",
+      "The site does not check the work.",
+    ],
+  },
+  {
+    heading: "Payment",
+    items: [
+      "The site does not receive, hold or send money.",
+      "The business pays the developer outside this site.",
+      "The business and the developer each confirm the payment on the site. The site does not check that money moved.",
+    ],
+  },
+  {
+    heading: "Time limits",
+    items: [
+      "If the business does not review submitted work in 14 days, the site accepts the work.",
+      "After acceptance, there are 14 days to confirm the payment. If one person does not confirm, the job completes as \"Delivered, payment unconfirmed\".",
+      "If the developer does not resubmit in 14 days after a change request, the business can cancel the job.",
+    ],
+  },
+  {
+    heading: "Cancellations and public records",
+    items: [
+      "The business can cancel a job before the developer submits work.",
+      "A cancellation after submitted work stays on record. Signed-in users can see it.",
+      "Signed-in users can see each completed job on the developer's profile. It shows the title, reward, business, date and payment state.",
+    ],
+  },
+  {
+    heading: "Content and reports",
+    items: [
+      "Do not post spam, scams or offensive content.",
+      "Do not put passwords or other secrets in problems, applications, notes or reports.",
+      "You can report a problem or a person. Open the problem or the profile, then select the report button. Only the site owner can read reports.",
+    ],
+  },
+  {
+    heading: "Limits for each 24 hours",
+    items: [
+      "A business can post 30 problems.",
+      "A developer can send 30 applications.",
+      "A business can pick 3 times for one problem and 30 times in total.",
+      "An account can send 10 reports.",
+    ],
+  },
+  {
+    heading: "Not yet in these terms",
+    items: [
+      "The site owner must add the name of the operator, a contact and all necessary legal terms.",
+      <>
+        To know what the site stores, read the{" "}
+        <Link href="/privacy">privacy page</Link>.
+      </>,
+    ],
+  },
+];
+
+export function TermsScreen() {
+  return (
+    <PolicyPage title="Terms of use" currentPath="/terms" sections={sections} />
+  );
+}

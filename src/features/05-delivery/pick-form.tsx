@@ -32,7 +32,7 @@ export function PickDeveloperForm({
       />
       <ConfirmButton
         label={`Pick ${developerName}`}
-        question="The problem will accept no more applications. You can cancel the job before the developer submits work. You can also cancel if you ask for changes and get no resubmission in 14 days."
+        question="The problem will accept no more applications. You can cancel the job before the developer submits work. You can also cancel if you ask for changes and get no resubmission in 14 days. In 24 hours, you can pick 3 times for one problem and 30 times in total."
         confirmLabel="Confirm pick"
         pending={pending}
       />
