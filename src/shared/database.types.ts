@@ -33,14 +33,14 @@ isOneToOne: false
                   ]
                 },"cancelled_jobs": {
                   Row: {
-                    "business_id": string,"cancelled_at": string,"id": string,"ordinal": number,"title": string
+                    "business_id": string,"cancelled_at": string,"id": string,"ordinal": number,"problem_id": string | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"cancelled_at": string,"id"?: string,"ordinal"?: never,"title": string
+                    "business_id": string,"cancelled_at": string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title": string
                   }
                   Update: {
-                    "business_id"?: string,"cancelled_at"?: string,"id"?: string,"ordinal"?: never,"title"?: string
+                    "business_id"?: string,"cancelled_at"?: string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title"?: string
                   }
                   Relationships: [
                     {
@@ -48,6 +48,12 @@ isOneToOne: false
       columns: ["business_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cancelled_jobs_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
       referencedColumns: ["id"]
     }
                   ]

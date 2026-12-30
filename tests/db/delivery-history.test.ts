@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   cancelJobWith,
-  countCancelledJobsWith,
   getJobWith,
   listCancelledJobsWith,
   pickDeveloperWith,
   requestChangesWith,
   submitWorkWith,
+  summarizeCancellationsWith,
 } from "../../src/features/05-delivery/jobs";
-import { postWithApplicants, work } from "./delivery-setup";
+import { postWithApplicants, work, type Account } from "./delivery-setup";
 import { member, runSql } from "./stack";
 
 describe("a cancellation", () => {
@@ -18,7 +18,7 @@ describe("a cancellation", () => {
       member("developer"),
       member("developer"),
     ]);
-    const problem = await postWithApplicants(business, developer);
+    const problem = await postWithApplicants(business, developer, other);
     const pick = async () => {
       const made = await pickDeveloperWith(
         business.client,
@@ -29,8 +29,19 @@ describe("a cancellation", () => {
     };
     const record = () => listCancelledJobsWith(other.client, business.id, {});
 
-    await cancelJobWith(business.client, await pick());
+    const seen = (viewer: Account) =>
+      summarizeCancellationsWith(viewer.client, problem, business.id);
+
+    const unstarted = await pick();
+    await cancelJobWith(business.client, unstarted);
     expect(await record()).toMatchObject({ value: { items: [] } });
+    expect(await seen(developer)).toMatchObject({
+      value: {
+        count: 0,
+        onThisProblem: false,
+        ownCancelledJobId: { value: unstarted },
+      },
+    });
 
     const job = await pick();
     await submitWorkWith(developer.client, job, work(0));
@@ -50,9 +61,9 @@ describe("a cancellation", () => {
     expect(await record()).toMatchObject({
       value: { items: [{ title: "Fix checkout" }] },
     });
-    expect(await countCancelledJobsWith(other.client, business.id)).toEqual({
+    expect(await seen(other)).toEqual({
       ok: true,
-      value: 1,
+      value: { count: 1, onThisProblem: true, ownCancelledJobId: null },
     });
     expect(await getJobWith(developer.client, job)).toMatchObject({
       value: { title: "Fix checkout" },

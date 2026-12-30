@@ -203,6 +203,10 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
     return (
       <>
         {taken ? <PickedCard problemId={problem.id.value} /> : null}
+        <CancellationRecord
+          problemId={problem.id.value}
+          businessId={problem.businessId.value}
+        />
         <Card title="Your application">
           {job?.ok === true && job.value === null ? (
             <p>The business picked another developer.</p>
@@ -222,7 +226,10 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
   }
   return problem.state.status === "open" ? (
     <>
-      <CancellationRecord businessId={problem.businessId.value} />
+      <CancellationRecord
+        problemId={problem.id.value}
+        businessId={problem.businessId.value}
+      />
       <ApplyForm
         problemId={problem.id.value}
         termsVersion={problem.termsVersion}

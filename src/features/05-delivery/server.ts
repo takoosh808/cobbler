@@ -12,7 +12,7 @@ import {
   acceptWorkWith,
   cancelJobWith,
   confirmPaymentWith,
-  countCancelledJobsWith,
+  summarizeCancellationsWith,
   listCancelledJobsWith,
   getJobForProblemWith,
   getJobWith,
@@ -24,7 +24,8 @@ import {
   type AcceptWorkError,
   type CancelJobError,
   type ConfirmPaymentError,
-  type CountCancelledJobsError,
+  type CancellationSummary,
+  type SummarizeCancellationsError,
   type ListCancelledJobsError,
   type GetJobError,
   type ListCompletedJobsError,
@@ -127,10 +128,16 @@ export async function listCancelledJobs(
   );
 }
 
-export async function countCancelledJobs(
+export async function summarizeCancellations(
+  problemId: unknown,
   businessId: unknown,
-): Promise<Result<number, CountCancelledJobsError>> {
+): Promise<Result<CancellationSummary, SummarizeCancellationsError>> {
   return withDeadline(
-    countCancelledJobsWith(await requestClient(), businessId, requestUserId),
+    summarizeCancellationsWith(
+      await requestClient(),
+      problemId,
+      businessId,
+      requestUserId,
+    ),
   );
 }

@@ -25,7 +25,8 @@ const row = {
   business_id: "9f8d0c1e-6a53-4f1b-9d6e-0a9a4c3b2d13",
   developer_id: "9f8d0c1e-6a53-4f1b-9d6e-0a9a4c3b2d14",
   picked_at: "2027-01-01T00:00:00Z",
-  problem: { title: "Fix", reward_usd: 5, done_when: "Works." },
+  title: "Fix",
+  problem: { reward_usd: 5, done_when: "Works." },
   business: person,
   developer: person,
   revision: 2,
@@ -68,15 +69,29 @@ describe("delivery input", () => {
   });
 });
 
+const unconfirmed = {
+  business_confirmed_at: null,
+  developer_confirmed_at: null,
+};
+
 describe("a job row", () => {
   it.each([
-    { state: "submitted", submission_link: null },
-    { state: "changes-requested", feedback: null },
-    { state: "completed", completed_at: null },
-    { state: "accepted", deadline_at: null },
-    { state: "cancelled", cancelled_at: "2027-01-02T00:00:00Z", feedback: null },
-  ])("is rejected when %j lacks what the state needs", (change) => {
-    expect(jobRow.safeParse({ ...row, ...change }).success).toBe(false);
+    [{ state: "submitted" }, { submission_link: null }],
+    [{ state: "changes-requested", feedback: "No." }, { feedback: null }],
+    [
+      { state: "completed", completed_at: row.picked_at, ...unconfirmed },
+      { completed_at: null },
+    ],
+    [{ state: "accepted", ...unconfirmed }, { deadline_at: null }],
+    [
+      { state: "cancelled", cancelled_at: row.picked_at, feedback: "No." },
+      { feedback: null },
+    ],
+  ])("is accepted as %j and rejected with %j", (valid, broken) => {
+    expect(jobRow.safeParse({ ...row, ...valid }).success).toBe(true);
+    expect(jobRow.safeParse({ ...row, ...valid, ...broken }).success).toBe(
+      false,
+    );
   });
 });
 

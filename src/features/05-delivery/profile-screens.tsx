@@ -106,7 +106,10 @@ async function CancelledWork({
   const result = await listCancelledJobs(businessId, { after });
   return (
     <>
-      <h2>Cancelled after work was submitted</h2>
+      <h2>
+        Cancelled after work was submitted: no resubmission after changes were
+        requested
+      </h2>
       {after ? (
         <p>
           <Link className="text-link" href={path}>
@@ -123,7 +126,7 @@ async function CancelledWork({
         >
           {after
             ? "There is nothing further back. Go back to the newest."
-            : "Jobs cancelled after a developer submitted work show here."}
+            : "Jobs cancelled after work was submitted, with no resubmission after changes were requested, show here."}
         </EmptyState>
       ) : (
         <>
@@ -132,7 +135,7 @@ async function CancelledWork({
               <CompletedJobItem
                 key={job.id.value}
                 title={job.title}
-                meta={`Cancelled ${formatDate(job.cancelledAt)}`}
+                meta={`Cancelled ${formatDate(job.cancelledAt)} · Work submitted, not resubmitted after requested changes`}
               />
             ))}
           </CompletedJobList>

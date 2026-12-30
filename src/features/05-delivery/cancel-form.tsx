@@ -33,7 +33,7 @@ export function CancelJobForm({
         dismissLabel="Keep the job"
         question={
           recorded
-            ? "This ends the job for good and reopens the problem. Your profile will show that you cancelled after work was submitted."
+            ? "This ends the job for good and reopens the problem. Your profile will show: cancelled after work was submitted, no resubmission after changes were requested."
             : "This ends the job for good and reopens the problem, so you can pick an applicant again."
         }
         confirmLabel="Confirm cancellation"

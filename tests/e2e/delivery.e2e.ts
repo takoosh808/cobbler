@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { expect, type Page } from "@playwright/test";
 import {
   fitsViewport,
@@ -7,6 +8,25 @@ import {
   test,
   type Person,
 } from "./user";
+
+function recordCancellation(businessName: string, title: string) {
+  execFileSync(
+    "docker",
+    [
+      "exec",
+      "-i",
+      "supabase_db_cobbler",
+      "psql",
+      "-U",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
+    {
+      input: `insert into public.cancelled_jobs (business_id, title, cancelled_at) select id, '${title}', now() from public.profiles where display_name = '${businessName}';`,
+    },
+  );
+}
 
 async function member(page: Page, person: Person) {
   await register(page, person);
@@ -54,7 +74,12 @@ test("a job goes from pick to a developer's profile", async ({
   await business.getByRole("button", { name: "Post problem" }).click();
   await expect(heading(business, title)).toBeVisible();
   const problem = business.url();
+  const recorded = `Old ${title}`;
+  recordCancellation(owner.name, recorded);
 
+  await developer.goto(problem);
+  await developer.getByRole("link", { name: "View the business profile" }).click();
+  await expect(developer.getByRole("heading", { name: recorded })).toBeVisible();
   await developer.goto(problem);
   await developer.getByLabel("Message to the business").fill("I can do it.");
   await developer.getByRole("button", { name: "Send application" }).click();
@@ -65,6 +90,9 @@ test("a job goes from pick to a developer's profile", async ({
   await business.getByText("Cancel job").click();
   await business.getByRole("button", { name: "Confirm cancellation" }).click();
   await expect(business.getByText("the problem was reopened")).toBeVisible();
+  await developer.goto(problem);
+  await expect(developer.getByText("cancelled your job")).toBeVisible();
+  await expect(developer.getByText("after changes were requested: 1.")).toBeVisible();
   await business.goto(problem);
   await pick(business, worker.name);
   const job = business.url();

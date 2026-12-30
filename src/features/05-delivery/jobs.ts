@@ -3,6 +3,7 @@ import {
   fail,
   succeed,
   type Forbidden,
+  type Id,
   type InvalidInput,
   type NotFound,
   type Page,
@@ -83,7 +84,15 @@ export type ListJobsError =
 
 export type ListCompletedJobsError = ListJobsError | NotFound;
 export type ListCancelledJobsError = ListCompletedJobsError;
-export type CountCancelledJobsError = GetJobError;
+export type SummarizeCancellationsError = GetJobError;
+
+export interface CancellationSummary {
+  readonly count: number;
+  readonly onThisProblem: boolean;
+  readonly ownCancelledJobId: Id<"job"> | null;
+}
+
+const latestJob = z.array(z.object({ id: z.uuid(), state: z.string() }));
 
 interface Reply {
   readonly data: unknown;
@@ -429,24 +438,54 @@ export async function listCancelledJobsWith(
     : succeed(toPage(rows.data, toCancelledJob));
 }
 
-export async function countCancelledJobsWith(
+export async function summarizeCancellationsWith(
   client: Client,
+  problemId: unknown,
   businessId: unknown,
   findUser?: FindUserId,
-): Promise<Result<number, CountCancelledJobsError>> {
+): Promise<Result<CancellationSummary, SummarizeCancellationsError>> {
   const own = await signedInId(client, findUser);
   if (!own.ok) {
     return own;
   }
+  const problem = problemIdInput.safeParse(problemId);
   const business = accountIdInput.safeParse(businessId);
-  if (!business.success) {
+  if (!problem.success || !business.success) {
     return fail({ code: "not-found" });
   }
-  const response = await client
-    .from("cancelled_jobs")
-    .select("id", { count: "exact", head: true })
-    .eq("business_id", business.data);
-  return response.error || response.count === null
-    ? fail({ code: "unavailable" })
-    : succeed(response.count);
+  const [total, here, latest] = await Promise.all([
+    client
+      .from("cancelled_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", business.data),
+    client
+      .from("cancelled_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("problem_id", problem.data),
+    client
+      .from("jobs")
+      .select("id, state")
+      .eq("problem_id", problem.data)
+      .eq("developer_id", own.value)
+      .order("ordinal", { ascending: false })
+      .limit(1),
+  ]);
+  const jobs = latestJob.safeParse(latest.data);
+  if (
+    total.error ||
+    total.count === null ||
+    here.error ||
+    here.count === null ||
+    latest.error ||
+    !jobs.success
+  ) {
+    return fail({ code: "unavailable" });
+  }
+  const [job] = jobs.data;
+  return succeed({
+    count: total.count,
+    onThisProblem: here.count > 0,
+    ownCancelledJobId:
+      job?.state === "cancelled" ? { kind: "job", value: job.id } : null,
+  });
 }
