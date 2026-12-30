@@ -19,8 +19,8 @@ const partyNames: Readonly<Record<PaymentParty, string>> = {
 };
 
 const actions: Readonly<Record<PaymentParty, string>> = {
-  business: "sent the payment",
-  developer: "received the payment",
+  business: "send the payment",
+  developer: "receive the payment",
 };
 
 function summary(
@@ -32,18 +32,18 @@ function summary(
     return "The payment deadline passed, so the job completed as delivered, payment unconfirmed.";
   }
   if (window === "passed") {
-    return "The payment deadline passed and confirmations are closed. The job will complete as delivered, payment unconfirmed.";
+    return "The payment deadline passed. You cannot confirm now. The job will complete as delivered, payment unconfirmed.";
   }
   const other = viewer === "business" ? "developer" : "business";
   switch (confirmedBy) {
     case "both":
-      return "Both sides confirmed the payment. The job is complete.";
+      return "The business and the developer confirmed the payment. The job is complete.";
     case "nobody":
-      return `Payment happens off the site. Confirm once you have ${actions[viewer]}.`;
+      return `Payment occurs outside this site. Confirm after you ${actions[viewer]}.`;
     case viewer:
-      return `You confirmed. Waiting for the ${other} to confirm.`;
+      return `You confirmed. Next, the ${other} must confirm.`;
     default:
-      return `The ${other} confirmed. Confirm once you have ${actions[viewer]}.`;
+      return `The ${other} confirmed. Confirm after you ${actions[viewer]}.`;
   }
 }
 

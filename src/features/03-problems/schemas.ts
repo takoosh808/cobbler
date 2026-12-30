@@ -58,7 +58,7 @@ const reward = z
       .max(problemLimits.maxRewardUsd),
   );
 
-const category = z.enum(problemCategories, "Choose a category.");
+const category = z.enum(problemCategories, "Select a category.");
 
 export const problemInput = z.object({
   title: singleLine(problemLimits.title),

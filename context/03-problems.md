@@ -1,17 +1,38 @@
 # 03-problems
 
-A business posts a problem with a title, description, "done when" statement, reward in whole US dollars (1 to 100000) and a category, and can edit it or close it. Closing is final for the business: a closed problem cannot be edited or reopened by it, and nothing is deleted. Only cancelling a job (`05-delivery`) reopens a taken problem. Picking a developer (`05-delivery`) closes it and sets `taken`, which every account can read and no account can write; a closed problem that is taken is labelled "Taken". Once anyone has applied, a trigger refuses changes to the reward and "done when" (`PT423`, `terms-locked`); the edit form then shows them read only. Each earlier change to them bumps `terms_version`.
+A business posts a problem. A problem has these items:
 
-Every account with a profile can read every problem, closed ones included; visitors and unfinished accounts cannot. Only a business can insert, only the posting business can update, and only while the problem is open (row level security). Column grants keep the owner, order and times out of reach, and a trigger stamps `closed_at` with the database time. `category_filter` is a generated text copy of the category: under row level security only leakproof comparisons can use an index, and enum equality is not one, so browsing filters on the copy (add new categories to its `case`). `authenticated` runs with `plan_cache_mode = force_custom_plan`, so a generic plan cached for common categories is not reused for rare ones. `summary` is a generated copy of the start of the description; lists read it instead of the full text (`ProblemSummary`).
+- a title
+- a description
+- a "done when" statement
+- a reward in whole US dollars (1 to 100000)
+- a category
 
-Text rules live in the `single_line_text` and `paragraph_text` database domains and match `schemas.ts`; change both.
+The business can edit the problem or close it. A close is final for the business. The business cannot edit or reopen a closed problem. Nothing is deleted. Only the cancellation of a job (`05-delivery`) reopens a taken problem.
 
-New tables, sequences and functions in `public` grant nothing to `anon` or `authenticated` until a migration grants it.
+When the business picks a developer (`05-delivery`), the problem closes and gets `taken`. Every account can read `taken`, and no account can write it. A closed problem that is taken has the label "Taken".
 
-Public surface: `index.ts` (server only): `browseProblems` (open only, optional category), `listOwnProblems`, `getProblem`, `createProblem`, `updateProblem`, `closeProblem`, plus `problemCategories` and `problemLimits`. Logic taking a client is in `problems.ts`. State is `{ status: "open" }` or `{ status: "closed", closedAt }`.
+After a developer applies, a trigger refuses changes to the reward and "done when" (`PT423`, `terms-locked`). The edit form then shows them as read only. Each earlier change to them increases `terms_version`.
 
-Lists are newest first, 20 per page (`src/shared/page.ts`). `next` is passed back as `after`.
+Every account with a profile can read every problem, open or closed. Visitors and unfinished accounts cannot. Row level security lets only a business insert. It lets only the business that posted the problem update it, and only while the problem is open. Column grants protect the owner, order and times. A trigger sets `closed_at` to the database time.
 
-Pages: `/problems` (open problems, `?category=` and `?after=`), `/problems/new`, `/problems/[problemId]/edit` and `/my-problems`, built in `screens.tsx` with client forms and server actions in `actions.ts`. Signed-out visitors are redirected to `/sign-in` and unfinished accounts to `/finish-account`. Posting and `/my-problems` are for businesses; anyone but the owner gets the not found page on edit. `/problems/[problemId]` is built in `04-applications`, which may import this feature but not the other way round.
+`category_filter` is a generated text copy of the category. Under row level security, only leakproof comparisons can use an index. Enum equality is not leakproof, so the browse function filters on the copy. Add each new category to its `case`.
+
+`authenticated` uses `plan_cache_mode = force_custom_plan`. Thus the database does not use a cached generic plan for common categories on rare categories. `summary` is a generated copy of the start of the description. Lists read it instead of the full text (`ProblemSummary`).
+
+Text rules are in the `single_line_text` and `paragraph_text` database domains. They agree with `schemas.ts`. Change both.
+
+New tables, sequences and functions in `public` give no access to `anon` or `authenticated` until a migration grants it.
+
+The public surface is `index.ts` (server only). It has `browseProblems` (open only, optional category), `listOwnProblems`, `getProblem`, `createProblem`, `updateProblem` and `closeProblem`. It also has `problemCategories` and `problemLimits`. Logic that takes a client is in `problems.ts`. The state is `{ status: "open" }` or `{ status: "closed", closedAt }`.
+
+Lists show the newest items first, 20 on each page (`src/shared/page.ts`). Pass `next` back as `after`.
+
+The pages are these:
+
+- `/problems` shows open problems (`?category=` and `?after=`).
+- `/problems/new`, `/problems/[problemId]/edit` and `/my-problems` are in `screens.tsx`. Client forms and server actions are in `actions.ts`.
+
+The app redirects signed-out visitors to `/sign-in` and unfinished accounts to `/finish-account`. Only a business can post a problem and use `/my-problems`. On the edit page, anyone but the owner gets the not found page. `04-applications` builds `/problems/[problemId]`. It can import this feature, but this feature cannot import it.
 
 The journeys for this stage are in `tests/e2e/problems.e2e.ts`.

@@ -28,11 +28,11 @@ export async function ConfirmLinkScreen({
       <Card title={wording[type].title} titleAs="h1">
         {viewer.state === "member" || viewer.state === "unfinished" ? (
           <p>
-            You are signed in. Continuing signs you in with the account this link
-            was sent to.
+            You are signed in. If you continue, you sign in to the account that
+            got this link.
           </p>
         ) : null}
-        <p>Press the button to use your email link.</p>
+        <p>Select the button to use your email link.</p>
         <ConfirmLinkForm
           tokenHash={token_hash}
           type={type}

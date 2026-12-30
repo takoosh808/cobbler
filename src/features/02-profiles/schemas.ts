@@ -47,10 +47,10 @@ function linkProblem(link: string, max: number): string | null {
   }
   const labels = new URL(link).hostname.split(".");
   if (labels.some((label) => label.startsWith("xn--"))) {
-    return "International domain names are not supported. Use a web address written in English letters.";
+    return "We do not accept international domain names. Use a web address with English letters.";
   }
   if (link.length > max) {
-    return `That link is longer than ${String(max)} characters once special characters are encoded.`;
+    return `That link is longer than ${String(max)} characters after we encode special characters.`;
   }
   return webAddress.test(link) ? null : badLink;
 }

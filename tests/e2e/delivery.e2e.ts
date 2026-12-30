@@ -37,7 +37,7 @@ async function submit(page: Page, link: string, button: string) {
   await page.getByLabel("Link to your work").fill(link);
   await page.getByLabel("Notes").fill(`See ${link}`);
   await page.getByRole("button", { name: button }).click();
-  await expect(page.getByText("Waiting for review")).toBeVisible();
+  await expect(page.getByText("Review necessary")).toBeVisible();
 }
 
 async function pick(page: Page, name: string) {
@@ -89,10 +89,10 @@ test("a job goes from pick to a developer's profile", async ({
   await pick(business, worker.name);
   await business.getByText("Cancel job").click();
   await business.getByRole("button", { name: "Confirm cancellation" }).click();
-  await expect(business.getByText("the problem was reopened")).toBeVisible();
+  await expect(business.getByText("reopened the problem")).toBeVisible();
   await developer.goto(problem);
   await expect(developer.getByText("cancelled your job")).toBeVisible();
-  await expect(developer.getByText("after changes were requested: 1.")).toBeVisible();
+  await expect(developer.getByText("after a change request: 1.")).toBeVisible();
   await business.goto(problem);
   await pick(business, worker.name);
   const job = business.url();
@@ -101,23 +101,23 @@ test("a job goes from pick to a developer's profile", async ({
   await expect(heading(developer, "Jobs")).toBeVisible();
   await developer
     .getByRole("listitem")
-    .filter({ hasText: "Waiting for work" })
+    .filter({ hasText: "Work necessary" })
     .getByRole("link", { name: title })
     .click();
   await submit(developer, first, "Submit work");
-  await expect(developer.getByText(/has until .+ UTC to review/)).toBeVisible();
+  await expect(developer.getByText(/must review the work before .+ UTC/)).toBeVisible();
   await fitsViewport(developer);
 
   await business.reload();
-  await expect(business.getByText(/has until .+ UTC to review/)).toBeVisible();
+  await expect(business.getByText(/must review the work before .+ UTC/)).toBeVisible();
   await expect(business.getByRole("link", { name: first })).toHaveAttribute(
     "rel",
     "nofollow noopener noreferrer",
   );
-  await business.getByLabel("What needs to change").fill("Fix mobile too.");
+  await business.getByLabel("What must change").fill("Fix mobile too.");
   await business.getByRole("button", { name: "Request changes" }).click();
   await expect(
-    business.getByText(`Waiting for ${worker.name} to resubmit.`),
+    business.getByText(`Next, ${worker.name} must resubmit the work.`),
   ).toBeVisible();
   await fitsViewport(business);
 
@@ -128,14 +128,14 @@ test("a job goes from pick to a developer's profile", async ({
   await business.reload();
   await business.getByText("Accept work").click();
   await business.getByRole("button", { name: "Confirm acceptance" }).click();
-  await expect(business.getByText("Waiting for payment")).toBeVisible();
+  await expect(business.getByText("Payment necessary")).toBeVisible();
   await confirmPayment(business, "I sent the payment");
   await expect(business.getByText("You confirmed.")).toBeVisible();
   await fitsViewport(business);
 
   await developer.goto(job);
   await confirmPayment(developer, "I received the payment");
-  await expect(developer.getByText("Both sides confirmed")).toBeVisible();
+  await expect(developer.getByText("The business and the developer confirmed")).toBeVisible();
 
   await developer.goto("/profile");
   await expect(developer.getByRole("link", { name: title })).toBeVisible();

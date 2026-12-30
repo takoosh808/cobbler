@@ -9,14 +9,14 @@ import { completePasswordResetAction } from "./email-actions";
 const formMessages: Readonly<
   Record<Exclude<CompletePasswordResetError["code"], "session-ended">, string>
 > = {
-  "invalid-input": "Check the highlighted fields.",
+  "invalid-input": "Correct the marked fields.",
   "recovery-required":
-    "To set a new password, open a fresh reset link from your email.",
-  "same-password": "Choose a password that is different from your current one.",
-  "weak-password": "That password is too easy to guess. Choose a stronger one.",
-  "rejected-password": "That password was not accepted. Choose a different one.",
+    "To set a new password, open a new reset link from your email.",
+  "same-password": "Select a password that is different from your current password.",
+  "weak-password": "That password is too easy to guess. Select a stronger password.",
+  "rejected-password": "We did not accept that password. Select a different password.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
-  unavailable: "We could not change your password. Try again in a moment.",
+  unavailable: "We could not change your password. Wait a moment, then try again.",
 };
 
 export function NewPasswordForm() {
@@ -50,7 +50,7 @@ export function NewPasswordForm() {
           name="password"
           label="New password"
           type="password"
-          hint="At least 8 characters. Very long passwords are refused: the limit is 72 bytes."
+          hint="Use 8 characters or more. The limit is 72 bytes."
           autoComplete="new-password"
           minLength={8}
           errors={

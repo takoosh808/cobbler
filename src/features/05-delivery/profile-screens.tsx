@@ -29,7 +29,7 @@ function listFailure(error: ListCompletedJobsError): string {
     case "invalid-input":
       return "That page link is not valid.";
     case "unavailable":
-      return "We could not load these jobs. Reload the page in a moment.";
+      return "We could not load these jobs. Wait a moment, then reload the page.";
   }
 }
 
@@ -52,7 +52,7 @@ async function CompletedWork({
       {after ? (
         <p>
           <Link className="text-link" href={path}>
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
@@ -64,8 +64,8 @@ async function CompletedWork({
           titleAs="h3"
         >
           {after
-            ? "There is nothing further back. Go back to the newest."
-            : "Jobs show here once they are completed."}
+            ? "There are no older items. Show the newest items."
+            : "This list shows completed jobs."}
         </EmptyState>
       ) : (
         <>
@@ -107,13 +107,12 @@ async function CancelledWork({
   return (
     <>
       <h2>
-        Cancelled after work was submitted: no resubmission after changes were
-        requested
+        Cancelled after submitted work: no resubmission after a change request
       </h2>
       {after ? (
         <p>
           <Link className="text-link" href={path}>
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
@@ -125,8 +124,8 @@ async function CancelledWork({
           titleAs="h3"
         >
           {after
-            ? "There is nothing further back. Go back to the newest."
-            : "Jobs cancelled after work was submitted, with no resubmission after changes were requested, show here."}
+            ? "There are no older items. Show the newest items."
+            : "This list shows jobs cancelled after submitted work, with no resubmission after a change request."}
         </EmptyState>
       ) : (
         <>
@@ -135,7 +134,7 @@ async function CancelledWork({
               <CompletedJobItem
                 key={job.id.value}
                 title={job.title}
-                meta={`Cancelled ${formatDate(job.cancelledAt)} · Work submitted, not resubmitted after requested changes`}
+                meta={`Cancelled ${formatDate(job.cancelledAt)} · Submitted work, with no resubmission after a change request`}
               />
             ))}
           </CompletedJobList>

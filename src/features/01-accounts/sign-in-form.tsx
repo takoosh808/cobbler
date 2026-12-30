@@ -7,10 +7,10 @@ import { signInAction } from "./actions";
 import type { SignInError, SignInField } from "./auth";
 
 const formMessages: Readonly<Record<SignInError["code"], string>> = {
-  "invalid-input": "Check the highlighted fields.",
+  "invalid-input": "Correct the marked fields.",
   "invalid-credentials": "The email or password is not correct.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
-  unavailable: "We could not sign you in. Try again in a moment.",
+  unavailable: "We could not sign you in. Wait a moment, then try again.",
 };
 
 const fieldMessages: Readonly<Record<SignInField, string>> = {

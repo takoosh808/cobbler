@@ -20,7 +20,7 @@ function listFailure(error: ListJobsError): string {
     case "invalid-input":
       return "That page link is not valid.";
     case "unavailable":
-      return "We could not load your jobs. Reload the page in a moment.";
+      return "We could not load your jobs. Wait a moment, then reload the page.";
   }
 }
 
@@ -35,7 +35,7 @@ export async function JobsScreen({
   const member = await getMember();
   if (!member) {
     return (
-      <PageNotice title={title} message="Jobs are not available right now." />
+      <PageNotice title={title} message="Jobs are not available now." />
     );
   }
   const { after } = await searchParams;
@@ -58,7 +58,7 @@ export async function JobsScreen({
       {after ? (
         <p>
           <Link className="text-link" href="/jobs">
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
@@ -77,7 +77,7 @@ export async function JobsScreen({
           }
         >
           {after
-            ? "There is nothing further back. Go back to the newest."
+            ? "There are no older items. Show the newest items."
             : business
               ? "A job starts when you pick an applicant on one of your problems."
               : "A job starts when a business picks your application."}

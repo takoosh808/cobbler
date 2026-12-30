@@ -7,16 +7,16 @@ import { applyAction } from "./actions";
 import type { ApplyError } from "./applications";
 
 const formMessages: Readonly<Record<ApplyError["code"], string>> = {
-  "invalid-input": "Check the highlighted field, or reload the page.",
+  "invalid-input": "Correct the marked field, or reload the page.",
   unauthenticated: "You are signed out. Sign in, then try again.",
   forbidden: "Only developer accounts can apply.",
-  "not-found": "This problem no longer exists.",
-  "problem-closed": "This problem is closed to new applications.",
+  "not-found": "This problem does not exist now.",
+  "problem-closed": "This problem accepts no new applications.",
   "terms-changed":
-    "The reward or \"Done when\" changed while you were writing. Check them above, then send again.",
+    "The reward or \"Done when\" changed while you wrote. Read them above, then send again.",
   "already-applied":
-    "You have already applied to this problem. Reload the page to see it.",
-  unavailable: "We could not send your application. Try again in a moment.",
+    "You applied to this problem before. Reload the page to see your application.",
+  unavailable: "We could not send your application. Wait a moment, then try again.",
 };
 
 export function ApplyForm({
@@ -41,12 +41,12 @@ export function ApplyForm({
         <TextAreaField
           name="message"
           label="Message to the business"
-          hint={`How you would solve it. Up to ${String(maxLength)} characters. You can apply once and cannot edit it later.`}
+          hint={`Tell how you will solve it. Use ${String(maxLength)} characters or less. You can apply only one time. You cannot edit it later.`}
           maxLength={maxLength}
           errors={
             error?.code === "invalid-input" && error.fields.message
               ? [
-                  `Write a message of up to ${String(maxLength)} visible characters. ${hiddenCharacterRule}`,
+                  `Write a message of ${String(maxLength)} visible characters or less. ${hiddenCharacterRule}`,
                 ]
               : undefined
           }

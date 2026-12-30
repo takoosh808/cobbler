@@ -24,13 +24,13 @@ export async function FinishAccountScreen() {
         <Card title="Finish your account" titleAs="h1">
           {viewer.state === "unfinished" ? (
             <>
-              <p>To finish your account, open a fresh link from your email.</p>
+              <p>To finish your account, open a new link from your email.</p>
               <p>
                 <Link href="/forgot-password">Email me a new link</Link>
               </p>
             </>
           ) : (
-            <p>This is not available right now.</p>
+            <p>This is not available now.</p>
           )}
         </Card>
       )}

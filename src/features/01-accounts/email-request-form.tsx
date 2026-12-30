@@ -24,7 +24,7 @@ const requests = {
 const formMessages: Readonly<Record<EmailRequestError["code"], string>> = {
   "invalid-input": "Enter a valid email address.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
-  unavailable: "We could not send the email. Try again in a moment.",
+  unavailable: "We could not send the email. Wait a moment, then try again.",
 };
 
 export function EmailRequestForm({

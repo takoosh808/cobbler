@@ -24,7 +24,7 @@ async function AccountServicePage({
         children
       ) : (
         <Card title={title} titleAs="h1">
-          <p>This is not available right now.</p>
+          <p>This is not available now.</p>
         </Card>
       )}
     </SiteShell>
@@ -44,14 +44,14 @@ export async function ForgotPasswordScreen({
       <Card title="Reset your password" titleAs="h1">
         {reason === "session-ended" ? (
           <p>
-            You were signed out before finishing, possibly because the password
-            was changed somewhere else. Get a new link to continue.
+            Your session ended before you finished. Possibly, the password changed
+            in a different place. Get a new link to continue.
           </p>
         ) : null}
         <p>Enter your email and we will send you a link.</p>
         <EmailRequestForm kind="reset" />
         <p>
-          <Link href={signInPath}>Back to sign in</Link>
+          <Link href={signInPath}>Go to sign in</Link>
         </p>
       </Card>
     </AccountServicePage>
@@ -70,7 +70,7 @@ export async function ResetPasswordScreen() {
         <NewPasswordForm />
       ) : (
         <Card title="Set a new password" titleAs="h1">
-          <p>To set a new password, open a fresh reset link from your email.</p>
+          <p>To set a new password, open a new reset link from your email.</p>
           <p>
             <Link href="/forgot-password">Request a new reset link</Link>
           </p>
@@ -84,15 +84,15 @@ export function LinkErrorScreen() {
   return (
     <AccountServicePage title="That link did not work">
       <Card title="That link did not work" titleAs="h1">
-        <p>It may have expired or already been used.</p>
+        <p>Possibly, the link expired or you used it before.</p>
         <p>
-          Already used it? <Link href={signInPath}>Sign in</Link>. If you have
-          not chosen a password yet,{" "}
+          Did you use it before? <Link href={signInPath}>Sign in</Link>. If you did not
+          select a password,{" "}
           <Link href="/forgot-password">get a new link</Link>.
         </p>
-        <h2>Confirming your email?</h2>
+        <h2>Do you want to confirm your email?</h2>
         <EmailRequestForm kind="confirmation" />
-        <h2>Resetting your password?</h2>
+        <h2>Do you want to reset your password?</h2>
         <p>
           <Link href="/forgot-password">Request a new reset link</Link>
         </p>

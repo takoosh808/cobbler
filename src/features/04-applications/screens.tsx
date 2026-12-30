@@ -47,7 +47,7 @@ function listFailure(error: ListApplicantsError): string {
     case "invalid-input":
       return "That page link is not valid.";
     case "unavailable":
-      return "We could not load applications. Reload the page in a moment.";
+      return "We could not load applications. Wait a moment, then reload the page.";
   }
 }
 
@@ -60,10 +60,10 @@ function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
     if (job.cancelled) {
       return { tone: "closed", label: "Job cancelled" };
     }
-    return { tone: "open", label: "You were picked" };
+    return { tone: "open", label: "The business picked you" };
   }
   if (problem.state.status === "open") {
-    return { tone: "pending", label: "Not decided yet" };
+    return { tone: "pending", label: "No decision yet" };
   }
   return {
     tone: "closed",
@@ -91,7 +91,7 @@ async function PickedCard({ problemId }: { readonly problemId: string }) {
   return job ? (
     <Card title="Job">
       <p>
-        {job.developerName} was picked for {job.businessName}&apos;s problem.
+        {job.businessName} picked {job.developerName} for this problem.
       </p>
       <p>
         <Link className="text-link" href={`/jobs/${job.id.value}`}>
@@ -129,7 +129,7 @@ async function OwnerSection({
       {after ? (
         <p>
           <Link className="text-link" href={`/problems/${id}`}>
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
@@ -141,8 +141,8 @@ async function OwnerSection({
           titleAs="h3"
         >
           {after
-            ? "There is nothing further back. Go back to the newest."
-            : "Applications from developers will show here."}
+            ? "There are no older items. Show the newest items."
+            : "This list will show applications from developers."}
         </EmptyState>
       ) : (
         <>
@@ -240,8 +240,8 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
     <Card title="Apply">
       <p>
         {taken
-          ? "This problem is taken and accepts no new applications."
-          : "This problem is closed to new applications."}
+          ? "This problem is taken. It accepts no new applications."
+          : "This problem is closed. It accepts no new applications."}
       </p>
     </Card>
   );
@@ -274,7 +274,7 @@ export async function ProblemScreen({
     return (
       <PageNotice
         title="Problem"
-        message="Problems are not available right now."
+        message="Problems are not available now."
       />
     );
   }
@@ -290,7 +290,7 @@ export async function ProblemScreen({
         return (
           <PageNotice
             title="Problem"
-            message="We could not load this problem. Reload the page in a moment."
+            message="We could not load this problem. Wait a moment, then reload the page."
           />
         );
     }
@@ -321,7 +321,7 @@ export async function OwnApplicationsScreen({
     return (
       <PageNotice
         title={title}
-        message="Applications are not available right now."
+        message="Applications are not available now."
       />
     );
   }
@@ -353,7 +353,7 @@ export async function OwnApplicationsScreen({
       {after ? (
         <p>
           <Link className="text-link" href="/applications">
-            Back to newest
+            Show newest
           </Link>
         </p>
       ) : null}
@@ -369,7 +369,7 @@ export async function OwnApplicationsScreen({
           }
         >
           {after
-            ? "There is nothing further back. Go back to the newest."
+            ? "There are no older items. Show the newest items."
             : undefined}
         </EmptyState>
       ) : (

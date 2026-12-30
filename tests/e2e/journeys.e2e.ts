@@ -36,7 +36,7 @@ test("business and developer sign up, sign in and sign out", async ({
   expect(await mailCount(business.email)).toBe(0);
   await box.check();
   await send.click();
-  await expect(heading(page, "Check your email")).toBeVisible();
+  await expect(heading(page, "Look at your email")).toBeVisible();
 
   const first = await emailLink(business.email, "email");
   await expect(async () => {
@@ -109,8 +109,8 @@ test(
       .getByLabel("Website")
       .fill(`https://example.com/${"a".repeat(150)}`);
     await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.getByText("Profile saved.")).toBeVisible();
-    await page.getByRole("link", { name: "Back to my profile" }).click();
+    await expect(page.getByText("We saved your profile.")).toBeVisible();
+    await page.getByRole("link", { name: "Go to my profile" }).click();
     await expect(heading(page, "Renamed Person")).toBeVisible();
     await expect(page.getByText("Second line")).toBeVisible();
     await fitsViewport(page);
@@ -148,7 +148,7 @@ test("a member resets a forgotten password", async ({ page }) => {
   await field.fill(password);
   await change.click();
   await expect(
-    page.getByText("Choose a password that is different"),
+    page.getByText("Select a password that is different"),
   ).toBeVisible();
   await field.fill(nextPassword);
   await change.click();

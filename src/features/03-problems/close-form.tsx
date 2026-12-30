@@ -7,9 +7,9 @@ import type { CloseProblemError } from "./problems";
 
 const messages: Readonly<Record<CloseProblemError["code"], string>> = {
   unauthenticated: "You are signed out. Sign in, then try again.",
-  "not-found": "We could not find that problem among yours.",
-  "problem-closed": "This problem is already closed.",
-  unavailable: "We could not close the problem. Try again in a moment.",
+  "not-found": "We could not find that problem in your problems.",
+  "problem-closed": "This problem is closed.",
+  unavailable: "We could not close the problem. Wait a moment, then try again.",
 };
 
 const initial: CloseProblemState = { status: "idle" };
@@ -32,8 +32,8 @@ export function CloseProblemForm({
       />
       <ConfirmButton
         label="Close problem"
-        question="Closing is final. Developers can no longer apply, and you cannot edit or reopen it."
-        confirmLabel="Close for good"
+        question="You cannot undo this. Developers cannot apply to a closed problem. You cannot edit or reopen it."
+        confirmLabel="Close permanently"
         pending={pending}
       />
     </form>

@@ -30,7 +30,7 @@ export function ConfirmPaymentForm({
       />
       <ConfirmButton
         label={label}
-        question="A confirmation cannot be taken back."
+        question="You cannot undo a confirmation."
         confirmLabel="Yes, confirm"
         pending={pending}
       />

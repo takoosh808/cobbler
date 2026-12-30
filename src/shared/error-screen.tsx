@@ -5,8 +5,8 @@ import { AppShell, Button, Card, FormError } from "./ui";
 export function ErrorScreen({ retry }: { readonly retry: () => void }) {
   return (
     <AppShell navigation={[{ href: "/", label: "Home" }]}>
-      <Card title="Something went wrong" titleAs="h1">
-        <FormError message="We could not complete that. Check your connection and try again." />
+      <Card title="An error occurred" titleAs="h1">
+        <FormError message="We could not complete that operation. Make sure that you have a connection. Then try again." />
         <Button
           onClick={() => {
             retry();

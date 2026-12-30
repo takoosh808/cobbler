@@ -6,7 +6,7 @@ import { confirmEmailLinkAction } from "./email-actions";
 
 const formMessages = {
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
-  unavailable: "We could not check this link. Try again in a moment.",
+  unavailable: "We could not do a check of this link. Wait a moment, then try again.",
 } as const;
 
 export function ConfirmLinkForm({
