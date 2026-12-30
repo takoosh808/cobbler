@@ -5,9 +5,12 @@ import { Button, Card, FormError, TextField } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import { signInAction } from "./actions";
 import type { SignInError, SignInField } from "./auth";
+import { SecurityCheck } from "./security-check";
 
 const formMessages: Readonly<Record<SignInError["code"], string>> = {
   "invalid-input": "Correct the marked fields.",
+  "captcha-failed":
+    "The security check is not complete or did not pass. Wait for it, then send the form again.",
   "invalid-credentials": "The email or password is not correct.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
   unavailable: "We could not sign you in. Wait a moment, then try again.",
@@ -18,7 +21,7 @@ const fieldMessages: Readonly<Record<SignInField, string>> = {
   password: "Enter your password.",
 };
 
-export function SignInForm() {
+export function SignInForm({ siteKey }: { readonly siteKey: string }) {
   const { state, pending, form } = useFormAction(signInAction, {
     status: "idle",
   });
@@ -50,6 +53,7 @@ export function SignInForm() {
           errors={errorsFor("password")}
           required
         />
+        <SecurityCheck siteKey={siteKey} attempt={state} />
         <Button type="submit" pending={pending}>
           Sign in
         </Button>

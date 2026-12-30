@@ -5,9 +5,12 @@ const scriptSources =
     ? "'self' 'unsafe-inline' 'unsafe-eval'"
     : "'self' 'unsafe-inline'";
 
+const captchaOrigin = "https://challenges.cloudflare.com";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src ${scriptSources}`,
+  `script-src ${scriptSources} ${captchaOrigin}`,
+  `frame-src ${captchaOrigin}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",

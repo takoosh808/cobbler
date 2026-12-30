@@ -65,8 +65,9 @@ export interface Job {
 }
 
 export interface CompletedJob {
-  readonly problemId: Id<"problem">;
-  readonly businessId: Id<"account">;
+  readonly key: string;
+  readonly problemId: Id<"problem"> | null;
+  readonly businessId: Id<"account"> | null;
   readonly businessName: string;
   readonly title: string;
   readonly rewardUsd: number;
@@ -84,7 +85,7 @@ export const jobColumns =
   "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
-  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, problem:problems(reward_usd), business:profiles!completed_jobs_business_id_fkey(display_name)";
+  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name, business:profiles!completed_jobs_business_id_fkey(display_name)";
 
 export const cancelledColumns = "id, ordinal, title, cancelled_at";
 
@@ -148,13 +149,14 @@ export const jobRow = z.union([
 
 export const completedRow = z.object({
   ordinal: z.int(),
-  problem_id: z.uuid(),
-  business_id: z.uuid(),
+  problem_id: z.uuid().nullable(),
+  business_id: z.uuid().nullable(),
   completed_at: z.string(),
   payment_confirmed: z.boolean(),
   title: z.string(),
-  problem: z.object({ reward_usd: z.int() }),
-  business: name,
+  reward_usd: z.int(),
+  business_name: z.string(),
+  business: name.nullable(),
 });
 
 type Row = z.infer<typeof jobRow>;
@@ -256,11 +258,18 @@ export function toCompletedJob(
   row: z.infer<typeof completedRow>,
 ): CompletedJob {
   return {
-    problemId: { kind: "problem", value: row.problem_id },
-    businessId: { kind: "account", value: row.business_id },
-    businessName: row.business.display_name,
+    key: String(row.ordinal),
+    problemId:
+      row.problem_id === null
+        ? null
+        : { kind: "problem", value: row.problem_id },
+    businessId:
+      row.business_id === null
+        ? null
+        : { kind: "account", value: row.business_id },
+    businessName: row.business?.display_name ?? row.business_name,
     title: row.title,
-    rewardUsd: row.problem.reward_usd,
+    rewardUsd: row.reward_usd,
     completedAt: row.completed_at,
     payment: row.payment_confirmed ? "confirmed" : "unconfirmed",
   };

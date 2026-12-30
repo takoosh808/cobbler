@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { captchaToken } from "../fixtures";
 import {
   administrator,
   freshEmail,
@@ -90,7 +91,11 @@ describe("an account without a profile", () => {
       email_confirm: true,
     });
     const client = visitor();
-    await client.auth.signInWithPassword({ email, password });
+    await client.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    });
     expect(await refusal({}, client)).toBe("42501");
   });
 
@@ -105,7 +110,11 @@ describe("an account without a profile", () => {
 describe("account rules in the database", () => {
   it("end every other session and keep the role", async () => {
     const other = visitor();
-    await other.auth.signInWithPassword({ email: account.email, password });
+    await other.auth.signInWithPassword({
+      email: account.email,
+      password,
+      options: { captchaToken },
+    });
     expect(await refusal({})).toBe("accepted");
     expect((await other.auth.refreshSession()).error).not.toBeNull();
     expect(await refusal({ new_role: "business" })).toBe("23505");
@@ -124,13 +133,15 @@ describe("account rules in the database", () => {
     const direct = await visitor().auth.signUp({
       email: freshEmail(),
       password,
-      options: { data: { filler: "a".repeat(3000) } },
+      options: { captchaToken, data: { filler: "a".repeat(3000) } },
     });
     expect(direct.error).not.toBeNull();
   });
 
   it("reject anonymous users", async () => {
-    const anonymous = await visitor().auth.signInAnonymously();
+    const anonymous = await visitor().auth.signInAnonymously({
+      options: { captchaToken },
+    });
     expect(anonymous.error).not.toBeNull();
   });
 });

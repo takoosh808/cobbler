@@ -33,14 +33,14 @@ isOneToOne: false
                   ]
                 },"cancelled_jobs": {
                   Row: {
-                    "business_id": string,"cancelled_at": string,"id": string,"ordinal": number,"problem_id": string | null,"title": string
+                    "business_id": string | null,"business_name": string,"cancelled_at": string,"id": string,"ordinal": number,"problem_id": string | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"cancelled_at": string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title": string
+                    "business_id"?: string | null,"business_name": string,"cancelled_at": string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title": string
                   }
                   Update: {
-                    "business_id"?: string,"cancelled_at"?: string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title"?: string
+                    "business_id"?: string | null,"business_name"?: string,"cancelled_at"?: string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title"?: string
                   }
                   Relationships: [
                     {
@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"completed_jobs": {
                   Row: {
-                    "business_id": string,"completed_at": string,"developer_id": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string,"title": string
+                    "business_id": string | null,"business_name": string,"completed_at": string,"developer_id": string | null,"developer_name": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string | null,"reward_usd": number,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"completed_at"?: string,"developer_id": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id": string,"title": string
+                    "business_id"?: string | null,"business_name": string,"completed_at"?: string,"developer_id"?: string | null,"developer_name": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id"?: string | null,"reward_usd": number,"title": string
                   }
                   Update: {
-                    "business_id"?: string,"completed_at"?: string,"developer_id"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string,"title"?: string
+                    "business_id"?: string | null,"business_name"?: string,"completed_at"?: string,"developer_id"?: string | null,"developer_name"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string | null,"reward_usd"?: number,"title"?: string
                   }
                   Relationships: [
                     {
@@ -163,14 +163,14 @@ isOneToOne: false
                   ]
                 },"reports": {
                   Row: {
-                    "account_id": string | null,"created_at": string,"details": string,"id": string,"problem_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolved_at": string | null
+                    "account_id": string | null,"created_at": string,"details": string,"id": string,"problem_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string | null,"reporter_name": string | null,"resolved_at": string | null,"target_kind": string | null,"target_name": string | null,"target_text": string | null,"target_title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id"?: string | null,"created_at"?: string,"details": string,"id"?: string,"problem_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolved_at"?: string | null
+                    "account_id"?: string | null,"created_at"?: string,"details": string,"id"?: string,"problem_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"reporter_name"?: string | null,"resolved_at"?: string | null,"target_kind"?: string | null,"target_name"?: string | null,"target_text"?: string | null,"target_title"?: string | null
                   }
                   Update: {
-                    "account_id"?: string | null,"created_at"?: string,"details"?: string,"id"?: string,"problem_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolved_at"?: string | null
+                    "account_id"?: string | null,"created_at"?: string,"details"?: string,"id"?: string,"problem_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"reporter_name"?: string | null,"resolved_at"?: string | null,"target_kind"?: string | null,"target_name"?: string | null,"target_text"?: string | null,"target_title"?: string | null
                   }
                   Relationships: [
                     {

@@ -17,7 +17,7 @@ Cobbler connects small businesses that have a real problem with developers who w
 The first version does not have built-in payments, chat, mobile apps or automatic matching.
 
 ## Status
-Development is at an early stage. The steps above are the plan. They are not yet a product that works.
+Stages 1 to 4 are merged. The steps above work on a local stack. Stage 5 (security, quality and launch) is in progress. The terms and privacy pages are drafts that the owner must review. This repository does not record a launch.
 
 | Stage | Goal |
 |---|---|
@@ -38,12 +38,32 @@ Code has no comments. Changes go to `main` through pull requests.
 ## Read next
 [VISION.md](VISION.md) contains the acceptance criteria. [context/architecture.md](context/architecture.md) shows the layout of the code.
 
-## Run it
+## Set it up
+You need Node.js 22.13 or later in version 22, or version 24 or later. You also need Docker for the local database.
+
 ```
 npm ci
+npm run db:start
+cp .env.example .env.local
+```
+
+Put the local API URL and publishable key in `.env.local`. `npx supabase status` shows them. Set `TURNSTILE_SITE_KEY` to the Cloudflare test key `1x00000000000000000000AA`. Then start the app.
+
+```
 npm run dev
+```
+
+## Check it
+```
 npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:db
+npx playwright install chromium
+npm run test:e2e
 ```
+
+`test:db` and `test:e2e` need the local stack and a connection to `challenges.cloudflare.com` for the security check. Port 3000 must be free for `test:e2e`. To stop the stack, run `npm run db:stop`.
+
+To put the site on a server, follow "Hosted steps" in [context/shared.md](context/shared.md).

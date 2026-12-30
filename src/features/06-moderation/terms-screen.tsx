@@ -15,7 +15,7 @@ const sections: readonly PolicySection[] = [
     heading: "Problems and jobs",
     items: [
       "A business posts a problem with a reward and a \"done when\" statement. Developers apply. The business picks one developer.",
-      "After a developer applies, the business cannot change the reward or the \"done when\" statement.",
+      "After a developer applies, the business cannot change the reward or the \"done when\" statement. The business can change the title, description and category while the problem is open.",
       "You cannot edit or remove an application.",
       "The developer sends a link and notes. The business accepts the work or asks for changes.",
       "The site does not check the work.",
@@ -33,7 +33,7 @@ const sections: readonly PolicySection[] = [
     heading: "Time limits",
     items: [
       "If the business does not review submitted work in 14 days, the site accepts the work.",
-      "After acceptance, there are 14 days to confirm the payment. If one person does not confirm, the job completes as \"Delivered, payment unconfirmed\".",
+      "After acceptance, there are 14 days to confirm the payment. If one person does not confirm, or if neither person confirms, the job completes as \"Delivered, payment unconfirmed\".",
       "If the developer does not resubmit in 14 days after a change request, the business can cancel the job.",
     ],
   },

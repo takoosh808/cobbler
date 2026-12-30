@@ -46,6 +46,12 @@ A cancellation before the first submission records nothing, so other applicants 
 
 `pick_developer` copies `jobs.title` from the problem. `completed_jobs` and `cancelled_jobs` keep that copy. Thus a new title on a reopened problem does not change history.
 
+## Deleted accounts
+
+`completed_jobs`, `cancelled_jobs` and `reports` stay when an account or a problem is deleted. The references become empty, and the rows keep copies of the names. `completed_jobs` also keeps the title and reward. Thus a developer keeps a completed job after the business is deleted, without a link to the problem.
+
+`jobs` rows, with delivery text, are deleted with the business, the developer or the problem. Thus the other person loses the job page. If a developer with an open job is deleted, the problem stays taken.
+
 ## Access and code
 
 Only the business and the developer of a job can read it, with its link, notes and feedback. `completed_jobs` is the public record. Every account with a profile can read it, and it contains no delivery text. The database writes it when a job completes. The profile says "Delivered, payment unconfirmed" unless both confirmed.
@@ -62,4 +68,4 @@ The pages are `/jobs` and `/jobs/[jobId]`, from `jobs-screen.tsx` and `job-scree
 
 The problem page uses `PickDeveloperForm`. `profile-screens.tsx` renders `/profile` and `/profiles/[accountId]`. A developer profile shows completed jobs. A business profile shows cancellations after submitted work. A refused step does not change the page. It asks the user to reload, so the user does not lose the message.
 
-The journey for this stage is in `tests/e2e/delivery.e2e.ts`.
+`tests/e2e/launch.e2e.ts` does the path from pick to the developer's profile. `tests/e2e/delivery.e2e.ts` does the cancellation journey.

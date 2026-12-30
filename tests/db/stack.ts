@@ -10,6 +10,7 @@ import {
 } from "../../src/features/01-accounts/auth";
 import { completeAccountWith } from "../../src/features/01-accounts/completion";
 import type { Database } from "../../src/shared/database.types";
+import { captchaToken } from "../fixtures";
 import {
   countMail,
   customTemplatesActive,
@@ -166,7 +167,11 @@ export async function unfinished(
   email: string = freshEmail(),
 ) {
   const client = visitor(send);
-  const signedUp = await signUpWith(client, { email, confirmedAdult: true });
+  const signedUp = await signUpWith(client, {
+    email,
+    confirmedAdult: true,
+    captchaToken,
+  });
   const link = await emailLink(email, "email");
   const confirmed = await confirmEmailLinkWith(client, link.params);
   if (!signedUp.ok || !confirmed.ok) {

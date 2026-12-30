@@ -644,3 +644,7 @@ textarea.field__control {
   margin: 0;
   padding-inline-start: var(--space-6);
 }
+
+.security-check {
+  min-height: 65px;
+}

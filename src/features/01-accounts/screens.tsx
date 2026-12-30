@@ -2,6 +2,7 @@ import "server-only";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell, Card } from "../../shared/ui";
+import { readCaptchaSiteKey } from "./captcha";
 import { SignInForm } from "./sign-in-form";
 import { SignUpForm } from "./sign-up-form";
 import { SiteShell } from "./site-shell";
@@ -50,10 +51,11 @@ export async function SignUpScreen() {
   if (viewer.state === "unfinished") {
     redirect("/finish-account");
   }
+  const siteKey = readCaptchaSiteKey();
   return (
     <SiteShell currentPath="/sign-up">
-      {viewer.state === "visitor" ? (
-        <SignUpForm />
+      {viewer.state === "visitor" && siteKey !== null ? (
+        <SignUpForm siteKey={siteKey} />
       ) : (
         <Card title="Sign up" titleAs="h1">
           <p>Sign up is not available now.</p>
@@ -71,10 +73,11 @@ export async function SignInScreen() {
   if (viewer.state === "unfinished") {
     redirect("/finish-account");
   }
+  const siteKey = readCaptchaSiteKey();
   return (
     <SiteShell currentPath="/sign-in">
-      {viewer.state === "visitor" ? (
-        <SignInForm />
+      {viewer.state === "visitor" && siteKey !== null ? (
+        <SignInForm siteKey={siteKey} />
       ) : (
         <Card title="Sign in" titleAs="h1">
           <p>Sign in is not available now.</p>

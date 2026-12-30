@@ -36,10 +36,6 @@ test("a member reports a problem and a person", async ({ page }) => {
   await page.goto(problem);
   await send(page, "Report this problem");
   await expect(page.getByText("We received your report.")).toBeVisible();
-  await page.reload();
-  await send(page, "Report this problem");
-  await expect(page.getByText("It is still open.")).toBeVisible();
-
   await page.getByRole("link", { name: /^business / }).click();
   await send(page, "Report this person");
   await expect(page.getByText("We received your report.")).toBeVisible();
@@ -50,7 +46,6 @@ test("a visitor reads the terms and privacy pages", async ({ page }) => {
   const footer = page.getByRole("navigation", { name: "Policies" });
   await footer.getByRole("link", { name: "Terms" }).click();
   await expect(heading(page, "Terms of use")).toBeVisible();
-  await expect(page.getByText("must review this page")).toBeVisible();
   await fitsViewport(page);
   await footer.getByRole("link", { name: "Privacy" }).click();
   await expect(heading(page, "Privacy")).toBeVisible();

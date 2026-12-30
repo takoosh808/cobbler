@@ -2,7 +2,17 @@ import type { SupabaseConfig } from "./config";
 
 export const requestTimeoutMs = 5000;
 
-const limitedByAddress = ["signup", "token", "recover", "resend", "verify"];
+function needsNoCaptcha(url: URL, base: string): boolean {
+  const { origin, pathname, searchParams } = url;
+  const path = `${origin}${pathname}`;
+  if (path === new URL("/auth/v1/verify", base).href) {
+    return true;
+  }
+  return (
+    path === new URL("/auth/v1/token", base).href &&
+    searchParams.getAll("grant_type").join() === "refresh_token"
+  );
+}
 
 export function createSupabaseFetch(
   config: SupabaseConfig,
@@ -10,19 +20,13 @@ export function createSupabaseFetch(
   timeoutMs: number = requestTimeoutMs,
   send: typeof fetch = fetch,
 ): typeof fetch {
-  const limitedUrls = new Set(
-    limitedByAddress.map(
-      (name) => new URL(`/auth/v1/${name}`, config.url).href,
-    ),
-  );
   return (input, init) => {
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = init?.signal
       ? AbortSignal.any([init.signal, timeout])
       : timeout;
     const url = new URL(input instanceof Request ? input.url : input);
-    url.search = "";
-    if (!config.secretKey || !clientIp || !limitedUrls.has(url.href)) {
+    if (!config.secretKey || !clientIp || !needsNoCaptcha(url, config.url)) {
       return send(input, { ...init, signal });
     }
     const headers = new Headers(init?.headers);

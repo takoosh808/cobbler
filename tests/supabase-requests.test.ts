@@ -41,7 +41,7 @@ const unchanged = {
 };
 
 describe("end user address forwarding", () => {
-  it.each(["signup", "token?grant_type=password", "recover", "resend", "verify"])(
+  it.each(["verify", "token?grant_type=refresh_token"])(
     "forwards the address to %s",
     async (path) => {
       expect(await sentHeaders(`/auth/v1/${path}`, "203.0.113.7")).toEqual({
@@ -53,6 +53,11 @@ describe("end user address forwarding", () => {
   );
 
   it.each([
+    "/auth/v1/signup",
+    "/auth/v1/token?grant_type=password",
+    "/auth/v1/token?grant_type=refresh_token&grant_type=password",
+    "/auth/v1/recover",
+    "/auth/v1/resend",
     "/rest/v1/profiles",
     "/auth/v1/user",
     "/auth/v1/token/../admin/users",
@@ -68,9 +73,9 @@ describe("end user address forwarding", () => {
   });
 
   it("does nothing without an address or a secret key", async () => {
-    expect(await sentHeaders("/auth/v1/token", null)).toEqual(unchanged);
+    expect(await sentHeaders("/auth/v1/verify", null)).toEqual(unchanged);
     expect(
-      await sentHeaders("/auth/v1/token", "203.0.113.7", undefined, null),
+      await sentHeaders("/auth/v1/verify", "203.0.113.7", undefined, null),
     ).toEqual(unchanged);
   });
 
@@ -166,6 +171,7 @@ describe("timeouts", () => {
       await signInWith(hungClient(), {
         email: "a@example.com",
         password: "password",
+        captchaToken: "token",
       }),
     ).toEqual({ ok: false, error: { code: "unavailable" } });
   });

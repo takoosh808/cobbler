@@ -8,6 +8,8 @@ A signed-in account with a profile can report a problem or an account. A report 
 
 An account cannot report itself or its own problem. It can have only one open report for each target. A report is open until the owner sets `resolved_at`. An account can send 10 reports in 24 hours.
 
+When a report is made, the database keeps a copy of the names, and of the reported problem or profile text (`reporter_name`, `target_kind`, `target_name`, `target_title`, `target_text`). If an account is deleted, its reports and the reports about it stay. Only the references become empty.
+
 Accounts can insert into `public.reports` only. No account can read, change or delete a report, also not its own. Thus an insert must not request the new row.
 
 The public surface is `index.ts` (server only): `report`, `reportAction`, `reportReasons` and `reportLimits`. Logic that takes a client is in `reports.ts`. The errors are `invalid-input`, `unauthenticated`, `forbidden`, `not-found`, `already-reported`, `rate-limited` and `unavailable`. A client component must import values from `schemas.ts` or get them as props.
@@ -32,16 +34,11 @@ Change the text when the app stores new data, or when a limit or time limit chan
 The owner does this in the Supabase dashboard. Open the SQL editor and run this query.
 
 ```sql
-select r.id, r.created_at, r.reason, r.details,
-  reporter.display_name as reporter,
-  r.problem_id, problems.title as problem,
-  r.account_id, account.display_name as account
-from public.reports r
-join public.profiles reporter on reporter.id = r.reporter_id
-left join public.problems on problems.id = r.problem_id
-left join public.profiles account on account.id = r.account_id
-where r.resolved_at is null
-order by r.created_at;
+select id, created_at, reason, details, reporter_name, reporter_id,
+  target_kind, target_name, target_title, target_text, problem_id, account_id
+from public.reports
+where resolved_at is null
+order by created_at;
 ```
 
 To close a report, run `update public.reports set resolved_at = now() where id = '<id>';`. The system does not tell the owner about a new report.

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type { SignInError, SignUpError } from "./auth";
+import { captchaField } from "./captcha";
 import type { CompleteAccountError } from "./completion";
 import { emailLinkDestinations } from "./destinations";
 import { completeAccount, signIn, signOut, signUp } from "./server";
@@ -42,6 +43,7 @@ export async function signUpAction(
   const result = await signUp({
     email,
     confirmedAdult: formData.get("confirmedAdult"),
+    captchaToken: formText(formData, captchaField),
   });
   return result.ok
     ? { status: "confirm-email", email }
@@ -80,6 +82,7 @@ export async function signInAction(
   const result = await signIn({
     email: formText(formData, "email"),
     password: formText(formData, "password"),
+    captchaToken: formText(formData, captchaField),
   });
   if (!result.ok) {
     return { status: "failed", error: result.error };

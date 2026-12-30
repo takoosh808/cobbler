@@ -4,11 +4,21 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Card } from "../../shared/ui";
+import { readCaptchaSiteKey } from "./captcha";
 import { EmailRequestForm } from "./email-request-form";
 import { NewPasswordForm } from "./new-password-form";
 import { hasEmailProof } from "./server";
 import { SiteShell } from "./site-shell";
 import { getViewer } from "./viewer";
+
+function EmailRequest({ kind }: { readonly kind: "reset" | "confirmation" }) {
+  const siteKey = readCaptchaSiteKey();
+  return siteKey === null ? (
+    <p>This is not available now.</p>
+  ) : (
+    <EmailRequestForm kind={kind} siteKey={siteKey} />
+  );
+}
 
 async function AccountServicePage({
   title,
@@ -49,7 +59,7 @@ export async function ForgotPasswordScreen({
           </p>
         ) : null}
         <p>Enter your email and we will send you a link.</p>
-        <EmailRequestForm kind="reset" />
+        <EmailRequest kind="reset" />
         <p>
           <Link href={signInPath}>Go to sign in</Link>
         </p>
@@ -91,7 +101,7 @@ export function LinkErrorScreen() {
           <Link href="/forgot-password">get a new link</Link>.
         </p>
         <h2>Do you want to confirm your email?</h2>
-        <EmailRequestForm kind="confirmation" />
+        <EmailRequest kind="confirmation" />
         <h2>Do you want to reset your password?</h2>
         <p>
           <Link href="/forgot-password">Request a new reset link</Link>

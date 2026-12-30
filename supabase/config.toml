@@ -44,6 +44,11 @@ enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 8
 
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
+
 [auth.rate_limit]
 sign_in_sign_ups = 1000
 token_verifications = 1000

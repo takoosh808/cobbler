@@ -37,7 +37,8 @@ const sections: readonly PolicySection[] = [
     items: [
       "The site uses cookies to sign you in and to keep you signed in. The site code adds no advertising or analytics cookies.",
       "To stop abuse, the site counts your recent problems, applications, picks and reports.",
-      "The login service limits sign-in and email requests. To do this, the site can send your IP address to the login service.",
+      "The login service limits sign-in and email requests. For email links and to keep you signed in, the site can send your IP address to the login service.",
+      "Sign up, sign in and email request forms have a security check from Cloudflare (Turnstile). Your browser connects to Cloudflare, which gets your IP address and data about your browser to tell people from programs. The login service asks Cloudflare if the check passed.",
     ],
   },
   {
@@ -45,6 +46,7 @@ const sections: readonly PolicySection[] = [
     items: [
       "Vercel hosts the site.",
       "Supabase keeps the database and does sign-in.",
+      "Cloudflare does the security check on the account forms.",
       "An email service sends the account emails. The site owner must name it here.",
       "These services can keep their own technical records, for example IP addresses.",
     ],
@@ -55,6 +57,7 @@ const sections: readonly PolicySection[] = [
       "The site does not delete the data that you add after a set time.",
       "You can edit your profile. You can close a problem, but you cannot delete it.",
       "The site has no button to delete your account or your reports.",
+      "If the site owner deletes an account, completed job records, cancellation records and reports stay. They keep the display names. A report also keeps a copy of the reported text.",
       "The site owner must add a contact for questions and for requests to see or delete data.",
     ],
   },

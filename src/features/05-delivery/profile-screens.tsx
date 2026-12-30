@@ -74,9 +74,13 @@ async function CompletedWork({
           <CompletedJobList>
             {result.value.items.map((job) => (
               <CompletedJobItem
-                key={job.problemId.value}
+                key={job.key}
                 title={job.title}
-                href={`/problems/${job.problemId.value}`}
+                href={
+                  job.problemId
+                    ? `/problems/${job.problemId.value}`
+                    : undefined
+                }
                 reward={formatReward(job.rewardUsd)}
                 meta={`${job.businessName} · Completed ${formatDate(job.completedAt)}${job.payment === "unconfirmed" ? " · Delivered, payment unconfirmed" : ""}`}
               />

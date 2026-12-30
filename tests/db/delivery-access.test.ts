@@ -76,9 +76,13 @@ describe("job tables", () => {
           developer_id: account.id,
           payment_confirmed: true,
           title: "Forged",
+          business_name: "Forged",
+          developer_name: "Forged",
+          reward_usd: 1,
         }),
         await account.client.from("cancelled_jobs").insert({
           business_id: account.id,
+          business_name: "Forged",
           title: "Forged",
           cancelled_at: new Date().toISOString(),
         }),
