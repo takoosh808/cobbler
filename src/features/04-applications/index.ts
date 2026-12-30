@@ -16,4 +16,8 @@ export {
   listApplicants,
   listOwnApplications,
 } from "./server";
-export { OwnApplicationsScreen, ProblemScreen } from "./screens";
+export {
+  EditOwnProblemScreen,
+  OwnApplicationsScreen,
+  ProblemScreen,
+} from "./screens";

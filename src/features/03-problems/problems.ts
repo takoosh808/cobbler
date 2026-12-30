@@ -28,7 +28,11 @@ export type ProblemCategory = Database["public"]["Enums"]["problem_category"];
 
 export type ProblemState =
   | { readonly status: "open" }
-  | { readonly status: "closed"; readonly closedAt: string };
+  | {
+      readonly status: "closed";
+      readonly closedAt: string;
+      readonly taken: boolean;
+    };
 
 export interface ProblemSummary {
   readonly id: Id<"problem">;
@@ -45,6 +49,7 @@ export interface ProblemSummary {
 export interface Problem extends ProblemSummary {
   readonly description: string;
   readonly doneWhen: string;
+  readonly termsVersion: number;
 }
 
 export type ProblemField = keyof z.infer<typeof problemInput>;
@@ -53,6 +58,10 @@ export type OwnProblemsField = keyof z.infer<typeof ownProblemsInput>;
 
 export interface ProblemClosed {
   readonly code: "problem-closed";
+}
+
+export interface TermsLocked {
+  readonly code: "terms-locked";
 }
 
 export type GetProblemError = Unauthenticated | NotFound | Unavailable;
@@ -81,14 +90,15 @@ export type CloseProblemError =
 
 export type UpdateProblemError =
   | InvalidInput<ProblemField>
+  | TermsLocked
   | CloseProblemError;
 
 const sharedColumns =
-  "id, ordinal, business_id, title, reward_usd, category, created_at, closed_at, business:profiles!problems_business_id_fkey(display_name)";
+  "id, ordinal, business_id, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name)";
 
 const listColumns = `${sharedColumns}, summary` as const;
 
-const columns = `${sharedColumns}, summary, description, done_when` as const;
+const columns = `${sharedColumns}, summary, description, done_when, terms_version` as const;
 
 const summaryLength = 200;
 
@@ -102,12 +112,14 @@ const summaryRow = z.object({
   category: z.enum(problemCategories),
   created_at: z.string(),
   closed_at: z.string().nullable(),
+  taken: z.boolean(),
   business: z.object({ display_name: z.string() }),
 });
 
 const problemRow = summaryRow.extend({
   description: z.string(),
   done_when: z.string(),
+  terms_version: z.int(),
 });
 
 function shortened(summary: string): string {
@@ -130,7 +142,7 @@ function toSummary(row: z.infer<typeof summaryRow>): ProblemSummary {
     state:
       row.closed_at === null
         ? { status: "open" }
-        : { status: "closed", closedAt: row.closed_at },
+        : { status: "closed", closedAt: row.closed_at, taken: row.taken },
   };
 }
 
@@ -139,6 +151,7 @@ function toProblem(row: z.infer<typeof problemRow>): Problem {
     ...toSummary(row),
     description: row.description,
     doneWhen: row.done_when,
+    termsVersion: row.terms_version,
   };
 }
 
@@ -291,7 +304,7 @@ async function changeOpenProblem(
   client: Client,
   problemId: unknown,
   change: Database["public"]["Tables"]["problems"]["Update"],
-): Promise<Result<Problem, CloseProblemError>> {
+): Promise<Result<Problem, CloseProblemError | TermsLocked>> {
   const own = await signedInId(client);
   if (!own.ok) {
     return own;
@@ -300,16 +313,18 @@ async function changeOpenProblem(
   if (!id.success) {
     return fail({ code: "not-found" });
   }
-  const changed = oneProblem(
-    await client
-      .from("problems")
-      .update(change)
-      .eq("id", id.data)
-      .eq("business_id", own.value)
-      .is("closed_at", null)
-      .select(columns)
-      .maybeSingle(),
-  );
+  const response = await client
+    .from("problems")
+    .update(change)
+    .eq("id", id.data)
+    .eq("business_id", own.value)
+    .is("closed_at", null)
+    .select(columns)
+    .maybeSingle();
+  if (response.error?.code === "PT423") {
+    return fail({ code: "terms-locked" });
+  }
+  const changed = oneProblem(response);
   if (!changed.ok) {
     return changed;
   }
@@ -341,7 +356,12 @@ export async function closeProblemWith(
   client: Client,
   problemId: unknown,
 ): Promise<Result<Problem, CloseProblemError>> {
-  return changeOpenProblem(client, problemId, {
+  const closed = await changeOpenProblem(client, problemId, {
     closed_at: new Date().toISOString(),
   });
+  if (closed.ok) {
+    return closed;
+  }
+  const { error } = closed;
+  return fail(error.code === "terms-locked" ? { code: "unavailable" } : error);
 }

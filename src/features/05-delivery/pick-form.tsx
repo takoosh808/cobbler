@@ -1,0 +1,41 @@
+"use client";
+
+import { useActionState } from "react";
+import { ConfirmButton, FormError } from "../../shared/ui";
+import { pickAction, type ActionState } from "./actions";
+import type { PickError } from "./jobs";
+import { pickMessages } from "./messages";
+
+const initial: ActionState<PickError> = { status: "idle" };
+
+export function PickDeveloperForm({
+  problemId,
+  developerId,
+  developerName,
+}: {
+  readonly problemId: string;
+  readonly developerId: string;
+  readonly developerName: string;
+}) {
+  const [state, action, pending] = useActionState(
+    pickAction.bind(null, problemId, developerId),
+    initial,
+  );
+  return (
+    <form action={action} className="form">
+      <FormError
+        message={
+          state.status === "failed"
+            ? pickMessages[state.error.code]
+            : undefined
+        }
+      />
+      <ConfirmButton
+        label={`Pick ${developerName}`}
+        question="The problem stops taking applications. You can cancel the job while no work has been submitted, or if you ask for changes and nothing is resubmitted within 14 days."
+        confirmLabel="Confirm pick"
+        pending={pending}
+      />
+    </form>
+  );
+}

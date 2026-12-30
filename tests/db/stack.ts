@@ -58,9 +58,15 @@ export function openSqlSession() {
   return {
     run(sql: string): Promise<void> {
       return new Promise((resolve) => {
-        child.stdout.once("data", () => {
-          resolve();
-        });
+        let output = "";
+        const read = (chunk: string) => {
+          output += chunk;
+          if (output.includes("done\n")) {
+            child.stdout.off("data", read);
+            resolve();
+          }
+        };
+        child.stdout.on("data", read);
         child.stdin.write(`${sql}\nselect 'done';\n`);
       });
     },
@@ -68,6 +74,30 @@ export function openSqlSession() {
       child.stdin.end();
     },
   };
+}
+
+export async function raceAgainst<Value>(
+  uncommitted: string,
+  request: () => PromiseLike<Value>,
+): Promise<Value> {
+  const holder = openSqlSession();
+  const tag = `race-${crypto.randomUUID()}`;
+  await holder.run(`set application_name = '${tag}'; begin; ${uncommitted}`);
+  const pending = Promise.resolve(request());
+  await vi.waitFor(
+    () => {
+      const blocked = runSql(
+        `select exists (select 1 from pg_stat_activity as waiting join pg_stat_activity as holding on holding.pid = any (pg_blocking_pids(waiting.pid)) where holding.application_name = '${tag}');`,
+      );
+      if (blocked !== "t") {
+        throw new Error("The request is not waiting on the other transaction");
+      }
+    },
+    { timeout: 5000, interval: 50 },
+  );
+  await holder.run("commit;");
+  holder.end();
+  return pending;
 }
 
 const auth = {

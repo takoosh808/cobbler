@@ -7,19 +7,21 @@ export type ConfirmButtonProps = Omit<
   readonly label: string;
   readonly question: string;
   readonly confirmLabel: string;
+  readonly dismissLabel?: string;
 };
 
 export function ConfirmButton({
   label,
   question,
   confirmLabel,
+  dismissLabel = "Cancel",
   ...attributes
 }: ConfirmButtonProps) {
   return (
     <details className="confirm">
       <summary className="button button--secondary confirm__toggle">
         <span className="confirm__label">{label}</span>
-        <span className="confirm__cancel">Cancel</span>
+        <span className="confirm__cancel">{dismissLabel}</span>
       </summary>
       <div className="confirm__panel">
         <p>{question}</p>

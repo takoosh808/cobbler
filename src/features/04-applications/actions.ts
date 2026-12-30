@@ -21,6 +21,7 @@ export async function applyAction(
   }
   const result = await applyToProblem(problemId, {
     message: formText(formData, "message"),
+    termsVersion: formText(formData, "termsVersion"),
   });
   if (result.ok) {
     refresh();
@@ -29,7 +30,10 @@ export async function applyAction(
   if (result.error.code === "unauthenticated") {
     redirect("/sign-in");
   }
-  if (result.error.code === "problem-closed") {
+  if (
+    result.error.code === "problem-closed" ||
+    result.error.code === "terms-changed"
+  ) {
     refresh();
   }
   return { status: "failed", error: result.error };

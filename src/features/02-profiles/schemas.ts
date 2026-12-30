@@ -41,7 +41,7 @@ function normalizeLink(value: string): string {
   return plain ? new URL(value).href : "";
 }
 
-function linkProblem(link: string): string | null {
+function linkProblem(link: string, max: number): string | null {
   if (link === "") {
     return badLink;
   }
@@ -49,22 +49,29 @@ function linkProblem(link: string): string | null {
   if (labels.some((label) => label.startsWith("xn--"))) {
     return "International domain names are not supported. Use a web address written in English letters.";
   }
-  if (link.length > 200) {
-    return "That link is longer than 200 characters once special characters are encoded.";
+  if (link.length > max) {
+    return `That link is longer than ${String(max)} characters once special characters are encoded.`;
   }
   return webAddress.test(link) ? null : badLink;
 }
+
+function refuseBadLink(max: number) {
+  return (link: string | null, context: z.RefinementCtx) => {
+    const problem = link === null ? null : linkProblem(link, max);
+    if (problem) {
+      context.addIssue({ code: "custom", message: problem });
+    }
+  };
+}
+
+export const httpsLink = (max: number) =>
+  z.string().trim().transform(normalizeLink).superRefine(refuseBadLink(max));
 
 const websiteUrl = z
   .string()
   .trim()
   .transform((value) => (value === "" ? null : normalizeLink(value)))
-  .superRefine((link, context) => {
-    const problem = link === null ? null : linkProblem(link);
-    if (problem) {
-      context.addIssue({ code: "custom", message: problem });
-    }
-  })
+  .superRefine(refuseBadLink(200))
   .nullable();
 
 export const profileInput = z.object({ displayName, bio, websiteUrl });

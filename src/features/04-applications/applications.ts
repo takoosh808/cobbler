@@ -33,6 +33,10 @@ export interface Application {
 }
 
 export interface OwnApplication extends Application {
+  readonly job: {
+    readonly id: Id<"job">;
+    readonly cancelled: boolean;
+  } | null;
   readonly problem: {
     readonly title: string;
     readonly rewardUsd: number;
@@ -54,6 +58,7 @@ export type ApplyError =
   | NotFound
   | ProblemClosed
   | { readonly code: "already-applied" }
+  | { readonly code: "terms-changed" }
   | Unavailable;
 
 export type GetOwnApplicationError =
@@ -83,8 +88,13 @@ const ownRow = applicationRow.extend({
     title: z.string(),
     reward_usd: z.int(),
     closed_at: z.string().nullable(),
+    taken: z.boolean(),
   }),
+  jobs: z.array(z.object({ id: z.uuid(), state: z.string() })),
 });
+
+const ownColumns =
+  `${columns}, problem:problems(title, reward_usd, closed_at, taken), jobs(id, state)` as const;
 
 const applicantRow = applicationRow.extend({
   developer: z.object({ display_name: z.string() }),
@@ -100,16 +110,23 @@ function toApplication(row: z.infer<typeof applicationRow>): Application {
 }
 
 function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
-  const { title, reward_usd, closed_at } = row.problem;
+  const { title, reward_usd, closed_at, taken } = row.problem;
+  const [job] = row.jobs;
   return {
     ...toApplication(row),
+    job: job
+      ? {
+          id: { kind: "job", value: job.id },
+          cancelled: job.state === "cancelled",
+        }
+      : null,
     problem: {
       title,
       rewardUsd: reward_usd,
       state:
         closed_at === null
           ? { status: "open" }
-          : { status: "closed", closedAt: closed_at },
+          : { status: "closed", closedAt: closed_at, taken },
     },
   };
 }
@@ -123,9 +140,10 @@ const refusals = {
   "23503": "not-found",
   "23505": "already-applied",
   PT409: "problem-closed",
+  PT412: "terms-changed",
 } as const;
 
-const refusal = z.enum(["42501", "23503", "23505", "PT409"]);
+const refusal = z.enum(["42501", "23503", "23505", "PT409", "PT412"]);
 
 export async function applyToProblemWith(
   client: Client,
@@ -149,7 +167,11 @@ export async function applyToProblemWith(
   }
   const response = await client
     .from("applications")
-    .insert({ problem_id: id.data, message: parsed.data.message })
+    .insert({
+      problem_id: id.data,
+      message: parsed.data.message,
+      terms_version: parsed.data.termsVersion,
+    })
     .select(columns)
     .single();
   const refused = refusal.safeParse(response.error?.code);
@@ -212,9 +234,11 @@ export async function listOwnApplicationsWith(
   }
   const query = client
     .from("applications")
-    .select(`${columns}, problem:problems(title, reward_usd, closed_at)`)
+    .select(ownColumns)
     .eq("developer_id", own.value)
     .order("ordinal", { ascending: false })
+    .order("ordinal", { referencedTable: "jobs", ascending: false })
+    .limit(1, { referencedTable: "jobs" })
     .limit(pageSize + 1);
   const response = await (after.value === undefined
     ? query

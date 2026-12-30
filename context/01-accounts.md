@@ -16,7 +16,7 @@ User metadata is capped at 2048 bytes by a database trigger.
 
 Public surface: `index.ts` (server only). Logic taking a client is in `auth.ts`, input schemas in `schemas.ts`.
 
-Pages: `screens.tsx` (home, sign up, sign in, not found), `finish-screen.tsx` and `confirm-screen.tsx`, with client forms and server actions in `actions.ts`. `site-shell.tsx` renders the navigation for every page. The links depend on the role: businesses get My problems, developers get Problems and My applications. `member.ts` gives member-only pages the account, redirecting visitors and unfinished accounts. `viewer.ts` tells pages whether the visitor is signed in, or whether accounts are unconfigured or unreachable. Signed-in users are redirected from sign up and sign in to `/profile`.
+Pages: `screens.tsx` (home, sign up, sign in, not found), `finish-screen.tsx` and `confirm-screen.tsx`, with client forms and server actions in `actions.ts`. `site-shell.tsx` renders the navigation for every page. The links depend on the role: businesses get My problems, developers get Problems and My applications, and both get Jobs. `member.ts` gives member-only pages the account, redirecting visitors and unfinished accounts. `viewer.ts` tells pages whether the visitor is signed in, or whether accounts are unconfigured or unreachable. Signed-in users are redirected from sign up and sign in to `/profile`.
 
 Recovery pages are in `recovery-screens.tsx` with actions in `email-actions.ts`: `/forgot-password`, `/reset-password` and `/link-error`. Confirmation can be resent from the sign up result and from `/link-error`. A confirmed but unfinished account gets a new link from `/forgot-password`.
 

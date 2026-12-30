@@ -7,10 +7,12 @@ import {
   Card,
   EmptyState,
   Pagination,
+  type StatusBadgeProps,
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
 import {
   CloseProblemForm,
+  EditProblemScreen,
   formatDate,
   formatReward,
   getProblem,
@@ -18,7 +20,12 @@ import {
   ProblemDetails,
   type Problem,
 } from "../03-problems";
-import type { ListApplicantsError } from "./applications";
+import {
+  CancellationRecord,
+  getJobForProblem,
+  PickDeveloperForm,
+} from "../05-delivery";
+import type { ListApplicantsError, OwnApplication } from "./applications";
 import { ApplyForm } from "./apply-form";
 import { applicationLimits } from "./schemas";
 import {
@@ -44,6 +51,57 @@ function listFailure(error: ListApplicantsError): string {
   }
 }
 
+function isTaken(problem: Problem): boolean {
+  return problem.state.status === "closed" && problem.state.taken;
+}
+
+function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
+  if (job) {
+    if (job.cancelled) {
+      return { tone: "closed", label: "Job cancelled" };
+    }
+    return { tone: "open", label: "You were picked" };
+  }
+  if (problem.state.status === "open") {
+    return { tone: "pending", label: "Not decided yet" };
+  }
+  return {
+    tone: "closed",
+    label: problem.state.taken ? "Not picked" : "Problem closed",
+  };
+}
+
+async function PickedCard({ problemId }: { readonly problemId: string }) {
+  const result = await getJobForProblem(problemId);
+  if (!result.ok) {
+    switch (result.error.code) {
+      case "unauthenticated":
+        return redirect("/sign-in");
+      case "not-found":
+        return notFound();
+      case "unavailable":
+        return (
+          <Card title="Job">
+            <p>We could not load the job. Reload the page.</p>
+          </Card>
+        );
+    }
+  }
+  const job = result.value;
+  return job ? (
+    <Card title="Job">
+      <p>
+        {job.developerName} was picked for {job.businessName}&apos;s problem.
+      </p>
+      <p>
+        <Link className="text-link" href={`/jobs/${job.id.value}`}>
+          Open the job
+        </Link>
+      </p>
+    </Card>
+  ) : null;
+}
+
 async function OwnerSection({
   problem,
   after,
@@ -53,8 +111,10 @@ async function OwnerSection({
 }) {
   const id = problem.id.value;
   const result = await listApplicants(id, { after });
+  const open = problem.state.status === "open";
   return (
     <>
+      {isTaken(problem) ? <PickedCard problemId={id} /> : null}
       {problem.state.status === "open" ? (
         <Card title="Manage">
           <p>
@@ -98,6 +158,13 @@ async function OwnerSection({
                 meta={`Applied ${formatDate(applicant.appliedAt)}`}
               >
                 {applicant.message}
+                {open ? (
+                  <PickDeveloperForm
+                    problemId={id}
+                    developerId={applicant.developerId.value}
+                    developerName={applicant.developerName}
+                  />
+                ) : null}
               </ApplicationItem>
             ))}
           </ApplicationList>
@@ -130,28 +197,68 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
         );
     }
   }
+  const taken = isTaken(problem);
   if (result.value) {
+    const job = taken ? await getJobForProblem(problem.id.value) : null;
     return (
-      <Card title="Your application">
-        <p className="application__message">{result.value.message}</p>
-        <p className="meta">You applied {formatDate(result.value.appliedAt)}.</p>
-        <p>
-          <Link className="text-link" href="/applications">
-            See all your applications
-          </Link>
-        </p>
-      </Card>
+      <>
+        {taken ? <PickedCard problemId={problem.id.value} /> : null}
+        <CancellationRecord
+          problemId={problem.id.value}
+          businessId={problem.businessId.value}
+        />
+        <Card title="Your application">
+          {job?.ok === true && job.value === null ? (
+            <p>The business picked another developer.</p>
+          ) : null}
+          <p className="application__message">{result.value.message}</p>
+          <p className="meta">
+            You applied {formatDate(result.value.appliedAt)}.
+          </p>
+          <p>
+            <Link className="text-link" href="/applications">
+              See all your applications
+            </Link>
+          </p>
+        </Card>
+      </>
     );
   }
   return problem.state.status === "open" ? (
-    <ApplyForm
-      problemId={problem.id.value}
-      maxLength={applicationLimits.message}
-    />
+    <>
+      <CancellationRecord
+        problemId={problem.id.value}
+        businessId={problem.businessId.value}
+      />
+      <ApplyForm
+        problemId={problem.id.value}
+        termsVersion={problem.termsVersion}
+        maxLength={applicationLimits.message}
+      />
+    </>
   ) : (
     <Card title="Apply">
-      <p>This problem is closed to new applications.</p>
+      <p>
+        {taken
+          ? "This problem is taken and accepts no new applications."
+          : "This problem is closed to new applications."}
+      </p>
     </Card>
+  );
+}
+
+async function hasApplicants(problemId: string): Promise<boolean> {
+  const result = await listApplicants(problemId, {});
+  return result.ok && result.value.items.length > 0;
+}
+
+export function EditOwnProblemScreen({
+  params,
+}: {
+  readonly params: Promise<{ readonly problemId: string }>;
+}) {
+  return (
+    <EditProblemScreen params={params} hasApplicants={hasApplicants} />
   );
 }
 
@@ -276,14 +383,20 @@ export async function OwnApplicationsScreen({
                   {application.problem.title}
                 </Link>
               }
-              status={
-                application.problem.state.status === "open"
-                  ? { tone: "open", label: "Problem open" }
-                  : { tone: "closed", label: "Problem closed" }
-              }
+              status={outcome(application)}
               meta={`${formatReward(application.problem.rewardUsd)} · Applied ${formatDate(application.appliedAt)}`}
             >
               {application.message}
+              {application.job ? (
+                <p>
+                  <Link
+                    className="text-link"
+                    href={`/jobs/${application.job.id.value}`}
+                  >
+                    Open the job
+                  </Link>
+                </p>
+              ) : null}
             </ApplicationItem>
           ))}
         </ApplicationList>
