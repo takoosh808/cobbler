@@ -7,7 +7,7 @@
 - `supabase/`: local stack settings and SQL migrations.
 - `proxy.ts`: refreshes the session cookie on each request.
 - `tooling/eslint/`: local lint rules.
-- `tests/`: Vitest. `tests/db/` needs the local Supabase stack: `npm run db:start`, then `npm run test:db`. Sent mail is shown at `http://127.0.0.1:54324`.
+- `tests/`: Vitest. `tests/db/` needs the local Supabase stack: `npm run db:start`, then `npm run test:db`. Sent mail is shown at `http://127.0.0.1:54324`. Right after `db:start`, Auth sends its default emails for a few seconds, so database and end-to-end tests first wait, for at most a minute, until the custom templates are active (`tests/mail.ts`).
 
 ## Test limits
 

@@ -1,7 +1,48 @@
 import { expect, test as base, type Page } from "@playwright/test";
 import { z } from "zod";
+import {
+  countMail,
+  customTemplatesActive,
+  newestLink,
+  type LinkType,
+} from "../mail";
 
-export const test = base.extend<{ readonly healthy: undefined }>({
+const environment = z
+  .object({
+    SUPABASE_URL: z.url(),
+    SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+    TEST_MAIL_URL: z.url(),
+  })
+  .parse(process.env);
+
+const stack = {
+  url: environment.SUPABASE_URL,
+  publishableKey: environment.SUPABASE_PUBLISHABLE_KEY,
+  mailUrl: environment.TEST_MAIL_URL,
+};
+
+interface Fixtures {
+  readonly healthy: undefined;
+}
+
+interface WorkerFixtures {
+  readonly templates: undefined;
+}
+
+export const test = base.extend<Fixtures, WorkerFixtures>({
+  templates: [
+    async ({ browserName }, provide) => {
+      await expect
+        .poll(() => customTemplatesActive(stack), {
+          message: `Custom email templates are active (${browserName})`,
+          timeout: 60_000,
+          intervals: [1000],
+        })
+        .toBe(true);
+      await provide(undefined);
+    },
+    { scope: "worker", auto: true, timeout: 90_000 },
+  ],
   healthy: [
     async ({ page }, provide) => {
       const failures: string[] = [];
@@ -33,42 +74,20 @@ export function newPerson(role: Role = "developer"): Person {
   return { role, name: `${role} ${id.slice(0, 8)}`, email: `${id}@example.test` };
 }
 
-const mailServer = z.url().parse(process.env["TEST_MAIL_URL"]);
-const search = z.object({ messages: z.array(z.object({ ID: z.string() })) });
-const message = z.object({ HTML: z.string() });
-
-async function readMail(path: string): Promise<unknown> {
-  const response = await fetch(new URL(path, mailServer));
-  return response.json();
-}
-
-async function mailTo(email: string) {
-  const query = encodeURIComponent(`to:${email}`);
-  return search.parse(await readMail(`/api/v1/search?query=${query}`)).messages;
-}
-
-export async function mailCount(email: string): Promise<number> {
-  return (await mailTo(email)).length;
-}
-
-async function findLink(email: string, type: "email" | "recovery") {
-  for (const { ID } of await mailTo(email)) {
-    const { HTML } = message.parse(await readMail(`/api/v1/message/${ID}`));
-    const href = /href="([^"]+)"/.exec(HTML)?.[1]?.replaceAll("&amp;", "&");
-    if (href && new URL(href).searchParams.get("type") === type) {
-      return href;
-    }
-  }
-  return "";
+export function mailCount(email: string): Promise<number> {
+  return countMail(stack.mailUrl, email);
 }
 
 export async function emailLink(
   email: string,
-  type: "email" | "recovery",
+  type: LinkType,
 ): Promise<string> {
   let link = "";
   await expect
-    .poll(async () => (link = await findLink(email, type)))
+    .poll(async () => {
+      link = (await newestLink(stack.mailUrl, email, type))?.href ?? "";
+      return link;
+    })
     .not.toBe("");
   return link;
 }
@@ -84,25 +103,33 @@ export async function fitsViewport(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-export async function fillSignUp(page: Page, person: Person): Promise<void> {
+export async function signUp(page: Page, person: Person): Promise<void> {
   await page.goto("/sign-up");
-  await page.getByLabel("I am signing up as a").selectOption(person.role);
-  await page.getByLabel("Display name").fill(person.name);
   await page.getByLabel("Email").fill(person.email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("I confirm that I am 18 or older.").check();
+  await page.getByRole("button", { name: "Send confirmation link" }).click();
+  await expect(heading(page, "Check your email")).toBeVisible();
 }
 
-export async function signUp(page: Page, person: Person): Promise<void> {
-  await fillSignUp(page, person);
+export async function confirmEmail(page: Page, link: string): Promise<void> {
+  await page.goto(link);
+  await page.getByRole("button", { name: "Confirm email" }).click();
+}
+
+export async function finishAccount(page: Page, person: Person): Promise<void> {
+  await expect(heading(page, "Finish your account")).toBeVisible();
+  await page.getByLabel("I am signing up as a").selectOption(person.role);
+  await page.getByLabel("Display name").fill(person.name);
+  await page.getByLabel("Password").fill(password);
   await page.getByLabel("I confirm that I am 18 or older.").check();
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(heading(page, "Check your email")).toBeVisible();
+  await expect(heading(page, person.name)).toBeVisible();
 }
 
 export async function register(page: Page, person: Person): Promise<void> {
   await signUp(page, person);
-  await page.goto(await emailLink(person.email, "email"));
-  await expect(page.getByText("You are signed in.")).toBeVisible();
+  await confirmEmail(page, await emailLink(person.email, "email"));
+  await finishAccount(page, person);
 }
 
 export async function signIn(

@@ -1,5 +1,5 @@
 export const emailLinkDestinations = {
-  email: "/",
+  email: "/finish-account",
   recovery: "/reset-password",
   failed: "/link-error",
 } as const;

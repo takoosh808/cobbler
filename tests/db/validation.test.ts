@@ -48,9 +48,10 @@ const accepted = () => "accepted";
 describe("database constraints", () => {
   it("reject names and bios outside the limits", async () => {
     const names = ["", " padded ", "\u00a0Sam", "Sam\u3000", "\u2003", "a\tb"];
+    const noBase = ["\u0301", "\u0301 \u0302", "\u093f\u094d"];
     expect(
       await unexpected(
-        [...names, "a".repeat(81)],
+        [...names, ...noBase, "a".repeat(81)],
         (display_name) => ({ display_name }),
         rejected,
       ),

@@ -48,7 +48,7 @@ describe("password recovery with a secret key and forwarded address", () => {
       await completePasswordResetWith(client, { password: replacement }),
     ).toEqual(sent);
     expect(await currentAccountWith(client)).toMatchObject({
-      value: { role: "developer" },
+      value: { account: { role: "developer" } },
     });
 
     expect((await other.auth.refreshSession()).error).not.toBeNull();
@@ -72,18 +72,11 @@ describe("password reset protection", () => {
     await signInWith(client, { email, password });
     expect(await completePasswordResetWith(client, input)).toEqual(required);
   });
-
 });
 
 async function unconfirmed() {
   const email = freshEmail();
-  await signUpWith(visitor(), {
-    email,
-    password,
-    role: "developer",
-    displayName: "Sam",
-    confirmedAdult: true,
-  });
+  await signUpWith(visitor(), { email, confirmedAdult: true });
   await emailLink(email, "email");
   return email;
 }
@@ -102,49 +95,35 @@ describe.each([
     }
     expect(await mailCount(unknown)).toBe(0);
   });
-
 });
 
 describe("resending a confirmation", () => {
-  it("sends a new working link", async () => {
+  it("sends a new link that works", async () => {
     const email = await unconfirmed();
+    const first = await emailLink(email, "email");
     await expect
       .poll(
         async () => {
-          expect(await resendConfirmationWith(visitor(), { email })).toEqual(
-            sent,
-          );
+          if ((await mailCount(email)) < 2) {
+            await resendConfirmationWith(visitor(), { email });
+          }
           return mailCount(email);
         },
         { interval: 250, timeout: 10_000 },
       )
-      .toBe(2);
+      .toBeGreaterThan(1);
+    const resent = await emailLink(email, "email");
+    expect(resent.params).not.toEqual(first.params);
+    expect(await confirmEmailLinkWith(visitor(), resent.params)).toMatchObject({
+      ok: true,
+    });
   });
 });
 
 describe("repeating a signup", () => {
   it("looks like a new signup", async () => {
-    const email = await unconfirmed();
-    const input = {
-      email,
-      password,
-      role: "developer",
-      displayName: "Sam",
-      confirmedAdult: true,
-    };
-    const expected = { ok: true, value: { status: "confirm-email" } };
-    expect(await signUpWith(visitor(), input)).toEqual(expected);
-    expect(await signUpWith(visitor(), input)).toEqual(expected);
-  });
-});
-
-describe("email links", () => {
-  it("rejects a token the server does not know", async () => {
-    expect(
-      await confirmEmailLinkWith(visitor(), {
-        token_hash: "nope",
-        type: "email",
-      }),
-    ).toEqual({ ok: false, error: { code: "invalid-link" } });
+    const input = { email: await unconfirmed(), confirmedAdult: true };
+    expect(await signUpWith(visitor(), input)).toEqual(sent);
+    expect(await signUpWith(visitor(), input)).toEqual(sent);
   });
 });

@@ -1,6 +1,7 @@
 export type {
   Account,
   CompletePasswordResetError,
+  CurrentAccount,
   EmailField,
   EmailLinkError,
   EmailLinkOutcome,
@@ -11,10 +12,11 @@ export type {
   SignInField,
   SignUpError,
   SignUpField,
-  SignUpOutcome,
 } from "./auth";
+export type { CompleteAccountError, CompleteAccountField } from "./completion";
 export { emailLinkDestinations } from "./destinations";
 export {
+  completeAccount,
   completePasswordReset,
   getCurrentAccount,
   requestPasswordReset,
@@ -24,6 +26,8 @@ export {
   signUp,
 } from "./server";
 export { HomeScreen, NotFoundScreen, SignInScreen, SignUpScreen } from "./screens";
+export { ConfirmLinkScreen } from "./confirm-screen";
+export { FinishAccountScreen } from "./finish-screen";
 export { SiteShell } from "./site-shell";
 export { getViewer, type Viewer } from "./viewer";
 export {

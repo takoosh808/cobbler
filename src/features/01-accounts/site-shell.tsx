@@ -17,6 +17,7 @@ const navigation: Readonly<
     { href: "/sign-in", label: "Sign in" },
     { href: "/sign-up", label: "Sign up" },
   ],
+  unfinished: [home, { href: "/finish-account", label: "Finish sign up" }],
   member: [home, { href: "/profile", label: "My profile" }],
 };
 
@@ -38,7 +39,11 @@ export async function SiteShell({
     <AppShell
       navigation={navigation[viewer.state]}
       currentPath={currentPath}
-      actions={viewer.state === "member" ? <SignOutButton /> : null}
+      actions={
+        viewer.state === "member" || viewer.state === "unfinished" ? (
+          <SignOutButton />
+        ) : null
+      }
     >
       {children}
       <FormError message={serviceMessages[viewer.state]} />

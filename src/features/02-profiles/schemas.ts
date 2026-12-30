@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { hasInvisible, hasInvisibleBeyondLayout } from "./characters";
+import {
+  hasInvisible,
+  hasInvisibleBeyondLayout,
+  hasVisibleBase,
+} from "./characters";
 
 const invisible = "Remove invisible or control characters.";
 
@@ -8,7 +12,8 @@ export const displayName = z
   .trim()
   .min(1)
   .max(80)
-  .refine((value) => !hasInvisible(value), invisible);
+  .refine((value) => !hasInvisible(value), invisible)
+  .refine(hasVisibleBase, "Include at least one visible character.");
 
 const bio = z
   .string()

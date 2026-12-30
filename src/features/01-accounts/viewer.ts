@@ -2,14 +2,13 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import type { Account } from "./auth";
+import type { CurrentAccount } from "./auth";
 import { getCurrentAccount } from "./server";
 
 export type Viewer =
   | { readonly state: "unconfigured" }
   | { readonly state: "unavailable" }
-  | { readonly state: "visitor" }
-  | { readonly state: "member"; readonly account: Account };
+  | CurrentAccount;
 
 export const getViewer = cache(async (): Promise<Viewer> => {
   await connection();
@@ -17,10 +16,5 @@ export const getViewer = cache(async (): Promise<Viewer> => {
     return { state: "unconfigured" };
   }
   const current = await getCurrentAccount();
-  if (!current.ok) {
-    return { state: "unavailable" };
-  }
-  return current.value
-    ? { state: "member", account: current.value }
-    : { state: "visitor" };
+  return current.ok ? current.value : { state: "unavailable" };
 });

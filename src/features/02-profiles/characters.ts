@@ -29,6 +29,12 @@ export const invisibleRanges: readonly (readonly [number, number])[] = [
   [0x1d173, 0x1d17a],
   [0xe0000, 0xe0fff],
   [0xd800, 0xdfff],
+  [0xe000, 0xf8ff],
+  [0xfffc, 0xfffc],
+  [0x16fe4, 0x16fe4],
+  [0x1d159, 0x1d159],
+  [0xf0000, 0xffffd],
+  [0x100000, 0x10fffd],
 ];
 
 const layout: ReadonlySet<number> = new Set([0x9, 0xa, 0xd]);
@@ -50,4 +56,10 @@ export function hasInvisibleBeyondLayout(value: string): boolean {
     const codePoint = character.codePointAt(0) ?? 0;
     return !layout.has(codePoint) && isInvisible(codePoint);
   });
+}
+
+const visibleBase = /[^\p{M}\p{Zs}]/u;
+
+export function hasVisibleBase(value: string): boolean {
+  return visibleBase.test(value);
 }

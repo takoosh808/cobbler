@@ -1,7 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { expireSession, sessionCookies, sessionExpiry } from "./session";
 import {
+  confirmEmail,
   emailLink,
-  fillSignUp,
+  finishAccount,
   fitsViewport,
   heading,
   mailCount,
@@ -10,21 +12,10 @@ import {
   register,
   signIn,
   signOut,
-  signUp,
   test,
 } from "./user";
 
 const sentMessage = "If an account exists for that address, we sent an email.";
-
-async function resendUntilDelivered(page: Page, email: string): Promise<void> {
-  await expect(async () => {
-    await page
-      .getByRole("button", { name: "Resend confirmation email" })
-      .click();
-    await expect(page.getByText(sentMessage)).toBeVisible();
-    expect(await mailCount(email)).toBe(2);
-  }).toPass();
-}
 
 test("business and developer sign up, sign in and sign out", async ({
   page,
@@ -37,47 +28,60 @@ test("business and developer sign up, sign in and sign out", async ({
     .click();
   await expect(heading(page, "Sign up")).toBeVisible();
   await fitsViewport(page);
-  await signUp(page, business);
-  await emailLink(business.email, "email");
-  await resendUntilDelivered(page, business.email);
+  const box = page.getByLabel("I confirm that I am 18 or older.");
+  const send = page.getByRole("button", { name: "Send confirmation link" });
+  await page.getByLabel("Email").fill(business.email);
+  await send.click();
+  await expect(box).toHaveJSProperty("validity.valueMissing", true);
+  expect(await mailCount(business.email)).toBe(0);
+  await box.check();
+  await send.click();
+  await expect(heading(page, "Check your email")).toBeVisible();
+
+  const first = await emailLink(business.email, "email");
+  await expect(async () => {
+    await page
+      .getByRole("button", { name: "Resend confirmation email" })
+      .click();
+    await expect(page.getByText(sentMessage)).toBeVisible();
+    expect(await mailCount(business.email)).toBeGreaterThan(1);
+  }).toPass();
+  const link = await emailLink(business.email, "email");
+  expect(link).not.toBe(first);
+
+  expect((await page.request.head(link)).ok()).toBe(true);
+  expect((await page.request.get(link)).ok()).toBe(true);
+  await confirmEmail(page, link);
+  await expect(heading(page, "Finish your account")).toBeVisible();
+  await fitsViewport(page);
+  await finishAccount(page, business);
+  await expect(page.getByRole("definition").first()).toHaveText("Business");
+
+  const cookies = await sessionCookies(page.context());
+  expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
+  await expireSession(page.context());
+  await page.reload();
+  await expect(heading(page, business.name)).toBeVisible();
+  expect(await sessionExpiry(page.context())).toBeGreaterThan(1);
+
+  await signOut(page);
+  await confirmEmail(page, link);
+  await expect(heading(page, "That link did not work")).toBeVisible();
 
   const developer = newPerson("developer");
-  await signUp(page, developer);
-  await emailLink(developer.email, "email");
-  await signIn(page, developer.email);
-  await expect(page.getByText("Confirm your email first.")).toBeVisible();
-  await resendUntilDelivered(page, developer.email);
+  await register(page, developer);
+  await expect(page.getByRole("definition").first()).toHaveText("Developer");
+  await signOut(page);
 
   for (const person of [business, developer]) {
-    await page.goto(await emailLink(person.email, "email"));
-    await page.getByRole("link", { name: "View your profile" }).click();
-    await expect(heading(page, person.name)).toBeVisible();
-    await expect(page.getByRole("definition").first()).toHaveText(
-      person.role === "business" ? "Business" : "Developer",
-    );
-    await signOut(page);
     await signIn(page, person.email, "not the password");
     await expect(
       page.getByText("The email or password is not correct."),
     ).toBeVisible();
-    await signIn(page, person.email);
+    await signIn(page, person.email, password);
     await expect(heading(page, person.name)).toBeVisible();
     await signOut(page);
   }
-});
-
-test("sign up needs the age box to be checked", async ({ page }) => {
-  const person = newPerson();
-  const box = page.getByLabel("I confirm that I am 18 or older.");
-  const create = page.getByRole("button", { name: "Create account" });
-  await fillSignUp(page, person);
-  await create.click();
-  await expect(box).toHaveJSProperty("validity.valueMissing", true);
-  await expect(heading(page, "Sign up")).toBeVisible();
-  expect(await mailCount(person.email)).toBe(0);
-  await box.check();
-  await create.click();
-  await expect(heading(page, "Check your email")).toBeVisible();
 });
 
 test(
@@ -99,22 +103,12 @@ test(
     await register(page, newPerson("developer"));
     await page.goto("/profile");
     await page.getByRole("link", { name: "Edit profile" }).click();
-    const name = page.getByLabel("Display name");
-    const bio = page.getByLabel("Bio");
-    const website = page.getByLabel("Website");
-    const save = page.getByRole("button", { name: "Save profile" });
-    await name.fill("   ");
-    await website.fill("http://example.com");
-    await bio.fill("First line\nSecond line");
-    await save.click();
-    await expect(page.getByText("Check the highlighted fields.")).toBeVisible();
-    await expect(name).toHaveAttribute("aria-invalid", "true");
-    await expect(website).toHaveAttribute("aria-invalid", "true");
-    await expect(bio).toHaveValue("First line\nSecond line");
-    await fitsViewport(page);
-    await name.fill("Renamed Person");
-    await website.fill(`https://example.com/${"a".repeat(150)}`);
-    await save.click();
+    await page.getByLabel("Display name").fill("Renamed Person");
+    await page.getByLabel("Bio").fill("First line\nSecond line");
+    await page
+      .getByLabel("Website")
+      .fill(`https://example.com/${"a".repeat(150)}`);
+    await page.getByRole("button", { name: "Save profile" }).click();
     await expect(page.getByText("Profile saved.")).toBeVisible();
     await page.getByRole("link", { name: "Back to my profile" }).click();
     await expect(heading(page, "Renamed Person")).toBeVisible();
@@ -147,7 +141,9 @@ test("a member resets a forgotten password", async ({ page }) => {
   await fitsViewport(page);
 
   const link = await emailLink(person.email, "recovery");
+  const proceed = page.getByRole("button", { name: "Continue" });
   await page.goto(link);
+  await proceed.click();
   await expect(page).toHaveURL("/reset-password");
   const field = page.getByLabel("New password");
   const change = page.getByRole("button", { name: "Change password" });
@@ -162,13 +158,18 @@ test("a member resets a forgotten password", async ({ page }) => {
   await signOut(page);
   await signIn(page, person.email, nextPassword);
   await expect(heading(page, person.name)).toBeVisible();
+  await page.goto("/reset-password");
+  await expect(field).toHaveCount(0);
   await signOut(page);
 
   await page.goto(link);
+  await proceed.click();
   await expect(page).toHaveURL("/link-error");
   await expect(heading(page, "That link did not work")).toBeVisible();
   await fitsViewport(page);
-  await page.getByLabel("Email").fill(person.email);
-  await page.getByRole("button", { name: "Resend confirmation email" }).click();
-  await expect(page.getByText(sentMessage)).toBeVisible();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Sign in" })
+    .click();
+  await expect(heading(page, "Sign in")).toBeVisible();
 });

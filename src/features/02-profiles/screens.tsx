@@ -20,6 +20,9 @@ async function load(
   if (viewer.state === "unconfigured" || viewer.state === "unavailable") {
     return { state: "failed", message: "Profiles are not available right now." };
   }
+  if (viewer.state === "unfinished") {
+    redirect("/finish-account");
+  }
   const result = await read();
   return result.ok
     ? { state: "ready", profile: result.value }

@@ -25,7 +25,12 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "complete_account":
+{ Args: { "confirmed_adult": boolean,"new_display_name": string,"new_password": string,"new_role": Database["public"]['Enums']["account_role"] }; Returns: undefined
+                           },
+"has_account":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           }
           }
           Enums: {
             "account_role": "business"|"developer"

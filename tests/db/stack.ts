@@ -6,7 +6,14 @@ import {
   signUpWith,
   type Role,
 } from "../../src/features/01-accounts/auth";
+import { completeAccountWith } from "../../src/features/01-accounts/completion";
 import type { Database } from "../../src/shared/database.types";
+import {
+  countMail,
+  customTemplatesActive,
+  newestLink,
+  type LinkType,
+} from "../mail";
 
 const environment = z
   .object({
@@ -29,6 +36,16 @@ export const stackConfig = {
   secretKey: environment.TEST_SUPABASE_SECRET_KEY,
 };
 
+await vi.waitFor(
+  async () => {
+    const stack = { ...stackConfig, mailUrl: environment.TEST_MAIL_URL };
+    if (!(await customTemplatesActive(stack))) {
+      throw new Error("The custom email templates are not active yet");
+    }
+  },
+  { timeout: 60_000, interval: 1000 },
+);
+
 export function visitor(send: typeof fetch = fetch) {
   return createClient<Database>(stackConfig.url, stackConfig.publishableKey, {
     auth,
@@ -48,67 +65,51 @@ export function freshEmail(): string {
   return `${crypto.randomUUID()}@example.test`;
 }
 
-const search = z.object({ messages: z.array(z.object({ ID: z.string() })) });
-const message = z.object({ HTML: z.string() });
-
-async function readMail(path: string): Promise<unknown> {
-  const response = await fetch(new URL(path, environment.TEST_MAIL_URL));
-  return response.json();
+export function mailCount(email: string): Promise<number> {
+  return countMail(environment.TEST_MAIL_URL, email);
 }
 
-export async function mailCount(email: string): Promise<number> {
-  const found = search.parse(
-    await readMail(`/api/v1/search?query=to:${encodeURIComponent(email)}`),
-  );
-  return found.messages.length;
-}
-
-async function findLink(email: string, type: "email" | "recovery") {
-  const found = search.parse(
-    await readMail(`/api/v1/search?query=to:${encodeURIComponent(email)}`),
-  );
-  for (const { ID } of found.messages) {
-    const { HTML } = message.parse(await readMail(`/api/v1/message/${ID}`));
-    const href = /href="([^"]+)"/.exec(HTML)?.[1]?.replaceAll("&amp;", "&");
-    const link = href ? new URL(href) : null;
-    if (link?.searchParams.get("type") === type) {
+export async function emailLink(email: string, type: LinkType) {
+  return vi.waitFor(
+    async () => {
+      const link = await newestLink(environment.TEST_MAIL_URL, email, type);
+      if (!link) {
+        throw new Error(`No ${type} mail arrived`);
+      }
       return {
         path: link.pathname,
         params: Object.fromEntries(link.searchParams),
       };
-    }
-  }
-  return null;
-}
-
-export async function emailLink(email: string, type: "email" | "recovery") {
-  return vi.waitFor(
-    async () => {
-      const link = await findLink(email, type);
-      if (!link) {
-        throw new Error(`No ${type} mail arrived`);
-      }
-      return link;
     },
     { timeout: 10_000, interval: 100 },
   );
 }
 
-export async function member(role: Role, send: typeof fetch = fetch) {
+export async function unfinished(
+  send: typeof fetch = fetch,
+  email: string = freshEmail(),
+) {
   const client = visitor(send);
-  const email = freshEmail();
-  const signedUp = await signUpWith(client, {
-    email,
+  const signedUp = await signUpWith(client, { email, confirmedAdult: true });
+  const link = await emailLink(email, "email");
+  const confirmed = await confirmEmailLinkWith(client, link.params);
+  if (!signedUp.ok || !confirmed.ok) {
+    throw new Error("Could not confirm an email address");
+  }
+  const { data } = await client.auth.getUser();
+  return { client, email, id: data.user?.id ?? "" };
+}
+
+export async function member(role: Role, send: typeof fetch = fetch) {
+  const account = await unfinished(send);
+  const completed = await completeAccountWith(account.client, {
     password,
     role,
     displayName: role,
     confirmedAdult: true,
   });
-  const link = await emailLink(email, "email");
-  const confirmed = await confirmEmailLinkWith(client, link.params);
-  if (!signedUp.ok || !confirmed.ok) {
-    throw new Error("Could not create a confirmed member");
+  if (!completed.ok) {
+    throw new Error("Could not complete an account");
   }
-  const { data } = await client.auth.getUser();
-  return { client, email, id: data.user?.id ?? "" };
+  return account;
 }

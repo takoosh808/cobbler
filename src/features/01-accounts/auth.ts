@@ -14,6 +14,8 @@ import {
   type GetProfileError,
   type Profile,
 } from "../02-profiles/profiles";
+import { hasRecentEmailProof } from "./proof";
+import { rateLimitCodes } from "./rate-limits";
 import {
   emailInput,
   emailLinkInput,
@@ -30,30 +32,34 @@ export interface Account {
   readonly confirmedAdult: true;
 }
 
+export type CurrentAccount =
+  | { readonly state: "visitor" }
+  | { readonly state: "unfinished" }
+  | { readonly state: "member"; readonly account: Account };
+
 export type SignUpField = keyof z.infer<typeof signUpInput>;
 export type SignInField = keyof z.infer<typeof signInInput>;
 
-export interface SignUpOutcome {
-  readonly status: "signed-in" | "confirm-email";
-}
-
 export type SignUpError =
   | InvalidInput<SignUpField>
-  | { readonly code: "weak-password" }
   | { readonly code: "rate-limited" }
   | Unavailable;
 
 export type SignInError =
   | InvalidInput<SignInField>
   | { readonly code: "invalid-credentials" }
-  | { readonly code: "email-not-confirmed" }
   | { readonly code: "rate-limited" }
   | Unavailable;
 
-const rateLimitCodes: ReadonlySet<string> = new Set([
-  "over_request_rate_limit",
-  "over_email_send_rate_limit",
-]);
+export const emailRequestFloorMs = 1000;
+
+async function withFloor<Value>(operation: Promise<Value>): Promise<Value> {
+  const floor = new Promise((resolve) => {
+    setTimeout(resolve, emailRequestFloorMs);
+  });
+  const [value] = await Promise.all([operation, floor]);
+  return value;
+}
 
 function revealsAccount(code: string, message: string): boolean {
   return (
@@ -67,7 +73,7 @@ function revealsAccount(code: string, message: string): boolean {
 export async function signUpWith(
   client: Client,
   input: unknown,
-): Promise<Result<SignUpOutcome, SignUpError>> {
+): Promise<Result<null, SignUpError>> {
   const parsed = signUpInput.safeParse(input);
   if (!parsed.success) {
     return fail({
@@ -75,27 +81,22 @@ export async function signUpWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const { email, password, role, displayName } = parsed.data;
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { role, display_name: displayName, confirmed_adult: true },
-    },
-  });
-  if (error) {
-    const code = error.code ?? "";
-    if (code === "weak_password") {
-      return fail({ code: "weak-password" });
-    }
-    if (revealsAccount(code, error.message)) {
-      return succeed({ status: "confirm-email" });
-    }
-    return fail({
-      code: rateLimitCodes.has(code) ? "rate-limited" : "unavailable",
-    });
+  const { error } = await withFloor(
+    client.auth.signUp({
+      email: parsed.data.email,
+      password: crypto.randomUUID(),
+    }),
+  );
+  if (!error) {
+    return succeed(null);
   }
-  return succeed({ status: data.session ? "signed-in" : "confirm-email" });
+  const code = error.code ?? "";
+  if (revealsAccount(code, error.message)) {
+    return succeed(null);
+  }
+  return fail({
+    code: rateLimitCodes.has(code) ? "rate-limited" : "unavailable",
+  });
 }
 
 export async function signInWith(
@@ -116,7 +117,7 @@ export async function signInWith(
       return fail({ code: "invalid-credentials" });
     }
     if (code === "email_not_confirmed") {
-      return fail({ code: "email-not-confirmed" });
+      return fail({ code: "invalid-credentials" });
     }
     return fail({
       code: rateLimitCodes.has(code) ? "rate-limited" : "unavailable",
@@ -137,18 +138,24 @@ export async function currentAccountWith(
   readOwnProfile: (
     client: Client,
   ) => Promise<Result<Profile, GetProfileError>> = getOwnProfileWith,
-): Promise<Result<Account | null, Unavailable>> {
+): Promise<Result<CurrentAccount, Unavailable>> {
   const profile = await readOwnProfile(client);
   if (profile.ok) {
     return succeed({
-      id: profile.value.accountId,
-      role: profile.value.role,
-      confirmedAdult: true,
+      state: "member",
+      account: {
+        id: profile.value.accountId,
+        role: profile.value.role,
+        confirmedAdult: true,
+      },
     });
   }
-  return profile.error.code === "unavailable"
-    ? fail({ code: "unavailable" })
-    : succeed(null);
+  if (profile.error.code === "unavailable") {
+    return fail({ code: "unavailable" });
+  }
+  return succeed({
+    state: profile.error.code === "not-found" ? "unfinished" : "visitor",
+  });
 }
 
 export type EmailField = keyof z.infer<typeof emailInput>;
@@ -157,8 +164,6 @@ export type EmailRequestError =
   | InvalidInput<EmailField>
   | { readonly code: "rate-limited" }
   | Unavailable;
-
-export const emailRequestFloorMs = 1000;
 
 async function sendWithoutDisclosure(
   input: unknown,
@@ -176,10 +181,7 @@ async function sendWithoutDisclosure(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const floor = new Promise((resolve) => {
-    setTimeout(resolve, emailRequestFloorMs);
-  });
-  const [{ error }] = await Promise.all([send(parsed.data.email), floor]);
+  const { error } = await withFloor(send(parsed.data.email));
   if (error?.code === "over_request_rate_limit") {
     return fail({ code: "rate-limited" });
   }
@@ -246,22 +248,6 @@ export type CompletePasswordResetError =
   | { readonly code: "weak-password" }
   | { readonly code: "rate-limited" }
   | Unavailable;
-
-const recoveryWindowSeconds = 15 * 60;
-
-const emailProof = z.object({
-  method: z.enum(["otp", "recovery"]),
-  timestamp: z.number(),
-});
-
-async function hasRecentEmailProof(client: Client): Promise<boolean> {
-  const { data } = await client.auth.getClaims();
-  const earliest = Date.now() / 1000 - recoveryWindowSeconds;
-  return (data?.claims.amr ?? []).some((entry) => {
-    const proof = emailProof.safeParse(entry);
-    return proof.success && proof.data.timestamp >= earliest;
-  });
-}
 
 export async function completePasswordResetWith(
   client: Client,

@@ -1,10 +1,13 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type { CompletePasswordResetError, EmailRequestError } from "./auth";
+import { emailLinkDestinations } from "./destinations";
 import {
   completePasswordReset,
+  confirmEmailLink,
   requestPasswordReset,
   resendConfirmation,
 } from "./server";
@@ -18,6 +21,33 @@ export type NewPasswordState =
   | { readonly status: "idle" }
   | { readonly status: "changed" }
   | { readonly status: "failed"; readonly error: CompletePasswordResetError };
+
+export type ConfirmLinkState =
+  | { readonly status: "idle" }
+  | {
+      readonly status: "failed";
+      readonly error: "rate-limited" | "unavailable";
+    };
+
+export async function confirmEmailLinkAction(
+  _previous: ConfirmLinkState,
+  formData: FormData,
+): Promise<ConfirmLinkState> {
+  if (!readSupabaseConfig()) {
+    return { status: "failed", error: "unavailable" };
+  }
+  const result = await confirmEmailLink({
+    token_hash: formText(formData, "token_hash"),
+    type: formText(formData, "type"),
+  });
+  if (result.ok) {
+    redirect(emailLinkDestinations[result.value.type]);
+  }
+  if (result.error.code === "invalid-link") {
+    redirect(emailLinkDestinations.failed);
+  }
+  return { status: "failed", error: result.error.code };
+}
 
 async function requestEmail(
   send: typeof requestPasswordReset,

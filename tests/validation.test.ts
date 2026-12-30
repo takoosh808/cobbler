@@ -8,6 +8,7 @@ import {
   signInWith,
   signUpWith,
 } from "../src/features/01-accounts/auth";
+import { completeAccountWith } from "../src/features/01-accounts/completion";
 import {
   getProfileWith,
   updateOwnProfileWith,
@@ -21,8 +22,9 @@ const offline = createClient<Database>("http://127.0.0.1:1", "k", {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const signUp = {
-  email: "a@example.com",
+const signUp = { email: "a@example.com", confirmedAdult: true };
+
+const completion = {
   password: "password",
   role: "developer",
   displayName: "Sam",
@@ -36,24 +38,34 @@ const invisible = [
   0x890, 0x891, 0x8e2, 0x115f, 0x1160, 0x17b4, 0x17b5, 0x180b, 0x180f, 0x200b,
   0x200f, 0x2028, 0x202e, 0x2060, 0x206f, 0x2800, 0x3164, 0xfe00, 0xfe0f,
   0xfeff, 0xffa0, 0xfff0, 0xfffb, 0x110bd, 0x110cd, 0x13430, 0x1343f, 0x1bca0,
-  0x1bca3, 0x1d173, 0x1d17a, 0xe0000, 0xe0fff, 0xd800, 0xdfff,
+  0x1bca3, 0x1d173, 0x1d17a, 0xe0000, 0xe0fff, 0xd800, 0xdfff, 0xe000, 0xf8ff,
+  0xfffc, 0x16fe4, 0x1d159, 0xf0000, 0xffffd, 0x100000, 0x10fffd,
 ];
 
 function around(code: number): string {
   return `a${String.fromCodePoint(code)}b`;
 }
 
-describe("sign up input", () => {
+describe("sign up and completion input", () => {
+  it.each([
+    ["confirmedAdult", { confirmedAdult: undefined }],
+    ["email", { email: "nope" }],
+  ])("names the sign up %s field for %j", async (field, change) => {
+    expect(
+      await signUpWith(offline, { ...signUp, ...change }),
+    ).toHaveProperty(["error", "fields", field]);
+  });
+
   it.each([
     ["confirmedAdult", { confirmedAdult: undefined }],
     ["password", { password: "a".repeat(7) }],
     ["password", { password: "a".repeat(73) }],
     ["role", { role: "admin" }],
     ["displayName", { displayName: 5 }],
-    ["email", { email: "nope" }],
-  ])("names the %s field for %j", async (field, change) => {
+    ["displayName", { displayName: "\u0301" }],
+  ])("names the completion %s field for %j", async (field, change) => {
     expect(
-      await signUpWith(offline, { ...signUp, ...change }),
+      await completeAccountWith(offline, { ...completion, ...change }),
     ).toHaveProperty(["error", "fields", field]);
   });
 

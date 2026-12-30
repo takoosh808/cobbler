@@ -6,32 +6,22 @@ import {
   Card,
   CheckboxField,
   FormError,
-  SelectField,
   TextField,
 } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import { signUpAction } from "./actions";
-import type { Role, SignUpError, SignUpField } from "./auth";
+import type { SignUpError, SignUpField } from "./auth";
 import { EmailRequestForm } from "./email-request-form";
 
 const formMessages: Readonly<Record<SignUpError["code"], string>> = {
   "invalid-input": "Check the highlighted fields.",
-  "weak-password": "That password is too easy to guess. Choose a stronger one.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
   unavailable: "We could not create your account. Try again in a moment.",
 };
 
 const fieldMessages: Readonly<Record<SignUpField, string>> = {
   email: "Enter a valid email address.",
-  password: "Use 8 to 72 characters.",
-  role: "Choose business or developer.",
-  displayName: "Enter a name of 1 to 80 characters, on one line.",
   confirmedAdult: "You must confirm that you are 18 or older.",
-};
-
-const roleLabels: Readonly<Record<Role, string>> = {
-  business: "Business, I have problems to solve",
-  developer: "Developer, I want to solve them",
 };
 
 export function SignUpForm() {
@@ -44,11 +34,14 @@ export function SignUpForm() {
       <Card title="Check your email" titleAs="h1">
         <p role="status">
           If an account can be created for that address, we have sent it a
-          confirmation link. Open the link, then sign in.
+          confirmation link. Open it to choose your password and finish your
+          account.
         </p>
         <EmailRequestForm kind="confirmation" email={state.email} />
         <p>
-          <Link href="/sign-in">Go to sign in</Link>
+          No email? You may already have an account.{" "}
+          <Link href="/sign-in">Go to sign in</Link> or{" "}
+          <Link href="/forgot-password">reset your password</Link>.
         </p>
       </Card>
     );
@@ -64,26 +57,6 @@ export function SignUpForm() {
     <Card title="Sign up" titleAs="h1">
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
-        <SelectField
-          name="role"
-          label="I am signing up as a"
-          placeholder="Choose one"
-          options={[
-            { value: "business", label: roleLabels.business },
-            { value: "developer", label: roleLabels.developer },
-          ]}
-          errors={errorsFor("role")}
-          required
-        />
-        <TextField
-          name="displayName"
-          label="Display name"
-          hint="Shown on your profile."
-          autoComplete="name"
-          maxLength={80}
-          errors={errorsFor("displayName")}
-          required
-        />
         <TextField
           name="email"
           label="Email"
@@ -93,17 +66,6 @@ export function SignUpForm() {
           errors={errorsFor("email")}
           required
         />
-        <TextField
-          name="password"
-          label="Password"
-          type="password"
-          hint="At least 8 characters."
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={72}
-          errors={errorsFor("password")}
-          required
-        />
         <CheckboxField
           name="confirmedAdult"
           label="I confirm that I am 18 or older."
@@ -111,7 +73,7 @@ export function SignUpForm() {
           required
         />
         <Button type="submit" pending={pending}>
-          Create account
+          Send confirmation link
         </Button>
       </form>
       <p>

@@ -1,10 +1,12 @@
 import "server-only";
 import type { Route } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Card } from "../../shared/ui";
 import { EmailRequestForm } from "./email-request-form";
 import { NewPasswordForm } from "./new-password-form";
+import { hasEmailProof } from "./server";
 import { SiteShell } from "./site-shell";
 import { getViewer } from "./viewer";
 
@@ -18,7 +20,7 @@ async function AccountServicePage({
   const viewer = await getViewer();
   return (
     <SiteShell>
-      {viewer.state === "visitor" || viewer.state === "member" ? (
+      {viewer.state !== "unconfigured" && viewer.state !== "unavailable" ? (
         children
       ) : (
         <Card title={title} titleAs="h1">
@@ -47,9 +49,13 @@ export function ForgotPasswordScreen() {
 
 export async function ResetPasswordScreen() {
   const viewer = await getViewer();
+  if (viewer.state === "unfinished") {
+    redirect("/finish-account");
+  }
+  const recovering = viewer.state === "member" && (await hasEmailProof());
   return (
     <AccountServicePage title="Set a new password">
-      {viewer.state === "member" ? (
+      {recovering ? (
         <NewPasswordForm />
       ) : (
         <Card title="Set a new password" titleAs="h1">
@@ -68,6 +74,11 @@ export function LinkErrorScreen() {
     <AccountServicePage title="That link did not work">
       <Card title="That link did not work" titleAs="h1">
         <p>It may have expired or already been used.</p>
+        <p>
+          Already used it? <Link href={signInPath}>Sign in</Link>. If you have
+          not chosen a password yet,{" "}
+          <Link href="/forgot-password">get a new link</Link>.
+        </p>
         <h2>Confirming your email?</h2>
         <EmailRequestForm kind="confirmation" />
         <h2>Resetting your password?</h2>

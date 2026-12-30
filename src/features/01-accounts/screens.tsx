@@ -22,6 +22,11 @@ export async function HomeScreen() {
           <Link href="/sign-in">sign in</Link>.
         </p>
       ) : null}
+      {viewer.state === "unfinished" ? (
+        <p>
+          <Link href="/finish-account">Finish creating your account</Link>.
+        </p>
+      ) : null}
       {viewer.state === "member" ? (
         <p>
           You are signed in. <Link href="/profile">View your profile</Link>.
@@ -35,6 +40,9 @@ export async function SignUpScreen() {
   const viewer = await getViewer();
   if (viewer.state === "member") {
     redirect("/profile");
+  }
+  if (viewer.state === "unfinished") {
+    redirect("/finish-account");
   }
   return (
     <SiteShell currentPath="/sign-up">
@@ -53,6 +61,9 @@ export async function SignInScreen() {
   const viewer = await getViewer();
   if (viewer.state === "member") {
     redirect("/profile");
+  }
+  if (viewer.state === "unfinished") {
+    redirect("/finish-account");
   }
   return (
     <SiteShell currentPath="/sign-in">
