@@ -10,6 +10,7 @@ import {
 import type { Role } from "../01-accounts/auth";
 import {
   acceptWorkWith,
+  cancelJobWith,
   confirmPaymentWith,
   getJobForProblemWith,
   getJobWith,
@@ -19,6 +20,7 @@ import {
   requestChangesWith,
   submitWorkWith,
   type AcceptWorkError,
+  type CancelJobError,
   type ConfirmPaymentError,
   type GetJobError,
   type ListCompletedJobsError,
@@ -71,6 +73,12 @@ export async function confirmPayment(
   return withDeadline(
     confirmPaymentWith(await createSessionClient(), jobId),
   );
+}
+
+export async function cancelJob(
+  jobId: unknown,
+): Promise<Result<Job, CancelJobError>> {
+  return withDeadline(cancelJobWith(await createSessionClient(), jobId));
 }
 
 export async function getJob(

@@ -20,6 +20,13 @@ async function submit(page: Page, link: string, button: string) {
   await expect(page.getByText("Waiting for review")).toBeVisible();
 }
 
+async function pick(page: Page, name: string) {
+  await page.getByText(`Pick ${name}`).click();
+  await fitsViewport(page);
+  await page.getByRole("button", { name: "Confirm pick" }).click();
+  await expect(page).toHaveURL(/\/jobs\//);
+}
+
 async function confirmPayment(page: Page, label: string) {
   await page.getByText(label).click();
   await page.getByRole("button", { name: "Yes, confirm" }).click();
@@ -65,10 +72,12 @@ test("a job goes from pick to a developer's profile", async ({
     await expect(business.getByLabel(label)).toHaveAttribute("readonly", "");
   }
   await business.goto(problem);
-  await business.getByText(`Pick ${worker.name}`).click();
-  await fitsViewport(business);
-  await business.getByRole("button", { name: "Confirm pick" }).click();
-  await expect(business).toHaveURL(/\/jobs\//);
+  await pick(business, worker.name);
+  await business.getByText("Cancel job").click();
+  await business.getByRole("button", { name: "Confirm cancellation" }).click();
+  await expect(business.getByText("the problem was reopened")).toBeVisible();
+  await business.goto(problem);
+  await pick(business, worker.name);
   await expect(business.getByText("Waiting for work")).toBeVisible();
   const job = business.url();
 
@@ -76,11 +85,19 @@ test("a job goes from pick to a developer's profile", async ({
   await expect(developer.getByText("You were picked")).toBeVisible();
 
   await developer.getByRole("link", { name: "Jobs", exact: true }).click();
-  await developer.getByRole("link", { name: title }).click();
+  await expect(heading(developer, "Jobs")).toBeVisible();
+  const cards = developer.getByRole("listitem");
+  await expect(cards.filter({ hasText: "Cancelled" })).toBeVisible();
+  await cards
+    .filter({ hasText: "Waiting for work" })
+    .getByRole("link", { name: title })
+    .click();
   await submit(developer, first, "Submit work");
+  await expect(developer.getByText(/has until .+ UTC to review/)).toBeVisible();
   await fitsViewport(developer);
 
   await business.reload();
+  await expect(business.getByText(/has until .+ UTC to review/)).toBeVisible();
   await expect(business.getByRole("link", { name: first })).toHaveAttribute(
     "rel",
     "nofollow noopener noreferrer",

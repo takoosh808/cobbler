@@ -1,6 +1,7 @@
 import "server-only";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import {
   Card,
   FeedbackBlock,
@@ -13,18 +14,27 @@ import {
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
 import { formatDate, formatReward, PageNotice } from "../03-problems";
+import { CancelJobForm } from "./cancel-form";
+import { DeadlineNotice } from "./deadline-notice";
 import { ConfirmPaymentForm } from "./payment-form";
 import { ReviewForms } from "./review-forms";
-import type { Job } from "./rows";
+import type { Job, JobStatus } from "./rows";
 import { deliveryLimits } from "./schemas";
 import { getJob } from "./server";
 import { jobBadges } from "./status-badge";
 import { SubmitWorkForm } from "./submit-form";
 
-function Waiting({ children }: { readonly children: string }) {
+function Waiting({
+  children,
+  action,
+}: {
+  readonly children: string;
+  readonly action?: ReactNode;
+}) {
   return (
     <Card title="Next step">
       <p>{children}</p>
+      {action}
     </Card>
   );
 }
@@ -43,9 +53,14 @@ function NextStep({
       return viewer === "developer" ? (
         <SubmitWorkForm jobId={jobId} limits={deliveryLimits} />
       ) : (
-        <Waiting>{`Waiting for ${job.developerName} to submit the work.`}</Waiting>
+        <Waiting action={<CancelJobForm jobId={jobId} />}>
+          {`Waiting for ${job.developerName} to submit the work.`}
+        </Waiting>
       );
     case "submitted":
+      if (status.deadline.passed) {
+        return null;
+      }
       return viewer === "business" ? (
         <ReviewForms
           jobId={jobId}
@@ -63,12 +78,19 @@ function NextStep({
           limits={deliveryLimits}
         />
       ) : (
-        <Waiting>{`Waiting for ${job.developerName} to resubmit.`}</Waiting>
+        <Waiting
+          action={
+            status.deadline.passed ? <CancelJobForm jobId={jobId} /> : null
+          }
+        >
+          {`Waiting for ${job.developerName} to resubmit.`}
+        </Waiting>
       );
     case "accepted":
       return (
         <PaymentStatus viewer={viewer} confirmedBy={status.paymentConfirmedBy}>
-          {status.paymentConfirmedBy === viewer ? null : (
+          {status.deadline.passed ||
+          status.paymentConfirmedBy === viewer ? null : (
             <ConfirmPaymentForm
               jobId={jobId}
               label={
@@ -81,7 +103,34 @@ function NextStep({
         </PaymentStatus>
       );
     case "completed":
-      return <PaymentStatus viewer={viewer} confirmedBy="both" />;
+      return (
+        <PaymentStatus
+          viewer={viewer}
+          confirmedBy={status.paymentConfirmedBy}
+          final
+        />
+      );
+    case "cancelled":
+      return (
+        <Card title="Cancelled">
+          <p>
+            {job.businessName} cancelled this job and the problem was reopened.
+          </p>
+        </Card>
+      );
+  }
+}
+
+function delivered(status: JobStatus) {
+  switch (status.state) {
+    case "picked":
+      return null;
+    case "cancelled":
+      return status.delivery;
+    case "changes-requested":
+      return { submission: status.submission, feedback: status.feedback };
+    default:
+      return { submission: status.submission, feedback: null };
   }
 }
 
@@ -117,6 +166,7 @@ export async function JobScreen({
   const viewer =
     job.businessId.value === member.id.value ? "business" : "developer";
   const { status } = job;
+  const delivery = delivered(status);
   return (
     <SiteShell>
       <Card title={job.title} titleAs="h1">
@@ -141,6 +191,12 @@ export async function JobScreen({
           <dd>{job.doneWhen}</dd>
           <dt>Picked</dt>
           <dd>{formatDate(job.pickedAt)}</dd>
+          {status.state === "cancelled" ? (
+            <>
+              <dt>Cancelled</dt>
+              <dd>{formatDate(status.cancelledAt)}</dd>
+            </>
+          ) : null}
           {status.state === "completed" ? (
             <>
               <dt>Completed</dt>
@@ -154,15 +210,20 @@ export async function JobScreen({
           </Link>
         </p>
       </Card>
-      <JobProgress state={status.state} />
-      {status.state === "changes-requested" ? (
-        <FeedbackBlock feedback={status.feedback} />
-      ) : null}
-      {status.state === "picked" ? null : (
-        <SubmissionBlock
-          link={status.submission.link}
-          notes={status.submission.notes}
-        />
+      {status.state === "cancelled" ? null : (
+        <JobProgress state={status.state} />
+      )}
+      <DeadlineNotice job={job} />
+      {delivery === null ? null : (
+        <>
+          {delivery.feedback === null ? null : (
+            <FeedbackBlock feedback={delivery.feedback} />
+          )}
+          <SubmissionBlock
+            link={delivery.submission.link}
+            notes={delivery.submission.notes}
+          />
+        </>
       )}
       <NextStep key={status.state} job={job} viewer={viewer} />
     </SiteShell>

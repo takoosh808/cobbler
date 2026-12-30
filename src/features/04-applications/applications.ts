@@ -33,7 +33,10 @@ export interface Application {
 }
 
 export interface OwnApplication extends Application {
-  readonly jobId: Id<"job"> | null;
+  readonly job: {
+    readonly id: Id<"job">;
+    readonly cancelled: boolean;
+  } | null;
   readonly problem: {
     readonly title: string;
     readonly rewardUsd: number;
@@ -87,11 +90,11 @@ const ownRow = applicationRow.extend({
     closed_at: z.string().nullable(),
     taken: z.boolean(),
   }),
-  jobs: z.array(z.object({ id: z.uuid() })),
+  jobs: z.array(z.object({ id: z.uuid(), state: z.string() })),
 });
 
 const ownColumns =
-  `${columns}, problem:problems(title, reward_usd, closed_at, taken), jobs(id)` as const;
+  `${columns}, problem:problems(title, reward_usd, closed_at, taken), jobs(id, state)` as const;
 
 const applicantRow = applicationRow.extend({
   developer: z.object({ display_name: z.string() }),
@@ -111,7 +114,12 @@ function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
   const [job] = row.jobs;
   return {
     ...toApplication(row),
-    jobId: job ? { kind: "job", value: job.id } : null,
+    job: job
+      ? {
+          id: { kind: "job", value: job.id },
+          cancelled: job.state === "cancelled",
+        }
+      : null,
     problem: {
       title,
       rewardUsd: reward_usd,
@@ -229,6 +237,8 @@ export async function listOwnApplicationsWith(
     .select(ownColumns)
     .eq("developer_id", own.value)
     .order("ordinal", { ascending: false })
+    .order("ordinal", { referencedTable: "jobs", ascending: false })
+    .limit(1, { referencedTable: "jobs" })
     .limit(pageSize + 1);
   const response = await (after.value === undefined
     ? query

@@ -28,6 +28,8 @@ const row = {
   revision: 2,
   submission_link: "https://example.com/1",
   submission_notes: "Done.",
+  deadline_at: "2027-01-15T00:00:00Z",
+  is_overdue: false,
 };
 
 const good = { revision: 0, link: "https://example.com", notes: "Done." };
@@ -68,6 +70,8 @@ describe("a job row", () => {
     { state: "submitted", submission_link: null },
     { state: "changes-requested", feedback: null },
     { state: "completed", completed_at: null },
+    { state: "accepted", deadline_at: null },
+    { state: "cancelled", cancelled_at: "2027-01-02T00:00:00Z", feedback: null },
   ])("is rejected when %j lacks what the state needs", (change) => {
     expect(jobRow.safeParse({ ...row, ...change }).success).toBe(false);
   });

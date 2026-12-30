@@ -65,7 +65,7 @@ async function CompletedWork({
         >
           {after
             ? "There is nothing further back. Go back to the newest."
-            : "Jobs show here once both sides confirm the payment."}
+            : "Jobs show here once they are completed."}
         </EmptyState>
       ) : (
         <>
@@ -76,7 +76,7 @@ async function CompletedWork({
                 title={job.title}
                 href={`/problems/${job.problemId.value}`}
                 reward={formatReward(job.rewardUsd)}
-                meta={`${job.businessName} · Completed ${formatDate(job.completedAt)}`}
+                meta={`${job.businessName} · Completed ${formatDate(job.completedAt)}${job.payment === "unconfirmed" ? " · Delivered, payment unconfirmed" : ""}`}
               />
             ))}
           </CompletedJobList>

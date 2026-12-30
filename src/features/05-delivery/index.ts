@@ -1,6 +1,7 @@
 export type {
   AcceptField,
   AcceptWorkError,
+  CancelJobError,
   ChangesField,
   ConfirmPaymentError,
   GetJobError,
@@ -17,6 +18,8 @@ export type {
 } from "./jobs";
 export type {
   CompletedJob,
+  ConfirmedByBoth,
+  Deadline,
   Job,
   JobStatus,
   PaymentConfirmedBy,
@@ -25,6 +28,7 @@ export type {
 export { deliveryLimits } from "./schemas";
 export {
   acceptWork,
+  cancelJob,
   confirmPayment,
   getJob,
   getJobForProblem,

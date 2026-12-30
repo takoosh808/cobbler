@@ -49,9 +49,10 @@ describe("a revoked session", () => {
       await business.client.rpc("request_changes", { ...seen, note: "Again." }),
       await business.client.rpc("accept_work", seen),
       await business.client.rpc("confirm_payment", { target_job: accepted }),
+      await business.client.rpc("cancel_job", { target_job: picked }),
     ];
     expect(results.map((result) => result.error?.code)).toEqual(
-      Array(5).fill("42501"),
+      Array(6).fill("42501"),
     );
   });
 });
@@ -73,11 +74,13 @@ describe("job tables", () => {
           problem_id: crypto.randomUUID(),
           business_id: account.id,
           developer_id: account.id,
+          payment_confirmed: true,
         }),
+        await account.client.rpc("settle_jobs"),
         await account.client.rpc("refuse_job_change", { target_job: job }),
       ];
       expect(results.map((result) => result.error?.code)).toEqual(
-        Array(4).fill("42501"),
+        Array(5).fill("42501"),
       );
     }
     const pending = await unfinished();

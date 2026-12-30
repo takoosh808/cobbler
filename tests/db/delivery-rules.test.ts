@@ -145,8 +145,8 @@ describe("job lists", () => {
         submission_link, submission_notes, business_confirmed_at, developer_confirmed_at, completed_at)
         select id, '${owner.id}', '${worker.id}', 'completed', 1,
           'https://example.com', 'Done', now(), now(), now() from posted order by ordinal;
-      insert into public.completed_jobs (problem_id, business_id, developer_id)
-        select id, '${owner.id}', '${worker.id}' from posted order by ordinal;`);
+      insert into public.completed_jobs (problem_id, business_id, developer_id, payment_confirmed)
+        select id, '${owner.id}', '${worker.id}', true from posted order by ordinal;`);
 
     const lists = [
       (after?: string) => listOwnJobsWith(owner.client, "business", { after }),

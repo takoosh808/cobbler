@@ -32,7 +32,7 @@ export function PickDeveloperForm({
       />
       <ConfirmButton
         label={`Pick ${developerName}`}
-        question="This cannot be undone. The problem stops taking applications, and you cannot pick anyone else."
+        question="The problem stops taking applications. You can cancel the job while no work has been submitted."
         confirmLabel="Confirm pick"
         pending={pending}
       />

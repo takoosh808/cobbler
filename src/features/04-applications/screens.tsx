@@ -51,8 +51,11 @@ function isTaken(problem: Problem): boolean {
   return problem.state.status === "closed" && problem.state.taken;
 }
 
-function outcome({ jobId, problem }: OwnApplication): StatusBadgeProps {
-  if (jobId) {
+function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
+  if (job) {
+    if (job.cancelled) {
+      return { tone: "closed", label: "Job cancelled" };
+    }
     return { tone: "open", label: "You were picked" };
   }
   if (problem.state.status === "open") {
@@ -370,11 +373,11 @@ export async function OwnApplicationsScreen({
               meta={`${formatReward(application.problem.rewardUsd)} · Applied ${formatDate(application.appliedAt)}`}
             >
               {application.message}
-              {application.jobId ? (
+              {application.job ? (
                 <p>
                   <Link
                     className="text-link"
-                    href={`/jobs/${application.jobId.value}`}
+                    href={`/jobs/${application.job.id.value}`}
                   >
                     Open the job
                   </Link>

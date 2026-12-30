@@ -9,23 +9,45 @@ export interface Submission {
 
 export type PaymentConfirmedBy = "nobody" | "business" | "developer";
 
+export type ConfirmedByBoth = PaymentConfirmedBy | "both";
+
+export interface Deadline {
+  readonly at: string;
+  readonly passed: boolean;
+}
+
 export type JobStatus =
   | { readonly state: "picked" }
-  | { readonly state: "submitted"; readonly submission: Submission }
+  | {
+      readonly state: "submitted";
+      readonly submission: Submission;
+      readonly deadline: Deadline;
+    }
   | {
       readonly state: "changes-requested";
       readonly submission: Submission;
       readonly feedback: string;
+      readonly deadline: Deadline;
     }
   | {
       readonly state: "accepted";
       readonly submission: Submission;
       readonly paymentConfirmedBy: PaymentConfirmedBy;
+      readonly deadline: Deadline;
     }
   | {
       readonly state: "completed";
       readonly submission: Submission;
       readonly completedAt: string;
+      readonly paymentConfirmedBy: ConfirmedByBoth;
+    }
+  | {
+      readonly state: "cancelled";
+      readonly cancelledAt: string;
+      readonly delivery: {
+        readonly submission: Submission;
+        readonly feedback: string;
+      } | null;
     };
 
 export interface Job {
@@ -49,13 +71,14 @@ export interface CompletedJob {
   readonly title: string;
   readonly rewardUsd: number;
   readonly completedAt: string;
+  readonly payment: "confirmed" | "unconfirmed";
 }
 
 export const jobColumns =
-  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, problem:problems(title, reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
+  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, problem:problems(title, reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
-  "ordinal, problem_id, business_id, completed_at, problem:problems(title, reward_usd), business:profiles!completed_jobs_business_id_fkey(display_name)";
+  "ordinal, problem_id, business_id, completed_at, payment_confirmed, problem:problems(title, reward_usd), business:profiles!completed_jobs_business_id_fkey(display_name)";
 
 const name = z.object({ display_name: z.string() });
 
@@ -81,22 +104,38 @@ const delivered = shared.extend({
   submission_notes: z.string(),
 });
 
-export const jobRow = z.discriminatedUnion("state", [
-  shared.extend({ state: z.literal("picked") }),
-  delivered.extend({ state: z.literal("submitted") }),
-  delivered.extend({
-    state: z.literal("changes-requested"),
-    feedback: z.string(),
-  }),
-  delivered.extend({
-    state: z.literal("accepted"),
-    business_confirmed_at: z.string().nullable(),
-    developer_confirmed_at: z.string().nullable(),
-  }),
-  delivered.extend({
-    state: z.literal("completed"),
-    completed_at: z.string(),
-  }),
+const timed = delivered.extend({
+  deadline_at: z.string(),
+  is_overdue: z.boolean(),
+});
+
+const confirmations = {
+  business_confirmed_at: z.string().nullable(),
+  developer_confirmed_at: z.string().nullable(),
+};
+
+const cancelled = {
+  state: z.literal("cancelled"),
+  cancelled_at: z.string(),
+};
+
+export const jobRow = z.union([
+  z.discriminatedUnion("state", [
+    shared.extend({ state: z.literal("picked") }),
+    timed.extend({ state: z.literal("submitted") }),
+    timed.extend({
+      state: z.literal("changes-requested"),
+      feedback: z.string(),
+    }),
+    timed.extend({ state: z.literal("accepted"), ...confirmations }),
+    delivered.extend({
+      state: z.literal("completed"),
+      completed_at: z.string(),
+      ...confirmations,
+    }),
+  ]),
+  delivered.extend({ ...cancelled, feedback: z.string() }),
+  shared.extend({ ...cancelled, revision: z.literal(0) }),
 ]);
 
 export const completedRow = z.object({
@@ -104,44 +143,86 @@ export const completedRow = z.object({
   problem_id: z.uuid(),
   business_id: z.uuid(),
   completed_at: z.string(),
+  payment_confirmed: z.boolean(),
   problem: z.object({ title: z.string(), reward_usd: z.int() }),
   business: name,
 });
 
-function toStatus(row: z.infer<typeof jobRow>): JobStatus {
-  if (row.state === "picked") {
-    return { state: "picked" };
-  }
-  const submission = {
+type Row = z.infer<typeof jobRow>;
+
+function toSubmission(row: {
+  readonly submission_link: string;
+  readonly submission_notes: string;
+  readonly revision: number;
+}): Submission {
+  return {
     link: row.submission_link,
     notes: row.submission_notes,
     revision: row.revision,
   };
+}
+
+function toDeadline(row: {
+  readonly deadline_at: string;
+  readonly is_overdue: boolean;
+}): Deadline {
+  return { at: row.deadline_at, passed: row.is_overdue };
+}
+
+function confirmedBy(row: {
+  readonly business_confirmed_at: string | null;
+  readonly developer_confirmed_at: string | null;
+}): PaymentConfirmedBy {
+  return row.business_confirmed_at !== null
+    ? "business"
+    : row.developer_confirmed_at !== null
+      ? "developer"
+      : "nobody";
+}
+
+function toStatus(row: Row): JobStatus {
   switch (row.state) {
+    case "picked":
+      return { state: "picked" };
     case "submitted":
-      return { state: "submitted", submission };
+      return {
+        state: "submitted",
+        submission: toSubmission(row),
+        deadline: toDeadline(row),
+      };
     case "changes-requested":
       return {
         state: "changes-requested",
-        submission,
+        submission: toSubmission(row),
         feedback: row.feedback,
+        deadline: toDeadline(row),
       };
     case "accepted":
       return {
         state: "accepted",
-        submission,
-        paymentConfirmedBy:
-          row.business_confirmed_at !== null
-            ? "business"
-            : row.developer_confirmed_at !== null
-              ? "developer"
-              : "nobody",
+        submission: toSubmission(row),
+        paymentConfirmedBy: confirmedBy(row),
+        deadline: toDeadline(row),
       };
     case "completed":
       return {
         state: "completed",
-        submission,
+        submission: toSubmission(row),
         completedAt: row.completed_at,
+        paymentConfirmedBy:
+          row.business_confirmed_at !== null &&
+          row.developer_confirmed_at !== null
+            ? "both"
+            : confirmedBy(row),
+      };
+    case "cancelled":
+      return {
+        state: "cancelled",
+        cancelledAt: row.cancelled_at,
+        delivery:
+          "submission_link" in row
+            ? { submission: toSubmission(row), feedback: row.feedback }
+            : null,
       };
   }
 }
@@ -172,5 +253,6 @@ export function toCompletedJob(
     title: row.problem.title,
     rewardUsd: row.problem.reward_usd,
     completedAt: row.completed_at,
+    payment: row.payment_confirmed ? "confirmed" : "unconfirmed",
   };
 }

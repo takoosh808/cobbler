@@ -16,7 +16,7 @@ const stepLabels: Readonly<Record<JobProgressState, string>> = {
   submitted: "Submitted",
   "changes-requested": "Changes requested",
   accepted: "Accepted",
-  completed: "Paid and completed",
+  completed: "Completed",
 };
 
 const usualSteps: readonly JobProgressState[] = [

@@ -68,6 +68,7 @@ export type SubmitWorkError = InvalidInput<SubmissionField> | JobStepError;
 export type RequestChangesError = InvalidInput<ChangesField> | JobStepError;
 export type AcceptWorkError = InvalidInput<AcceptField> | JobStepError;
 export type ConfirmPaymentError = JobStepError;
+export type CancelJobError = JobStepError;
 
 export type GetJobError = Unauthenticated | NotFound | Unavailable;
 
@@ -255,6 +256,22 @@ export async function confirmPaymentWith(
   );
 }
 
+export async function cancelJobWith(
+  client: Client,
+  jobId: unknown,
+): Promise<Result<Job, CancelJobError>> {
+  const id = await actingOn(client, jobId);
+  if (!id.ok) {
+    return id;
+  }
+  return steppedJob(
+    await client
+      .rpc("cancel_job", { target_job: id.value })
+      .select(jobColumns)
+      .single(),
+  );
+}
+
 function foundJob(response: Reply): Result<Job | null, Unavailable> {
   const parsed = jobRow.nullable().safeParse(response.data);
   return response.error || !parsed.success
@@ -302,6 +319,7 @@ export async function getJobForProblemWith(
       .from("jobs")
       .select(jobColumns)
       .eq("problem_id", id.data)
+      .neq("state", "cancelled")
       .maybeSingle(),
   );
 }

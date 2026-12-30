@@ -14,6 +14,7 @@ import type {
 import type { Job } from "./rows";
 import {
   acceptWork,
+  cancelJob,
   confirmPayment,
   pickDeveloper,
   requestChanges,
@@ -101,4 +102,8 @@ export async function acceptWorkAction(
 
 export async function confirmPaymentAction(jobId: string) {
   return step(() => confirmPayment(jobId));
+}
+
+export async function cancelJobAction(jobId: string) {
+  return step(() => cancelJob(jobId));
 }

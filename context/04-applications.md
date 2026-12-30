@@ -6,6 +6,6 @@ The database allows inserts only to developers, for themselves; a trigger, run a
 
 Planner statistics are off for the application columns, so `count=planned` cannot reveal how many applications a problem has. It still shows roughly how many applications exist in total.
 
-Public surface: `index.ts` (server only): `applyToProblem`, `getOwnApplication`, `listOwnApplications` (with the job id when you were picked), `listApplicants` (posting business only, otherwise `not-found`) and `applicationLimits`. Logic taking a client is in `applications.ts`. Lists are newest first and paged like problems.
+Public surface: `index.ts` (server only): `applyToProblem`, `getOwnApplication`, `listOwnApplications` (with your newest job, and whether it was cancelled, when you were picked), `listApplicants` (posting business only, otherwise `not-found`) and `applicationLimits`. Logic taking a client is in `applications.ts`. Lists are newest first and paged like problems.
 
 Pages: `/problems/[problemId]`, `/problems/[problemId]/edit` (the `03-problems` form, told whether anyone applied) and `/applications`, built in `screens.tsx`. The problem page shows the owner the close control and the applicants, each with a pick button from `05-delivery` while the problem is open, and shows a developer the apply form or their own application. On a taken problem the two parties also get a link to the job.

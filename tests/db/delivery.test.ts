@@ -161,7 +161,11 @@ describe("a job", () => {
       value: { status: { state: "completed" } },
     });
     expect(await record()).toMatchObject({
-      value: { items: [{ title: "Fix checkout", rewardUsd: 50 }] },
+      value: {
+        items: [
+          { title: "Fix checkout", rewardUsd: 50, payment: "confirmed" },
+        ],
+      },
     });
     expect(await reviewSteps(job)).toEqual(allRefused);
     expect(await submitWorkWith(developer.client, job, work(1))).toEqual(
