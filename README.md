@@ -33,3 +33,17 @@ TypeScript and React, with strict types and numbered feature folders so the code
 A team of agents (frontend, backend, design, verification and review) works in a loop: create, verify, test, fix, ship. A stage ships only when every acceptance criterion passes. The review agent starts with fresh context and looks for holes in completeness, security and performance.
 
 Code has no comments. Changes reach `main` through pull requests.
+
+
+## Read next
+[VISION.md](VISION.md) holds the acceptance criteria. [context/architecture.md](context/architecture.md) maps the code.
+
+## Run it
+```
+npm ci
+npm run dev
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
