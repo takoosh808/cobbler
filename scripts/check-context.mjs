@@ -11,6 +11,7 @@ const requiredFeatures = [
   "06-moderation",
 ];
 const minimumWords = 5;
+const linkDefinition = /(?:^|[\r\n])[ \t>*+\-\d.)]*\[(?:\\[\s\S]|[^\\[\]])*\]:/;
 
 function contextProblem(root, name) {
   const file = `context/${name}.md`;
@@ -23,6 +24,9 @@ function contextProblem(root, name) {
   }
   if (text.includes("<!--")) {
     return `${file} must not contain HTML comments`;
+  }
+  if (linkDefinition.test(text)) {
+    return `${file} must not contain link reference definitions, which render as hidden comments`;
   }
   const lines = text
     .split("\n")

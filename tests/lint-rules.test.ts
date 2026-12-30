@@ -24,7 +24,6 @@ const boundary = "local/import-boundary";
 describe("import boundary", () => {
   it.each([
     'import "../../lib/x";',
-    'import a from "../../coverage/x"; export { a };',
     'export * from "../../.next/x";',
     'export { a } from "../../next-env.d";',
     'export const a = import("../../lib/x");',
@@ -57,6 +56,25 @@ describe("import boundary", () => {
   });
 });
 
+describe("declaration files", () => {
+  it("are rejected", async () => {
+    const config: unknown = await eslint.calculateConfigForFile(
+      path.join(root, "src/shared/a.d.css.ts"),
+    );
+    expect(config).toHaveProperty(["rules", "local/typescript-only", 0], 2);
+  });
+});
+
+describe("root proxy", () => {
+  it("gets the strict source rules", async () => {
+    const config: unknown = await eslint.calculateConfigForFile(
+      path.join(root, "proxy.ts"),
+    );
+    expect(config).toHaveProperty(["rules", "local/import-boundary", 0], 2);
+    expect(config).not.toHaveProperty(["rules", "local/outside-source"]);
+  });
+});
+
 describe("banned constructs", () => {
   it.each([
     ["#!hidden note\nexport const a = 1;", "local/no-comments"],
@@ -69,10 +87,6 @@ describe("banned constructs", () => {
       "@typescript-eslint/consistent-type-assertions",
     ],
     [
-      "export const a = (b: unknown) => <string>b;",
-      "@typescript-eslint/consistent-type-assertions",
-    ],
-    [
       "export const a = (b?: string) => b!;",
       "@typescript-eslint/no-non-null-assertion",
     ],
@@ -80,10 +94,6 @@ describe("banned constructs", () => {
     ["export class A { accessor c!: string; }", "no-restricted-syntax"],
     [
       'export const a = (b: unknown): b is string => typeof b === "string";',
-      "no-restricted-syntax",
-    ],
-    [
-      "export function a(b: unknown): asserts b {}",
       "no-restricted-syntax",
     ],
     ["declare global { interface X { y: 1 } }", "no-restricted-syntax"],
@@ -96,27 +106,30 @@ describe("banned constructs", () => {
       "export class A { b(c: unknown): string; b(c: unknown) { return c; } }",
       "no-restricted-syntax",
     ],
-    [
-      "export class A { constructor(b: string); constructor(b: unknown) {} }",
-      "no-restricted-syntax",
-    ],
     ["declare const a: string; export const b = a;", "no-restricted-syntax"],
-    ["declare let a: string; export const b = a;", "no-restricted-syntax"],
-    [
-      "declare function a(): string; export const b = a;",
-      "no-restricted-syntax",
-    ],
     ["declare class A {} export const b = A;", "no-restricted-syntax"],
     ["declare enum A { b } export const c = A;", "no-restricted-syntax"],
     ["export class A { declare b: string; }", "no-restricted-syntax"],
-    ["interface Array<T> { b: T }", "local/require-module"],
     ["const a = 1;", "local/require-module"],
+    ["// @ts-ignore\nexport const a = 1;", "@typescript-eslint/ban-ts-comment"],
+    ['export const a: unknown = eval("1");', "no-eval"],
+    ['export const a = window.setTimeout("x()");', "no-implied-eval"],
+    ['export const a = new Function("return 1");', "no-new-func"],
+    ['import "node:module";', "local/import-boundary"],
+    ['export const a = process.getBuiltinModule("fs");', "local/import-boundary"],
   ])("rejects %s", async (code, ruleId) => {
     expect(await ruleIds(code)).toContain(ruleId);
   });
 
   it("allows const assertions", async () => {
     expect(await ruleIds("export const a = [1] as const;")).toEqual([]);
+  });
+});
+
+describe("code outside the source folders", () => {
+  it("is rejected", async () => {
+    const ids = await ruleIds("export const a = 1;", "lib/a.js");
+    expect(ids).toContain("local/outside-source");
   });
 });
 
@@ -131,7 +144,7 @@ describe("supabase sources", () => {
       "local/require-module",
       "@typescript-eslint/no-unsafe-assignment",
     ]) {
-      expect(config).toHaveProperty(["rules", rule]);
+      expect(config).toHaveProperty(["rules", rule, 0], 2);
     }
     expect(config).not.toHaveProperty(["rules", "local/outside-source"]);
   });

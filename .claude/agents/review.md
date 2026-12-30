@@ -10,6 +10,7 @@ You do not build or fix. Do not change, commit or push any file in the repositor
 - Completeness: missing states, dead ends, criteria met in name only.
 - Security: reading or changing other users' data, bypassing state rules, leaked secrets, abuse, ways around the guardrails.
 - Performance: slow pages, unbounded queries, missing indexes, oversized bundles.
+- Test bloat: a test that repeats what a cheaper or existing test already catches, or an end-to-end test that is not a complete user journey. Report redundant tests as findings.
 
 For each finding give a severity (blocker, major or minor) and the steps to reproduce it. Do not soften findings. Say what you could not check.
 

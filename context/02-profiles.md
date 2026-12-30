@@ -1,3 +1,9 @@
 # 02-profiles
 
-One profile per account, editable only by its owner.
+One profile per account, created when the account is completed, editable only by its owner. Row level security limits updates to the owner, and column grants limit them to display name, bio and website. Accounts with a profile can read profiles; visitors and unfinished accounts cannot. Nobody but the database can read the age confirmation time.
+
+Public surface: `index.ts` (server only). Logic taking a client is in `profiles.ts`, input schemas in `schemas.ts`. Limits in the schemas match the table constraints.
+
+Names reject control, invisible and direction-override characters and private-use characters (bios allow tabs and line breaks), and names need at least one character that is not a space or combining mark. The list is in `characters.ts` and repeated in the migration; change both. Website links must be https to a domain name with no user name or password, and are stored in normal form. Internationalised (punycode) domains are refused.
+
+Pages: `/profile`, `/profile/edit` and `/profiles/[accountId]`, built in `screens.tsx`. Signed-out visitors are redirected to `/sign-in`; an unknown account shows the not found page.

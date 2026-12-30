@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Button,
+  Card,
+  CheckboxField,
+  FormError,
+  TextField,
+} from "../../shared/ui";
+import { useFormAction } from "../../shared/use-form-action";
+import { signUpAction } from "./actions";
+import type { SignUpError, SignUpField } from "./auth";
+import { EmailRequestForm } from "./email-request-form";
+
+const formMessages: Readonly<Record<SignUpError["code"], string>> = {
+  "invalid-input": "Check the highlighted fields.",
+  "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
+  unavailable: "We could not create your account. Try again in a moment.",
+};
+
+const fieldMessages: Readonly<Record<SignUpField, string>> = {
+  email: "Enter a valid email address.",
+  confirmedAdult: "You must confirm that you are 18 or older.",
+};
+
+export function SignUpForm() {
+  const { state, pending, form } = useFormAction(signUpAction, {
+    status: "idle",
+  });
+
+  if (state.status === "confirm-email") {
+    return (
+      <Card title="Check your email" titleAs="h1">
+        <p role="status">
+          If an account can be created for that address, we have sent it a
+          confirmation link. Open it to choose your password and finish your
+          account.
+        </p>
+        <EmailRequestForm kind="confirmation" email={state.email} />
+        <p>
+          No email? You may already have an account.{" "}
+          <Link href="/sign-in">Go to sign in</Link> or{" "}
+          <Link href="/forgot-password">reset your password</Link>.
+        </p>
+      </Card>
+    );
+  }
+
+  const error = state.status === "failed" ? state.error : undefined;
+  const errorsFor = (field: SignUpField) =>
+    error?.code === "invalid-input" && error.fields[field]
+      ? [fieldMessages[field]]
+      : undefined;
+
+  return (
+    <Card title="Sign up" titleAs="h1">
+      <FormError message={error && formMessages[error.code]} />
+      <form {...form} className="form">
+        <TextField
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          errors={errorsFor("email")}
+          required
+        />
+        <CheckboxField
+          name="confirmedAdult"
+          label="I confirm that I am 18 or older."
+          errors={errorsFor("confirmedAdult")}
+          required
+        />
+        <Button type="submit" pending={pending}>
+          Send confirmation link
+        </Button>
+      </form>
+      <p>
+        Already have an account? <Link href="/sign-in">Sign in</Link>
+      </p>
+    </Card>
+  );
+}

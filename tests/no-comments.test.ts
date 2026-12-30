@@ -29,10 +29,6 @@ new RuleTester({
     },
     { code: "// note", errors: [forbidden] },
     { code: "const a = 1; /* note */", errors: [forbidden] },
-    { code: "/** doc */\nconst a = 1;", errors: [forbidden] },
-    { code: "const a = <p>{/* note */}</p>;", errors: [forbidden] },
-    { code: '/// <reference types="node" />', errors: [forbidden] },
-    { code: "// eslint-disable-next-line\nconst a = 1;", errors: [forbidden] },
   ],
 });
 

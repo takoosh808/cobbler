@@ -1,6 +1,6 @@
 const protectedDirectories = new Set([".github", ".claude", "node_modules"]);
 const protectedRootDirectories = new Set(["scripts", "tooling"]);
-const protectedRootFiles = new Set(["vision.md", ".nvmrc", ".gitmodules"]);
+const protectedRootFiles = new Set(["vision.md", ".nvmrc", ".gitmodules", "proxy.ts"]);
 const protectedBasenames = [
   /^eslint\.config\./,
   /^\.eslintrc/,

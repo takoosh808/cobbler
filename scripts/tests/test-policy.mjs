@@ -12,6 +12,7 @@ test("protects guardrail and build configuration", () => {
     "tests/tsconfig.json",
     "package.json",
     "next.config.ts",
+    "proxy.ts",
     ".babelrc",
     ".babelrc.json",
     "babel.config.json",
@@ -98,6 +99,45 @@ test("finds comments in SQL, including function bodies", () => {
   for (const text of clean) {
     assert.equal(contentProblem("supabase/a.sql", text), null, text);
   }
+});
+
+test("rejects active content in SVG and XML", () => {
+  const active = [
+    "<svg><script>a()</script></svg>",
+    "<svg><svg:script>a()</svg:script></svg>",
+    '<svg onload="a()"></svg>',
+    "<svg><a x='1'onclick = 'a()'/></svg>",
+    "<svg/onload=a()>",
+    '<svg><a href="javascript:a()"/></svg>',
+    '<svg><a xlink:href="JavaScript:a()"/></svg>',
+    '<svg><a href="&#106;ava&#x73;cript&colon;a()"/></svg>',
+    '<svg><a href="java&#9;script:a()"/></svg>',
+    '<svg><a href="data:text/html,x"/></svg>',
+    '<svg><set attributeName="href" to="x"/></svg>',
+    '<svg><animate attributeName="xlink:href" values="x"/></svg>',
+    "<svg><foreignObject/></svg>",
+    '<!DOCTYPE svg [<!ENTITY a "x">]><svg/>',
+    '<?xml-stylesheet href="x.xsl"?><svg/>',
+    '<?xml version="1.0" encoding="UTF-7"?><svg/>',
+    "<\0s\0v\0g\0>\0",
+  ];
+  for (const text of active) {
+    assert.ok(contentProblem("public/a.svg", text), text);
+    assert.ok(contentProblem("public/a.xml", text), text);
+  }
+  const clean =
+    '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><a href="https://example.com/on"><path d="M0 0h1v1z" stroke-linejoin="round"/></a><text>one &amp; only</text></svg>';
+  assert.equal(contentProblem("public/a.svg", clean), null);
+});
+
+test("allows only clean email templates as HTML, and only in supabase", () => {
+  const path = "supabase/templates/a.html";
+  assert.equal(pathProblem(path), null);
+  assert.equal(contentProblem(path, '<a href="{{ .SiteURL }}/auth/confirm">x</a>'), null);
+  assert.ok(contentProblem(path, "<script>a()</script>"));
+  assert.ok(contentProblem(path, "<!-- why --><p>x</p>"));
+  assert.ok(pathProblem("src/a.html"));
+  assert.ok(pathProblem("public/a.html"));
 });
 
 test("finds comments in other checked formats", () => {
