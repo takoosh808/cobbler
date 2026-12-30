@@ -17,10 +17,10 @@ function seed(business: string, developer: string): string {
       select gen_random_uuid() as id from generate_series(1, 20);
     insert into auth.users (id) select id from others;
     insert into public.profiles (id, role, display_name) select id, 'developer', 'Other' from others;
-    insert into public.applications (problem_id, developer_id, message)
-      select id, '${developer}', 'Mine' from posted order by ordinal;
-    insert into public.applications (problem_id, developer_id, message)
-      select (select id from posted order by ordinal limit 1), id, 'Theirs' from others;
+    insert into public.applications (problem_id, developer_id, message, terms_version)
+      select id, '${developer}', 'Mine', 1 from posted order by ordinal;
+    insert into public.applications (problem_id, developer_id, message, terms_version)
+      select (select id from posted order by ordinal limit 1), id, 'Theirs', 1 from others;
     select id from posted order by ordinal limit 1;`);
 }
 

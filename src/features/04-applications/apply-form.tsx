@@ -7,11 +7,13 @@ import { applyAction } from "./actions";
 import type { ApplyError } from "./applications";
 
 const formMessages: Readonly<Record<ApplyError["code"], string>> = {
-  "invalid-input": "Check the highlighted field.",
+  "invalid-input": "Check the highlighted field, or reload the page.",
   unauthenticated: "You are signed out. Sign in, then try again.",
   forbidden: "Only developer accounts can apply.",
   "not-found": "This problem no longer exists.",
   "problem-closed": "This problem is closed to new applications.",
+  "terms-changed":
+    "The reward or \"Done when\" changed while you were writing. Check them above, then send again.",
   "already-applied":
     "You have already applied to this problem. Reload the page to see it.",
   unavailable: "We could not send your application. Try again in a moment.",
@@ -19,9 +21,11 @@ const formMessages: Readonly<Record<ApplyError["code"], string>> = {
 
 export function ApplyForm({
   problemId,
+  termsVersion,
   maxLength,
 }: {
   readonly problemId: string;
+  readonly termsVersion: number;
   readonly maxLength: number;
 }) {
   const { state, pending, form } = useFormAction(
@@ -33,6 +37,7 @@ export function ApplyForm({
     <Card title="Apply">
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
+        <input type="hidden" name="termsVersion" value={termsVersion} />
         <TextAreaField
           name="message"
           label="Message to the business"

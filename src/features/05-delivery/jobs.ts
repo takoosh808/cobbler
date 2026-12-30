@@ -14,6 +14,7 @@ import { pageSize, toPage } from "../../shared/page";
 import type { Client } from "../../shared/supabase/client";
 import { signedInId } from "../../shared/supabase/signed-in";
 import type { FindUserId } from "../../shared/supabase/user";
+import type { Role } from "../01-accounts/auth";
 import { accountIdInput } from "../02-profiles/schemas";
 import type { ProblemClosed } from "../03-problems/problems";
 import { problemIdInput } from "../03-problems/schemas";
@@ -175,9 +176,15 @@ export async function submitWorkWith(
   if (!id.ok) {
     return id;
   }
+  const { revision, link, notes } = parsed.data;
   return steppedJob(
     await client
-      .rpc("submit_work", { target_job: id.value, ...parsed.data })
+      .rpc("submit_work", {
+        target_job: id.value,
+        seen_revision: revision,
+        link,
+        notes,
+      })
       .select(jobColumns)
       .single(),
   );
@@ -301,6 +308,7 @@ export async function getJobForProblemWith(
 
 export async function listOwnJobsWith(
   client: Client,
+  role: Role,
   input: unknown,
   findUser?: FindUserId,
 ): Promise<Result<Page<Job>, ListJobsError>> {
@@ -312,16 +320,7 @@ export async function listOwnJobsWith(
   if (!parsed.success) {
     return invalid(parsed.error);
   }
-  const account = await client
-    .from("profiles")
-    .select("role")
-    .eq("id", own.value)
-    .maybeSingle();
-  if (account.error) {
-    return fail({ code: "unavailable" });
-  }
-  const side =
-    account.data?.role === "business" ? "business_id" : "developer_id";
+  const side = role === "business" ? "business_id" : "developer_id";
   const query = client
     .from("jobs")
     .select(jobColumns)

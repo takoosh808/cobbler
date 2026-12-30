@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Page, Result } from "../../shared";
 import { withDeadline } from "../../shared/deadline";
 import {
@@ -6,6 +7,7 @@ import {
   requestClient,
   requestUserId,
 } from "../../shared/supabase/server";
+import type { Role } from "../01-accounts/auth";
 import {
   acceptWorkWith,
   confirmPaymentWith,
@@ -79,19 +81,19 @@ export async function getJob(
   );
 }
 
-export async function getJobForProblem(
-  problemId: unknown,
-): Promise<Result<Job | null, GetJobError>> {
-  return withDeadline(
-    getJobForProblemWith(await requestClient(), problemId, requestUserId),
-  );
-}
+export const getJobForProblem = cache(
+  async (problemId: unknown): Promise<Result<Job | null, GetJobError>> =>
+    withDeadline(
+      getJobForProblemWith(await requestClient(), problemId, requestUserId),
+    ),
+);
 
 export async function listOwnJobs(
+  role: Role,
   input: unknown,
 ): Promise<Result<Page<Job>, ListJobsError>> {
   return withDeadline(
-    listOwnJobsWith(await requestClient(), input, requestUserId),
+    listOwnJobsWith(await requestClient(), role, input, requestUserId),
   );
 }
 

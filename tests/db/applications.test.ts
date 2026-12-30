@@ -9,7 +9,7 @@ import {
   listApplicantsWith,
   listOwnApplicationsWith,
 } from "../../src/features/04-applications/applications";
-import { member, openSqlSession, runSql, visitor } from "./stack";
+import { member, raceAgainst, visitor } from "./stack";
 
 type Account = Awaited<ReturnType<typeof member>>;
 
@@ -41,7 +41,8 @@ async function post(): Promise<string> {
   return made.value.id.value;
 }
 
-const input = { message: "I can fix this." };
+const input = { message: "I can fix this.", termsVersion: 1 };
+const row = { message: input.message, terms_version: 1 };
 const failed = (code: string) => ({ ok: false, error: { code } });
 
 describe("applying", () => {
@@ -57,33 +58,15 @@ describe("applying", () => {
 
   it("is refused once the problem is closed, even mid-close", async () => {
     const id = await post();
-    const closing = openSqlSession();
-    await closing.run(
-      `begin; update public.problems set closed_at = now() where id = '${id}';`,
+    const applying = await raceAgainst(
+      `update public.problems set closed_at = now() where id = '${id}';`,
+      () => applyToProblemWith(developer.client, id, input),
     );
-    let settled = false;
-    const applying = applyToProblemWith(developer.client, id, input).finally(
-      () => {
-        settled = true;
-      },
-    );
-    await expect
-      .poll(
-        () =>
-          settled ||
-          runSql(
-            "select exists (select 1 from pg_stat_activity where wait_event_type = 'Lock' and query ilike '%applications%');",
-          ) === "t",
-        { timeout: 5000 },
-      )
-      .toBe(true);
-    await closing.run("commit;");
-    closing.end();
-    expect(await applying).toEqual(failed("problem-closed"));
+    expect(applying).toEqual(failed("problem-closed"));
 
     const direct = await other.client
       .from("applications")
-      .insert({ problem_id: id, ...input });
+      .insert({ problem_id: id, ...row });
     expect(direct.status).toBe(409);
   });
 
@@ -100,7 +83,7 @@ describe("applying", () => {
     }
     const direct = await visitor()
       .from("applications")
-      .insert({ problem_id: id, ...input });
+      .insert({ problem_id: id, ...row });
     expect(direct.error?.code).toBe("42501");
     expect(
       await applyToProblemWith(developer.client, crypto.randomUUID(), input),
@@ -113,15 +96,15 @@ describe("applying", () => {
     const forged = await table().insert({
       problem_id: id,
       developer_id: other.id,
-      ...input,
+      ...row,
     });
     expect(forged.error?.code).toBe("42501");
     for (const message of ["", " x", "a\u202eb", "a".repeat(1001)]) {
-      const bad = await table().insert({ problem_id: id, message });
+      const bad = await table().insert({ ...row, problem_id: id, message });
       expect(bad.error?.code).toBe("23514");
     }
     await applyToProblemWith(developer.client, id, input);
-    const edited = await table().update(input).eq("problem_id", id);
+    const edited = await table().update(row).eq("problem_id", id);
     expect(edited.error?.code).toBe("42501");
     const removed = await table().delete().eq("problem_id", id);
     expect(removed.error?.code).toBe("42501");
@@ -156,7 +139,7 @@ describe("an application", () => {
       );
     }
     expect(await getOwnApplicationWith(developer.client, id)).toMatchObject({
-      value: input,
+      value: { message: input.message },
     });
     expect(await getOwnApplicationWith(other.client, id)).toEqual({
       ok: true,

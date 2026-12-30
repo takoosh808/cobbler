@@ -251,8 +251,10 @@ export async function NewProblemScreen() {
 
 export async function EditProblemScreen({
   params,
+  hasApplicants,
 }: {
   readonly params: Promise<{ readonly problemId: string }>;
+  readonly hasApplicants: (problemId: string) => Promise<boolean>;
 }) {
   const title = "Edit problem";
   const member = await getMember();
@@ -307,6 +309,7 @@ export async function EditProblemScreen({
           rewardUsd: problem.rewardUsd,
           category: problem.category,
         }}
+        termsLocked={await hasApplicants(problem.id.value)}
         categories={categories}
         limits={problemLimits}
         backHref={back}

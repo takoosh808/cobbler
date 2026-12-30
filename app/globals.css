@@ -212,6 +212,12 @@ textarea.field__control {
   resize: vertical;
 }
 
+.field__control[readonly] {
+  background: transparent;
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+
 .field__control[aria-invalid="true"] {
   border: 2px solid var(--color-danger);
 }

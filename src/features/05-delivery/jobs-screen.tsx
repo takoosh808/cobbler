@@ -39,7 +39,7 @@ export async function JobsScreen({
     );
   }
   const { after } = await searchParams;
-  const result = await listOwnJobs({ after });
+  const result = await listOwnJobs(member.role, { after });
   if (!result.ok) {
     return (
       <PageNotice

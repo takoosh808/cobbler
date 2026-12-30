@@ -49,6 +49,7 @@ export interface ProblemSummary {
 export interface Problem extends ProblemSummary {
   readonly description: string;
   readonly doneWhen: string;
+  readonly termsVersion: number;
 }
 
 export type ProblemField = keyof z.infer<typeof problemInput>;
@@ -97,7 +98,7 @@ const sharedColumns =
 
 const listColumns = `${sharedColumns}, summary` as const;
 
-const columns = `${sharedColumns}, summary, description, done_when` as const;
+const columns = `${sharedColumns}, summary, description, done_when, terms_version` as const;
 
 const summaryLength = 200;
 
@@ -118,6 +119,7 @@ const summaryRow = z.object({
 const problemRow = summaryRow.extend({
   description: z.string(),
   done_when: z.string(),
+  terms_version: z.int(),
 });
 
 function shortened(summary: string): string {
@@ -149,6 +151,7 @@ function toProblem(row: z.infer<typeof problemRow>): Problem {
     ...toSummary(row),
     description: row.description,
     doneWhen: row.done_when,
+    termsVersion: row.terms_version,
   };
 }
 

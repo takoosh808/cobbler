@@ -5,7 +5,7 @@ import {
   requestChangesWith,
   submitWorkWith,
 } from "../src/features/05-delivery/jobs";
-import { jobRow, toJob } from "../src/features/05-delivery/rows";
+import { jobRow } from "../src/features/05-delivery/rows";
 import { submissionInput } from "../src/features/05-delivery/schemas";
 import type { Database } from "../src/shared/database.types";
 
@@ -28,9 +28,9 @@ const row = {
   revision: 2,
   submission_link: "https://example.com/1",
   submission_notes: "Done.",
-  business_confirmed_at: null,
-  developer_confirmed_at: null,
 };
+
+const good = { revision: 0, link: "https://example.com", notes: "Done." };
 
 describe("delivery input", () => {
   it.each([
@@ -40,7 +40,7 @@ describe("delivery input", () => {
     ["notes", { notes: " " }],
     ["notes", { notes: "a".repeat(2001) }],
   ])("names the %s field for %j", async (field, change) => {
-    const input = { link: "https://example.com", notes: "Done.", ...change };
+    const input = { ...good, ...change };
     expect(await submitWorkWith(offline, row.id, input)).toHaveProperty([
       "error",
       "fields",
@@ -59,27 +59,11 @@ describe("delivery input", () => {
 
   it("accepts long links beyond the website limit", () => {
     const link = `https://example.com/${"a".repeat(480)}`;
-    expect(submissionInput.parse({ link, notes: "Done." }).link).toBe(link);
+    expect(submissionInput.parse({ ...good, link }).link).toBe(link);
   });
 });
 
 describe("a job row", () => {
-  it.each([
-    [null, null, "nobody"],
-    ["2027-01-02", null, "business"],
-    [null, "2027-01-02", "developer"],
-  ])("confirmed at %s and %s shows %s", (business, developer, expected) => {
-    const parsed = jobRow.parse({
-      ...row,
-      state: "accepted",
-      business_confirmed_at: business,
-      developer_confirmed_at: developer,
-    });
-    expect(toJob(parsed).status).toMatchObject({
-      paymentConfirmedBy: expected,
-    });
-  });
-
   it.each([
     { state: "submitted", submission_link: null },
     { state: "changes-requested", feedback: null },

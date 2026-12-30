@@ -12,11 +12,10 @@ import {
 import {
   failed,
   postWithApplicants,
-  raceAgainst,
   work,
   type Account,
 } from "./delivery-setup";
-import { member } from "./stack";
+import { member, raceAgainst } from "./stack";
 
 let business: Account;
 let rival: Account;
@@ -63,14 +62,17 @@ describe("picking", () => {
     expect(await pick(rival, developer.id)).toEqual(failed("not-found"));
     expect(await pick(developer, developer.id)).toEqual(failed("not-found"));
     expect(await pick(business, late.id)).toEqual(failed("not-an-applicant"));
-    const both = await Promise.all([
-      pick(business, developer.id),
-      pick(business, other.id),
-    ]);
-    expect(both.filter((result) => result.ok)).toHaveLength(1);
-    expect(both).toContainEqual(failed("problem-closed"));
+    const second = await raceAgainst(
+      `select set_config('request.jwt.claims', json_build_object('sub', user_id, 'session_id', id)::text, true) from auth.sessions where user_id = '${business.id}' limit 1;
+      select public.pick_developer('${problem}', '${developer.id}');`,
+      () => pick(business, other.id),
+    );
+    expect(second).toEqual(failed("problem-closed"));
     expect(
-      await applyToProblemWith(late.client, problem, { message: "Me." }),
+      await applyToProblemWith(late.client, problem, {
+        message: "Me.",
+        termsVersion: 1,
+      }),
     ).toEqual(failed("problem-closed"));
     expect(await getProblemWith(late.client, problem)).toMatchObject({
       value: { state: { status: "closed", taken: true } },
@@ -81,20 +83,20 @@ describe("picking", () => {
 describe("a job", () => {
   it("moves only forward, by the right party, on what they saw", async () => {
     const job = await picked();
-    expect(await submitWorkWith(business.client, job, work)).toEqual(
+    expect(await submitWorkWith(business.client, job, work(0))).toEqual(
       failed("forbidden"),
     );
     for (const stranger of [rival, other]) {
-      expect(await submitWorkWith(stranger.client, job, work)).toEqual(
+      expect(await submitWorkWith(stranger.client, job, work(0))).toEqual(
         failed("not-found"),
       );
     }
     expect(await reviewSteps(job)).toEqual(allRefused);
 
-    expect(await submitWorkWith(developer.client, job, work)).toMatchObject({
+    expect(await submitWorkWith(developer.client, job, work(0))).toMatchObject({
       value: { status: { state: "submitted", submission: { revision: 1 } } },
     });
-    expect(await submitWorkWith(developer.client, job, work)).toEqual(
+    expect(await submitWorkWith(developer.client, job, work(1))).toEqual(
       failed(refused),
     );
     expect(await confirmPaymentWith(developer.client, job)).toEqual(
@@ -115,10 +117,19 @@ describe("a job", () => {
     });
     expect(await reviewSteps(job)).toEqual(allRefused);
 
-    await submitWorkWith(developer.client, job, work);
+    expect(await submitWorkWith(developer.client, job, work(0))).toEqual(
+      failed(refused),
+    );
+    await submitWorkWith(developer.client, job, work(1));
     expect(await acceptWorkWith(business.client, job, { revision: 1 })).toEqual(
       failed(refused),
     );
+    expect(
+      await requestChangesWith(business.client, job, {
+        revision: 1,
+        note: "Old round.",
+      }),
+    ).toEqual(failed(refused));
     expect(
       await acceptWorkWith(business.client, job, { revision: 2 }),
     ).toMatchObject({
@@ -126,7 +137,7 @@ describe("a job", () => {
         status: { state: "accepted", paymentConfirmedBy: "nobody" },
       },
     });
-    expect(await submitWorkWith(developer.client, job, work)).toEqual(
+    expect(await submitWorkWith(developer.client, job, work(2))).toEqual(
       failed(refused),
     );
     expect((await reviewSteps(job, 2)).slice(0, 2)).toEqual([refused, refused]);
@@ -134,7 +145,7 @@ describe("a job", () => {
 
   it("completes and shows only after both sides confirm", async () => {
     const job = await picked();
-    await submitWorkWith(developer.client, job, work);
+    await submitWorkWith(developer.client, job, work(0));
     await acceptWorkWith(business.client, job, { revision: 1 });
     const record = () =>
       listCompletedJobsWith(rival.client, developer.id, {});
@@ -153,14 +164,14 @@ describe("a job", () => {
       value: { items: [{ title: "Fix checkout", rewardUsd: 50 }] },
     });
     expect(await reviewSteps(job)).toEqual(allRefused);
-    expect(await submitWorkWith(developer.client, job, work)).toEqual(
+    expect(await submitWorkWith(developer.client, job, work(1))).toEqual(
       failed(refused),
     );
   });
 
   it("completes when both sides confirm at the same moment", async () => {
     const job = await picked();
-    await submitWorkWith(developer.client, job, work);
+    await submitWorkWith(developer.client, job, work(0));
     await acceptWorkWith(business.client, job, { revision: 1 });
     const second = await raceAgainst(
       `update public.jobs set business_confirmed_at = now() where id = '${job}';`,

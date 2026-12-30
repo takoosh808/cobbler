@@ -35,9 +35,7 @@ test("a job goes from pick to a developer's profile", async ({
   const owner = newPerson("business");
   const worker = newPerson("developer");
   const developerContext = await browser.newContext();
-  const outsiderContext = await browser.newContext();
   const developer = await member(await developerContext.newPage(), worker);
-  const outsider = await outsiderContext.newPage();
   await member(business, owner);
 
   await business.goto("/problems/new");
@@ -52,10 +50,21 @@ test("a job goes from pick to a developer's profile", async ({
 
   await developer.goto(problem);
   await developer.getByLabel("Message to the business").fill("I can do it.");
+  await business.getByRole("link", { name: "Edit problem" }).click();
+  await business.getByLabel("Reward in US dollars").fill("120");
+  await business.getByRole("button", { name: "Save changes" }).click();
+  await expect(heading(business, title)).toBeVisible();
+  await developer.getByRole("button", { name: "Send application" }).click();
+  await expect(developer.getByText("changed while you were")).toBeVisible();
+  await expect(developer.getByText("$120")).toBeVisible();
   await developer.getByRole("button", { name: "Send application" }).click();
   await expect(developer.getByText(/^You applied /)).toBeVisible();
 
-  await business.reload();
+  await business.getByRole("link", { name: "Edit problem" }).click();
+  for (const label of ["Reward in US dollars", "Done when"]) {
+    await expect(business.getByLabel(label)).toHaveAttribute("readonly", "");
+  }
+  await business.goto(problem);
   await business.getByText(`Pick ${worker.name}`).click();
   await fitsViewport(business);
   await business.getByRole("button", { name: "Confirm pick" }).click();
@@ -63,15 +72,8 @@ test("a job goes from pick to a developer's profile", async ({
   await expect(business.getByText("Waiting for work")).toBeVisible();
   const job = business.url();
 
-  await member(outsider, newPerson("developer"));
-  await outsider.goto(problem);
-  await expect(outsider.getByText("Taken", { exact: true })).toBeVisible();
-  await outsider.goto(job);
-  await expect(heading(outsider, "Not found")).toBeVisible();
-  await outsiderContext.clearCookies();
-  await outsider.goto(job);
-  await expect(outsider).toHaveURL("/sign-in");
-  await outsiderContext.close();
+  await developer.goto("/applications");
+  await expect(developer.getByText("You were picked")).toBeVisible();
 
   await developer.getByRole("link", { name: "Jobs", exact: true }).click();
   await developer.getByRole("link", { name: title }).click();

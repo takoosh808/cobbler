@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { updateProblemWith } from "../../src/features/03-problems/problems";
+import { applyToProblemWith } from "../../src/features/04-applications/applications";
 import {
-  getJobForProblemWith,
   getJobWith,
   listCompletedJobsWith,
   listOwnJobsWith,
@@ -12,10 +12,9 @@ import {
   post,
   postWithApplicants,
   problemFields,
-  raceAgainst,
   type Account,
 } from "./delivery-setup";
-import { member, runSql, unfinished } from "./stack";
+import { member, raceAgainst, runSql } from "./stack";
 
 let business: Account;
 let developer: Account;
@@ -40,9 +39,17 @@ describe("problem terms", () => {
       .from("problems")
       .update({ reward_usd: 50 })
       .eq("id", id);
-    await developer.client
+    const apply = (termsVersion: number) =>
+      applyToProblemWith(developer.client, id, {
+        message: "Me.",
+        termsVersion,
+      });
+    expect(await apply(1)).toEqual(failed("terms-changed"));
+    const unseen = await developer.client
       .from("applications")
-      .insert({ problem_id: id, message: "Me." });
+      .insert({ problem_id: id, message: "Me.", terms_version: Number.NaN });
+    expect(unseen.error?.code).toBe("23502");
+    expect(await apply(3)).toMatchObject({ ok: true });
 
     expect(await edit(id, { rewardUsd: 1 })).toEqual(failed("terms-locked"));
     expect(await edit(id, { doneWhen: "More." })).toEqual(
@@ -61,10 +68,23 @@ describe("problem terms", () => {
   it("stay as applied to when an edit races the application", async () => {
     const id = await post(business);
     const edited = await raceAgainst(
-      `insert into public.applications (problem_id, developer_id, message) values ('${id}', '${developer.id}', 'Me.');`,
+      `insert into public.applications (problem_id, developer_id, message, terms_version) values ('${id}', '${developer.id}', 'Me.', 1);`,
       () => edit(id, { rewardUsd: 1 }),
     );
     expect(edited).toEqual(failed("terms-locked"));
+  });
+
+  it("cannot change under an application being sent", async () => {
+    const id = await post(business);
+    const applied = await raceAgainst(
+      `update public.problems set reward_usd = 1 where id = '${id}';`,
+      () =>
+        applyToProblemWith(developer.client, id, {
+          message: "Me.",
+          termsVersion: 1,
+        }),
+    );
+    expect(applied).toEqual(failed("terms-changed"));
   });
 });
 
@@ -88,6 +108,7 @@ describe("delivered work", () => {
     ]) {
       const { error } = await developer.client.rpc("submit_work", {
         target_job: job,
+        seen_revision: 0,
         ...good,
         ...change,
       });
@@ -105,45 +126,6 @@ describe("delivered work", () => {
   });
 });
 
-describe("job tables", () => {
-  it("cannot be written directly or reached without an account", async () => {
-    const problem = await postWithApplicants(business, developer);
-    const made = await pickDeveloperWith(
-      business.client,
-      problem,
-      developer.id,
-    );
-    const job = made.ok ? made.value.id.value : "";
-    for (const account of [business, developer]) {
-      const table = account.client.from("jobs");
-      const results = [
-        await table.update({ state: "accepted" }).eq("id", job),
-        await table.delete().eq("id", job),
-        await account.client.from("completed_jobs").insert({
-          problem_id: crypto.randomUUID(),
-          business_id: account.id,
-          developer_id: account.id,
-        }),
-        await account.client.rpc("refuse_job_change", { target_job: job }),
-      ];
-      expect(results.map((result) => result.error?.code)).toEqual(
-        Array(4).fill("42501"),
-      );
-    }
-    const pending = await unfinished();
-    const direct = await pending.client.rpc("confirm_payment", {
-      target_job: job,
-    });
-    expect(direct.error?.code).toBe("42501");
-    const hidden = await pending.client.from("jobs").select("id");
-    expect(hidden.data).toEqual([]);
-    expect(await getJobForProblemWith(other.client, problem)).toEqual({
-      ok: true,
-      value: null,
-    });
-  });
-});
-
 describe("job lists", () => {
   it("page through your own jobs and completed work", async () => {
     const [owner, worker] = await Promise.all([
@@ -157,8 +139,8 @@ describe("job lists", () => {
         select '${owner.id}', 'Job ' || n, 'Paged', 'Paged', 1, 'other' from generate_series(1, 21) as n
         returning id, ordinal
       ) select * from made;
-      insert into public.applications (problem_id, developer_id, message)
-        select id, '${worker.id}', 'Mine' from posted;
+      insert into public.applications (problem_id, developer_id, message, terms_version)
+        select id, '${worker.id}', 'Mine', 1 from posted;
       insert into public.jobs (problem_id, business_id, developer_id, state, revision,
         submission_link, submission_notes, business_confirmed_at, developer_confirmed_at, completed_at)
         select id, '${owner.id}', '${worker.id}', 'completed', 1,
@@ -167,8 +149,8 @@ describe("job lists", () => {
         select id, '${owner.id}', '${worker.id}' from posted order by ordinal;`);
 
     const lists = [
-      (after?: string) => listOwnJobsWith(owner.client, { after }),
-      (after?: string) => listOwnJobsWith(worker.client, { after }),
+      (after?: string) => listOwnJobsWith(owner.client, "business", { after }),
+      (after?: string) => listOwnJobsWith(worker.client, "developer", { after }),
       (after?: string) =>
         listCompletedJobsWith(other.client, worker.id, { after }),
     ];

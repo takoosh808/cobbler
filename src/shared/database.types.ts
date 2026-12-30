@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "applications": {
                   Row: {
-                    "created_at": string,"developer_id": string,"message": string,"ordinal": number,"problem_id": string
+                    "created_at": string,"developer_id": string,"message": string,"ordinal": number,"problem_id": string,"terms_version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"developer_id"?: string,"message": string,"ordinal"?: never,"problem_id": string
+                    "created_at"?: string,"developer_id"?: string,"message": string,"ordinal"?: never,"problem_id": string,"terms_version": number
                   }
                   Update: {
-                    "created_at"?: string,"developer_id"?: string,"message"?: string,"ordinal"?: never,"problem_id"?: string
+                    "created_at"?: string,"developer_id"?: string,"message"?: string,"ordinal"?: never,"problem_id"?: string,"terms_version"?: number
                   }
                   Relationships: [
                     {
@@ -103,14 +103,14 @@ isOneToOne: true
                   ]
                 },"problems": {
                   Row: {
-                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"summary": string | null,"taken": boolean,"title": string,"updated_at": string
+                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"summary": string | null,"taken": boolean,"terms_version": number,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"summary"?: never,"taken"?: boolean,"title": string,"updated_at"?: string
+                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"summary"?: never,"taken"?: boolean,"terms_version"?: number,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"summary"?: never,"taken"?: boolean,"title"?: string,"updated_at"?: string
+                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"summary"?: never,"taken"?: boolean,"terms_version"?: number,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -246,7 +246,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "submit_work":
-{ Args: { "link": string,"notes": string,"target_job": string }; Returns: {
+{ Args: { "link": string,"notes": string,"seen_revision": number,"target_job": string }; Returns: {
               "business_confirmed_at": string | null,
 "business_id": string,
 "completed_at": string | null,

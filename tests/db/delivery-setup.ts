@@ -1,7 +1,6 @@
-import { expect } from "vitest";
 import { createProblemWith } from "../../src/features/03-problems/problems";
 import { applyToProblemWith } from "../../src/features/04-applications/applications";
-import { openSqlSession, runSql, type member } from "./stack";
+import type { member } from "./stack";
 
 export type Account = Awaited<ReturnType<typeof member>>;
 
@@ -13,7 +12,11 @@ export const problemFields = {
   category: "website",
 };
 
-export const work = { link: "https://example.com/fix", notes: "Fixed it." };
+export const work = (revision: number) => ({
+  revision,
+  link: "https://example.com/fix",
+  notes: "Fixed it.",
+});
 
 export const failed = (code: string) => ({ ok: false, error: { code } });
 
@@ -31,32 +34,10 @@ export async function postWithApplicants(
 ): Promise<string> {
   const id = await post(business);
   for (const developer of developers) {
-    await applyToProblemWith(developer.client, id, { message: "Me." });
+    await applyToProblemWith(developer.client, id, {
+      message: "Me.",
+      termsVersion: 1,
+    });
   }
   return id;
-}
-
-export async function raceAgainst<Value>(
-  uncommitted: string,
-  request: () => Promise<Value>,
-): Promise<Value> {
-  const holder = openSqlSession();
-  await holder.run(`begin; ${uncommitted}`);
-  let settled = false;
-  const pending = request().finally(() => {
-    settled = true;
-  });
-  await expect
-    .poll(
-      () =>
-        settled ||
-        runSql(
-          "select exists (select 1 from pg_stat_activity where wait_event_type = 'Lock' and query like 'WITH pgrst_source%');",
-        ) === "t",
-      { timeout: 5000 },
-    )
-    .toBe(true);
-  await holder.run("commit;");
-  holder.end();
-  return pending;
 }

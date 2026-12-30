@@ -69,6 +69,7 @@ export async function submitWorkAction(
 ): Promise<ActionState<SubmitWorkError>> {
   return step(() =>
     submitWork(jobId, {
+      revision: formText(formData, "revision"),
       link: formText(formData, "link"),
       notes: formText(formData, "notes"),
     }),

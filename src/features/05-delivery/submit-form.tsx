@@ -12,11 +12,12 @@ import { hiddenCharacterRule } from "../02-profiles/characters";
 import { submitWorkAction } from "./actions";
 import type { SubmitWorkError } from "./jobs";
 import { stepMessages } from "./messages";
+import type { Submission } from "./rows";
 import type { deliveryLimits } from "./schemas";
 
 const formMessages: Readonly<Record<SubmitWorkError["code"], string>> = {
   ...stepMessages,
-  "invalid-input": "Check the highlighted fields.",
+  "invalid-input": "Check the highlighted fields, or reload the page.",
 };
 
 export function SubmitWorkForm({
@@ -25,7 +26,7 @@ export function SubmitWorkForm({
   limits,
 }: {
   readonly jobId: string;
-  readonly previous?: { readonly link: string; readonly notes: string };
+  readonly previous?: Submission;
   readonly limits: typeof deliveryLimits;
 }) {
   const { state, pending, form } = useFormAction(
@@ -38,6 +39,7 @@ export function SubmitWorkForm({
     <Card title={previous ? "Resubmit your work" : "Submit your work"}>
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
+        <input type="hidden" name="revision" value={previous?.revision ?? 0} />
         <TextField
           name="link"
           label="Link to your work"

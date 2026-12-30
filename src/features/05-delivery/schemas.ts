@@ -9,11 +9,15 @@ export const deliveryLimits = {
   changeNote: 1000,
 } as const;
 
-const revision = z
-  .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
-  .pipe(z.int().min(1).max(2_147_483_647));
+const round = z.union([
+  z.number(),
+  z.string().regex(/^\d+$/).transform(Number),
+]);
+
+const revision = round.pipe(z.int().min(1).max(2_147_483_647));
 
 export const submissionInput = z.object({
+  revision: round.pipe(z.int().min(0).max(2_147_483_647)),
   link: httpsLink(deliveryLimits.link),
   notes: paragraph(deliveryLimits.notes),
 });

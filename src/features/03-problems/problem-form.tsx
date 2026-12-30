@@ -45,6 +45,7 @@ export function ProblemForm<Path extends string>({
   submitLabel,
   problemId,
   values,
+  termsLocked = false,
   categories,
   limits,
   backHref,
@@ -54,6 +55,7 @@ export function ProblemForm<Path extends string>({
   readonly submitLabel: string;
   readonly problemId: string | null;
   readonly values?: ProblemFormValues;
+  readonly termsLocked?: boolean;
   readonly categories: readonly SelectOption[];
   readonly limits: typeof problemLimits;
   readonly backHref: Route<Path>;
@@ -71,6 +73,9 @@ export function ProblemForm<Path extends string>({
     rewardUsd: `Enter a whole number of dollars from ${String(limits.minRewardUsd)} to ${String(limits.maxRewardUsd)}.`,
     category: "Choose a category.",
   };
+  const termsHint = termsLocked
+    ? "Locked because a developer has applied."
+    : "Locked once a developer applies.";
   const errorsFor = (field: ProblemField) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
@@ -100,7 +105,8 @@ export function ProblemForm<Path extends string>({
         <TextAreaField
           name="doneWhen"
           label="Done when"
-          hint="How you will know the problem is solved. Locked once a developer applies."
+          hint={`How you will know the problem is solved. ${termsHint}`}
+          readOnly={termsLocked}
           defaultValue={values?.doneWhen}
           maxLength={limits.doneWhen}
           errors={errorsFor("doneWhen")}
@@ -109,7 +115,8 @@ export function ProblemForm<Path extends string>({
         <TextField
           name="rewardUsd"
           label="Reward in US dollars"
-          hint="Locked once a developer applies."
+          hint={termsHint}
+          readOnly={termsLocked}
           type="number"
           inputMode="numeric"
           min={limits.minRewardUsd}
