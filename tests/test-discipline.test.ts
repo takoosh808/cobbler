@@ -6,6 +6,8 @@ const root = path.resolve(import.meta.dirname, "..");
 const eslint = new ESLint({
   cwd: root,
   overrideConfigFile: path.join(root, "eslint.config.mjs"),
+  ruleFilter: ({ ruleId }) =>
+    ruleId === "local/test-discipline" || ruleId === "max-lines",
 });
 
 async function ruleIds(code: string, file = "tests/delivery.test.ts") {
