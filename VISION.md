@@ -63,6 +63,57 @@ If the same criterion fails three rounds in a row, the loop stops and asks you.
 4. Inputs are validated on the server, and posting and applying are rate limited.
 5. Users can report a problem or a person, and terms and privacy pages are live.
 
+## Night market (version 2)
+The product name on screen is vend/r, until the owner changes it. On screen, a business is a "vendor". The database keeps the role `business`.
+
+The look is a night market: a dark street, paper notes, painted wood signs, paper lanterns and a serif font. Job steps are tickets on a string. The text is ASD-STE100 Simplified Technical English. Decoration never hides a control or text.
+
+A stall is the public page of a vendor or a developer. A stall and its open jobs are visible without an account only after the owner turns the stall on.
+
+### Stage 6: new look, without 3D
+Stage 6 starts after Stage 5 is complete.
+1. The name, lantern logo, fonts and colors are on every page.
+2. The header has "For vendors" and "For developers". A signed-in vendor and developer each see only the menu of their role.
+3. No page shows "business" as a name for the role.
+4. The job page and the job list show the steps as tickets. A step that is not done does not read as done. The current step is marked for screen readers.
+5. All journeys of Stages 2 to 5 pass on phone and desktop.
+6. Lighthouse mobile scores are 90 or higher for performance and accessibility on main pages.
+
+### Stage 7: public stalls
+1. A vendor adds a trade, story, menu, address and opening hours. A developer adds a trade, offer and start price.
+2. A stall is off until its owner turns it on. When it is off, no other person can read it, proven by tests against the database.
+3. Each public stall and open job has its own address, is made on the server, and has a title and description.
+4. A visitor without an account can read public stalls and their open jobs, and nothing else.
+5. The privacy page lists the new data and who can read it.
+
+### Stage 8: logos and photos
+1. A stall owner adds and removes one logo and at most 6 photos.
+2. The server refuses other file types and files above the size limit, and removes location data from images.
+3. Only the owner can change the images of a stall, proven by tests.
+4. A member can report an image, and the owner of the site can remove it.
+5. Deleting a stall or an account deletes its images.
+
+### Stage 9: the market in 3D
+1. The homepage shows a still picture of each stall before any 3D loads.
+2. 3D loads only on a device that can run it, and only for the stall in front.
+3. Without 3D, every action on the page still works.
+4. "Reduce motion" and a "Stop motion" button stop all movement.
+5. Lighthouse mobile scores stay 90 or higher for performance and accessibility.
+
+### Stage 10: send a job to one developer
+1. A vendor sends a job from the stall of a developer.
+2. Only that developer can accept or refuse it.
+3. Only the two parties can read it, proven by tests.
+4. An accepted job follows the states of Stage 4.
+5. Sending jobs is rate limited.
+
+### Stage 11: pilot in one neighbourhood
+1. The owner of the site can see how many jobs got a developer and how many are complete, without personal data.
+2. At least 10 developers and 10 vendors have a public stall.
+3. The owner decides about the next version from these numbers.
+
+**Not in version 2:** payments on the site, identity checks, chat, mobile apps, automated matching, other languages. Payment protection and identity checks need their own vision before the site grows large.
+
 ## Loop
 Create → verify → test → fix, repeated until 10/10 → ship (pull request, your merge).
 
@@ -95,6 +146,7 @@ src/features/
   04-applications/
   05-delivery/
   06-moderation/
+  07-stalls/
 src/shared/
 app/                    routes only, no business logic
 tests/
