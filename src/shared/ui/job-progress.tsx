@@ -103,7 +103,11 @@ export function JobProgress({
               alt=""
               unoptimized
             />
-            <span className="step__label">{stepLabels[step]}</span>
+            <span className="step__label">
+              {state === "completed" && step === "finish"
+                ? "Job closed"
+                : stepLabels[step]}
+            </span>
             <span className="visually-hidden">
               : {state === "completed" && current
                 ? "Done, current step"

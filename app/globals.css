@@ -749,3 +749,87 @@ select.field__control {
     margin-top: var(--space-3);
   }
 }
+
+@media (max-width: 48rem) {
+  .shell-menu {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    width: 100%;
+  }
+
+  .shell-nav {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shell-menu .button {
+    white-space: nowrap;
+  }
+
+  .problem-card .steps {
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+    padding-bottom: var(--space-8);
+    background: var(--brush-across) left top 3.25rem / 100% 0.75rem no-repeat;
+  }
+
+  .problem-card .step {
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    min-height: 0;
+  }
+
+  .problem-card .step__lamp {
+    height: 2.5rem;
+  }
+
+  .problem-card .step__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .problem-card .step[aria-current="step"] .step__label {
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+@media (max-height: 36rem) {
+  .porch {
+    min-height: 0;
+  }
+
+  .porch__lantern {
+    height: 16vh;
+  }
+
+  .slogan {
+    font-size: min(9vw, 9vh, 3.5rem);
+  }
+
+  .porch__welcome {
+    margin-top: var(--space-2);
+    font-size: 1.25rem;
+  }
+
+  .porch__actions {
+    margin-top: var(--space-2);
+  }
+}
+
+@media (max-height: 36rem) and (min-width: 48.01rem) {
+  .porch__lantern {
+    height: 60vh;
+  }
+}

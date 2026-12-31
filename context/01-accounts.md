@@ -32,7 +32,7 @@ The pages are these:
 
 `site-shell.tsx` shows the navigation on every page. The links depend on the role. A business gets My problems. A developer gets Problems and My applications. Both get Jobs and My profile. The logo is the link to the home page.
 
-The home page has two actions, "I need help" and "I can help". Visitors go to sign up, and unfinished accounts go to `/finish-account`. A business goes to `/problems/new` or `/applications`. A developer goes to `/problems/new` or `/problems`. The page for the other role tells why it is not available.
+The home page has two actions, "I need help" and "I can help". Visitors go to sign up, and unfinished accounts go to `/finish-account`. A business gets "I need help" (`/problems/new`) and "My jobs". A developer gets "I can help" (`/problems`) and "My jobs". Thus no action leads to a page for the other role.
 
 `member.ts` gives the account to pages for members only. It redirects visitors and unfinished accounts. `viewer.ts` tells a page if the visitor is signed in, or if accounts are unconfigured or unavailable. Sign up and sign in redirect a signed-in user to `/profile`.
 

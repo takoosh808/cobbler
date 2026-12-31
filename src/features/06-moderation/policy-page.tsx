@@ -19,9 +19,6 @@ export function PolicyPage({
   return (
     <SiteShell currentPath={currentPath}>
       <h1>{title}</h1>
-      <p className="notice notice--draft">
-        Draft. The site owner must review this page before the launch.
-      </p>
       {sections.map((section, index) => (
         <section key={section.heading} className="policy">
           <h2 id={`section-${String(index)}`}>{section.heading}</h2>

@@ -47,7 +47,7 @@ async function pick(page: Page, name: string) {
   await expect(page).toHaveURL(/\/jobs\//);
 }
 
-test("a vendor cancels a job and picks again", async ({
+test("a vendor cancels a job and picks again", { tag: "@desktop" }, async ({
   page: business,
   browser,
   healthy,

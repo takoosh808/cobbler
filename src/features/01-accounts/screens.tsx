@@ -11,28 +11,39 @@ import { SignUpForm } from "./sign-up-form";
 import { SiteShell } from "./site-shell";
 import { getViewer, type Viewer } from "./viewer";
 
-interface HomeActions {
-  readonly needHelp: Route;
-  readonly canHelp: Route;
+interface HomeAction {
+  readonly href: Route;
+  readonly label: string;
 }
 
+type HomeActions = readonly [HomeAction, HomeAction];
+
+const myJobs: HomeAction = { href: "/jobs", label: "My jobs" };
+
 const memberActions: Readonly<Record<Role, HomeActions>> = {
-  business: { needHelp: "/problems/new", canHelp: "/applications" },
-  developer: { needHelp: "/problems/new", canHelp: "/problems" },
+  business: [{ href: "/problems/new", label: "I need help" }, myJobs],
+  developer: [{ href: "/problems", label: "I can help" }, myJobs],
 };
+
+function entryPair(href: Route): HomeActions {
+  return [
+    { href, label: "I need help" },
+    { href, label: "I can help" },
+  ];
+}
 
 const entryActions: Readonly<
   Record<Exclude<Viewer["state"], "member">, HomeActions>
 > = {
-  unconfigured: { needHelp: "/sign-up", canHelp: "/sign-up" },
-  unavailable: { needHelp: "/sign-up", canHelp: "/sign-up" },
-  visitor: { needHelp: "/sign-up", canHelp: "/sign-up" },
-  unfinished: { needHelp: "/finish-account", canHelp: "/finish-account" },
+  unconfigured: entryPair("/sign-up"),
+  unavailable: entryPair("/sign-up"),
+  visitor: entryPair("/sign-up"),
+  unfinished: entryPair("/finish-account"),
 };
 
 export async function HomeScreen() {
   const viewer = await getViewer();
-  const { needHelp, canHelp } =
+  const [first, second] =
     viewer.state === "member"
       ? memberActions[viewer.account.role]
       : entryActions[viewer.state];
@@ -55,11 +66,11 @@ export async function HomeScreen() {
           </h1>
           <p className="porch__welcome">Come in. Tell us what broke.</p>
           <div className="actions porch__actions">
-            <Link className="button button--primary" href={needHelp}>
-              I need help
+            <Link className="button button--primary" href={first.href}>
+              {first.label}
             </Link>
-            <Link className="text-link" href={canHelp}>
-              I can help
+            <Link className="text-link" href={second.href}>
+              {second.label}
             </Link>
           </div>
         </div>
