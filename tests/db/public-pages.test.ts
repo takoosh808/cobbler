@@ -162,4 +162,15 @@ describe("open jobs", () => {
       ),
     ).toContain(shop.story);
   });
+
+  it("copies nothing from a page that is off", async () => {
+    await business.client
+      .from("reports")
+      .insert({ account_id: developer.id, reason: "spam", details: "Spam." });
+    expect(
+      runSql(
+        `select target_text from public.reports where account_id = '${developer.id}';`,
+      ),
+    ).not.toContain(work.about);
+  });
 });

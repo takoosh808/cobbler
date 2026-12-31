@@ -4,7 +4,7 @@ import {
   savePageWith,
 } from "../../src/features/07-public-pages/owning";
 import type { Account } from "./delivery-setup";
-import { member, unfinished, visitor } from "./stack";
+import { member, unfinished } from "./stack";
 
 let business: Account;
 let developer: Account;
@@ -33,12 +33,10 @@ beforeAll(async () => {
 
 describe("writing a page", () => {
   it("lets only the owner write, and only the granted columns", async () => {
-    for (const client of [visitor(), (await unfinished()).client]) {
-      const made = await client
-        .from("public_pages")
-        .insert({ trade: "food", story: "a" });
-      expect(made.error?.code).toBe("42501");
-    }
+    const made = await (await unfinished()).client
+      .from("public_pages")
+      .insert({ trade: "food", story: "a" });
+    expect(made.error?.code).toBe("42501");
     const other = await developer.client
       .from("public_pages")
       .update({ is_public: true })

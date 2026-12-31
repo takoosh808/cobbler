@@ -22,20 +22,20 @@ function Visibility({
 }) {
   return (
     <Card title="Who can see it">
+      <div role="status">
+        <p>
+          {page?.isPublic
+            ? "Your public page is on. Anyone can read it, also without an account."
+            : "Your public page is off. Visitors cannot read it."}
+        </p>
+      </div>
       {page?.isPublic ? (
-        <>
-          <p>
-            Your public page is on. Anyone can read it, also without an account.
-          </p>
-          <p>
-            <Link className="text-link" href={`/neighbors/${page.id.value}`}>
-              See your public page
-            </Link>
-          </p>
-        </>
-      ) : (
-        <p>Your public page is off. Visitors cannot read it.</p>
-      )}
+        <p>
+          <Link className="text-link" href={`/neighbors/${page.id.value}`}>
+            See your public page
+          </Link>
+        </p>
+      ) : null}
       {role === "business" ? (
         <p>
           When the page is on, anyone can also read your open problems. This

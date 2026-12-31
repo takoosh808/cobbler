@@ -241,7 +241,7 @@ begin
       )
     into new.target_name, new.target_text
     from public.profiles
-    left join public.public_pages as pages on pages.account_id = profiles.id
+    left join public.public_pages as pages on pages.account_id = profiles.id and pages.is_public
     where profiles.id = new.account_id;
   else
     new.target_kind = 'problem';

@@ -150,7 +150,9 @@ async function OpenJobs({
           </Link>
         </p>
       ) : null}
-      {items.length === 0 ? (
+      {items.length === 0 && after ? (
+        <p>That page link is not valid.</p>
+      ) : items.length === 0 ? (
         <EmptyState title="No open jobs" titleAs="h3">
           Look again later.
         </EmptyState>
