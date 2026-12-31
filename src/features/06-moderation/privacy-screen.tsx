@@ -56,7 +56,7 @@ const sections: readonly PolicySection[] = [
       "Vercel hosts the site.",
       "Supabase keeps the database and does sign-in.",
       "Cloudflare does the security check on the account forms.",
-      "An email service sends the account emails. The site owner must name it here.",
+      "Gmail, from Google, sends the account emails. Google gets your email address and the message.",
       "These services can keep their own technical records, for example IP addresses.",
     ],
   },
@@ -71,7 +71,10 @@ const sections: readonly PolicySection[] = [
       "Cancellation records stay, with the business name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
       "You can ask the site owner to remove your name from the records that stay.",
-      "The site owner must add a contact for questions and for requests to see or delete data.",
+      <>
+        For questions, or to see or delete your data, write to Travis Takushi at{" "}
+        <a href="mailto:travistakushi@gmail.com">travistakushi@gmail.com</a>.
+      </>,
     ],
   },
 ];
