@@ -14,13 +14,18 @@ export interface PaymentStatusProps {
 const parties: readonly PaymentParty[] = ["business", "developer"];
 
 const partyNames: Readonly<Record<PaymentParty, string>> = {
-  business: "Business",
+  business: "Vendor",
   developer: "Developer",
 };
 
 const actions: Readonly<Record<PaymentParty, string>> = {
   business: "send the payment",
   developer: "receive the payment",
+};
+
+const nouns: Readonly<Record<PaymentParty, string>> = {
+  business: "vendor",
+  developer: "developer",
 };
 
 function summary(
@@ -37,13 +42,13 @@ function summary(
   const other = viewer === "business" ? "developer" : "business";
   switch (confirmedBy) {
     case "both":
-      return "The business and the developer confirmed the payment. The job is complete.";
+      return "The vendor and the developer confirmed the payment. The job is complete.";
     case "nobody":
       return `Payment occurs outside this site. Confirm after you ${actions[viewer]}.`;
     case viewer:
-      return `You confirmed. Next, the ${other} must confirm.`;
+      return `You confirmed. Next, the ${nouns[other]} must confirm.`;
     default:
-      return `The ${other} confirmed. Confirm after you ${actions[viewer]}.`;
+      return `The ${nouns[other]} confirmed. Confirm after you ${actions[viewer]}.`;
   }
 }
 

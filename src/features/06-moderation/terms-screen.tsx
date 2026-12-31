@@ -6,18 +6,19 @@ const sections: readonly PolicySection[] = [
   {
     heading: "Accounts",
     items: [
+      "The name of this site is vend/r.",
       "You must be 18 or older.",
-      "Each account is a business account or a developer account. You cannot change the type.",
+      "Each account is a vendor account or a developer account. You cannot change the type.",
       "Sign up needs an email address that you can read. The site does not check who you are.",
     ],
   },
   {
     heading: "Problems and jobs",
     items: [
-      "A business posts a problem with a reward and a \"done when\" statement. Developers apply. The business picks one developer.",
-      "After a developer applies, the business cannot change the reward or the \"done when\" statement. The business can change the title, description and category while the problem is open.",
+      "A vendor posts a problem with a reward and a \"done when\" statement. Developers apply. The vendor picks one developer.",
+      "After a developer applies, the vendor cannot change the reward or the \"done when\" statement. The vendor can change the title, description and category while the problem is open.",
       "You cannot edit or remove an application.",
-      "The developer sends a link and notes. The business accepts the work or asks for changes.",
+      "The developer sends a link and notes. The vendor accepts the work or asks for changes.",
       "The site does not check the work.",
     ],
   },
@@ -25,24 +26,24 @@ const sections: readonly PolicySection[] = [
     heading: "Payment",
     items: [
       "The site does not receive, hold or send money.",
-      "The business pays the developer outside this site.",
-      "The business and the developer each confirm the payment on the site. The site does not check that money moved.",
+      "The vendor pays the developer outside this site.",
+      "The vendor and the developer each confirm the payment on the site. The site does not check that money moved.",
     ],
   },
   {
     heading: "Time limits",
     items: [
-      "If the business does not review submitted work in 14 days, the site accepts the work.",
+      "If the vendor does not review submitted work in 14 days, the site accepts the work.",
       "After acceptance, there are 14 days to confirm the payment. If one person does not confirm, or if neither person confirms, the job completes as \"Delivered, payment unconfirmed\".",
-      "If the developer does not resubmit in 14 days after a change request, the business can cancel the job.",
+      "If the developer does not resubmit in 14 days after a change request, the vendor can cancel the job.",
     ],
   },
   {
     heading: "Cancellations and public records",
     items: [
-      "The business can cancel a job before the developer submits work.",
+      "The vendor can cancel a job before the developer submits work.",
       "A cancellation after submitted work stays on record. Signed-in users can see it.",
-      "Signed-in users can see each completed job on the developer's profile. It shows the title, reward, business, date and payment state.",
+      "Signed-in users can see each completed job on the developer's profile. It shows the title, reward, vendor, date and payment state.",
     ],
   },
   {
@@ -56,9 +57,9 @@ const sections: readonly PolicySection[] = [
   {
     heading: "Limits for each 24 hours",
     items: [
-      "A business can post 30 problems.",
+      "A vendor can post 30 problems.",
       "A developer can send 30 applications.",
-      "A business can pick 3 times for one problem and 30 times in total.",
+      "A vendor can pick 3 times for one problem and 30 times in total.",
       "An account can send 10 reports.",
     ],
   },

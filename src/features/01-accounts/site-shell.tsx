@@ -14,13 +14,11 @@ const jobs: NavigationItem = { href: "/jobs", label: "Jobs" };
 
 const memberNavigation: Readonly<Record<Role, readonly NavigationItem[]>> = {
   business: [
-    home,
     { href: "/my-problems", label: "My problems" },
     jobs,
     profile,
   ],
   developer: [
-    home,
     { href: "/problems", label: "Problems" },
     { href: "/applications", label: "My applications" },
     jobs,
@@ -34,11 +32,10 @@ const navigation: Readonly<
   unconfigured: [home],
   unavailable: [home],
   visitor: [
-    home,
     { href: "/sign-in", label: "Sign in" },
     { href: "/sign-up", label: "Sign up" },
   ],
-  unfinished: [home, { href: "/finish-account", label: "Finish sign up" }],
+  unfinished: [{ href: "/finish-account", label: "Finish sign up" }],
 };
 
 const serviceMessages: Readonly<Partial<Record<Viewer["state"], string>>> = {
@@ -49,9 +46,11 @@ const serviceMessages: Readonly<Partial<Record<Viewer["state"], string>>> = {
 
 export async function SiteShell({
   currentPath,
+  layout = "column",
   children,
 }: {
   readonly currentPath?: Route;
+  readonly layout?: "column" | "home";
   readonly children?: ReactNode;
 }) {
   const viewer = await getViewer();
@@ -63,6 +62,7 @@ export async function SiteShell({
           : navigation[viewer.state]
       }
       currentPath={currentPath}
+      layout={layout}
       actions={
         viewer.state === "member" || viewer.state === "unfinished" ? (
           <SignOutButton />

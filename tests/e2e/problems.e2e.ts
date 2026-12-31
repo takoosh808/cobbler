@@ -27,7 +27,7 @@ async function post(page: Page, title: string, category: string) {
 }
 
 async function apply(page: Page, message: string) {
-  await page.getByLabel("Message to the business").fill(message);
+  await page.getByLabel("Message to the vendor").fill(message);
   await page.getByRole("button", { name: "Send application" }).click();
 }
 
@@ -40,7 +40,7 @@ function nav(page: Page, name: string) {
   return page.getByRole("navigation").getByRole("link", { name });
 }
 
-test("a business posts, edits and closes its own problem", async ({
+test("a vendor posts, edits and closes its own problem", async ({
   page,
   context,
   browser,

@@ -25,8 +25,8 @@ const sections: readonly PolicySection[] = [
     heading: "Who can see it",
     items: [
       "Signed-in users with a finished account can see profiles, problems, completed jobs and cancellation records.",
-      "Only the developer and the business of the problem can see an application.",
-      "Only the business and the developer of a job can see its link, notes and change requests.",
+      "Only the developer and the vendor of the problem can see an application.",
+      "Only the vendor and the developer of a job can see its link, notes and change requests.",
       "No user account can read reports.",
       "The site does not show your email address to other users.",
       "The site owner can see all stored data, and also reports.",
@@ -67,8 +67,8 @@ const sections: readonly PolicySection[] = [
       "You can edit your profile. You can close a problem, but you cannot delete it.",
       "The site has no button to delete your account or your reports.",
       "If the site owner deletes an account, the site deletes its sign-in data, profile, problems, applications and jobs.",
-      "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a business accepted also stays on record when the business account is deleted.",
-      "Cancellation records stay, with the business name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text.",
+      "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a vendor accepted also stays on record when the vendor account is deleted.",
+      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
       "You can ask the site owner to remove your name from the records that stay.",
       <>

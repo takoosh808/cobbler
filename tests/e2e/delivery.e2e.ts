@@ -47,7 +47,7 @@ async function pick(page: Page, name: string) {
   await expect(page).toHaveURL(/\/jobs\//);
 }
 
-test("a business cancels a job and picks again", async ({
+test("a vendor cancels a job and picks again", async ({
   page: business,
   browser,
   healthy,
@@ -73,10 +73,10 @@ test("a business cancels a job and picks again", async ({
   recordCancellation(owner.name, recorded);
 
   await developer.goto(problem);
-  await developer.getByRole("link", { name: "View the business profile" }).click();
+  await developer.getByRole("link", { name: "View the vendor profile" }).click();
   await expect(developer.getByRole("heading", { name: recorded })).toBeVisible();
   await developer.goto(problem);
-  await developer.getByLabel("Message to the business").fill("I can do it.");
+  await developer.getByLabel("Message to the vendor").fill("I can do it.");
   await developer.getByRole("button", { name: "Send application" }).click();
   await expect(developer.getByText(/^You applied /)).toBeVisible();
 

@@ -61,7 +61,7 @@ function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
     if (job.cancelled) {
       return { tone: "closed", label: "Job cancelled" };
     }
-    return { tone: "open", label: "The business picked you" };
+    return { tone: "open", label: "The vendor picked you" };
   }
   if (problem.state.status === "open") {
     return { tone: "pending", label: "No decision yet" };
@@ -210,7 +210,7 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
         />
         <Card title="Your application">
           {job?.ok === true && job.value === null ? (
-            <p>The business picked another developer.</p>
+            <p>The vendor picked another developer.</p>
           ) : null}
           <p className="application__message">{result.value.message}</p>
           <p className="meta">
@@ -337,7 +337,7 @@ export async function OwnApplicationsScreen({
     return (
       <PageNotice
         title={title}
-        message="Only developer accounts apply to problems."
+        message="Only developer accounts apply to problems. Your account is a vendor account. To help, sign out and make a developer account with a different email address."
         link={{ href: "/my-problems", label: "Go to my problems" }}
       />
     );

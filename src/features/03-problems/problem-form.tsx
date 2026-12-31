@@ -24,7 +24,7 @@ const formMessages: Readonly<
 > = {
   "invalid-input": "Correct the marked fields.",
   unauthenticated: "You are signed out. Sign in, then try again.",
-  forbidden: "Only business accounts can post problems.",
+  forbidden: "Only vendor accounts can post problems.",
   "not-found": "We could not find that problem in your problems.",
   "problem-closed": "This problem is closed. You cannot edit it.",
   "rate-limited":

@@ -15,6 +15,7 @@ export interface ProblemCardProps<Path extends string = string> {
   readonly status: StatusBadgeProps;
   readonly summary?: string | undefined;
   readonly meta?: string | undefined;
+  readonly progress?: ReactNode;
 }
 
 export function ProblemList({ children }: ProblemListProps) {
@@ -29,6 +30,7 @@ export function ProblemCard<Path extends string>({
   status,
   summary,
   meta,
+  progress,
 }: ProblemCardProps<Path>) {
   return (
     <li className="card problem-card">
@@ -45,6 +47,7 @@ export function ProblemCard<Path extends string>({
         <p className="problem-card__summary">{summary}</p>
       )}
       {meta === undefined ? null : <p className="meta">{meta}</p>}
+      {progress}
     </li>
   );
 }

@@ -58,7 +58,7 @@ test("business and developer sign up, sign in and sign out", async ({
   await expect(heading(page, "Finish your account")).toBeVisible();
   await fitsViewport(page);
   await finishAccount(page, business);
-  await expect(page.getByRole("definition").first()).toHaveText("Business");
+  await expect(page.getByRole("definition").first()).toHaveText("Vendor");
 
   const cookies = await sessionCookies(page.context());
   expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);

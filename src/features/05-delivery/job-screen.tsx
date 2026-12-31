@@ -181,7 +181,7 @@ export async function JobScreen({
           <StatusBadge {...jobBadges[status.state]} />
         </p>
         <dl className="details">
-          <dt>Business</dt>
+          <dt>Vendor</dt>
           <dd>
             <Link href={`/profiles/${job.businessId.value}`}>
               {job.businessName}
@@ -217,7 +217,13 @@ export async function JobScreen({
         </p>
       </Card>
       {status.state === "cancelled" ? null : (
-        <JobProgress state={status.state} />
+        <JobProgress
+          state={status.state}
+          paymentConfirmed={
+            status.state === "completed" &&
+            status.paymentConfirmedBy === "both"
+          }
+        />
       )}
       <DeadlineNotice job={job} />
       {delivery === null ? null : (

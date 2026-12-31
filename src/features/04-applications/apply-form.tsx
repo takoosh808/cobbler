@@ -42,7 +42,7 @@ export function ApplyForm({
         <input type="hidden" name="termsVersion" value={termsVersion} />
         <TextAreaField
           name="message"
-          label="Message to the business"
+          label="Message to the vendor"
           hint={`Tell how you will solve it. Use ${String(maxLength)} characters or less. You can apply only one time. You cannot edit it later.`}
           maxLength={maxLength}
           errors={

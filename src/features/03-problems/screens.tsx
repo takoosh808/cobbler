@@ -151,7 +151,7 @@ export async function OwnProblemsScreen({
     return (
       <PageNotice
         title={title}
-        message="Only business accounts post problems."
+        message="Only vendor accounts post problems. Your account is a developer account."
         link={{ href: "/problems", label: "Browse open problems" }}
       />
     );
@@ -229,7 +229,7 @@ export async function NewProblemScreen() {
     return (
       <PageNotice
         title={title}
-        message="Only business accounts can post problems."
+        message="Only vendor accounts can post problems. Your account is a developer account. To ask for help, sign out and make a vendor account with a different email address."
         link={{ href: "/problems", label: "Browse open problems" }}
       />
     );
