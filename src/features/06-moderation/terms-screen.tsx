@@ -71,9 +71,13 @@ const sections: readonly PolicySection[] = [
     ],
   },
   {
-    heading: "Not yet in these terms",
+    heading: "Operator and law",
     items: [
-      "The site owner must add the name of the operator, a contact and all necessary legal terms.",
+      "Travis Takushi operates this site, in the United States.",
+      <>
+        Contact: <a href="mailto:travistakushi@gmail.com">travistakushi@gmail.com</a>.
+      </>,
+      "The laws of the State of Washington, United States, apply to these terms.",
       <>
         To know what the site stores, read the{" "}
         <Link href="/privacy">privacy page</Link>.

@@ -25,7 +25,7 @@ A client component must not import `index.ts`, so `report-section.tsx` gives the
 
 ## Terms and privacy
 
-`/terms` and `/privacy` are public. `terms-screen.tsx` and `privacy-screen.tsx` contain the text. The footer of `AppShell` links to them from every page. Both pages show "Draft". The owner must review them and add the operator name, a contact, legal terms and the email service before launch.
+`/terms` and `/privacy` are public. `terms-screen.tsx` and `privacy-screen.tsx` contain the text. The footer of `AppShell` links to them from every page. Both pages show "Draft". They name the operator, a contact, the law of the State of Washington and Gmail. The owner must review them, and decide which other legal terms are necessary, before launch.
 
 Change the text when the app stores new data, or when a limit or time limit changes.
 
