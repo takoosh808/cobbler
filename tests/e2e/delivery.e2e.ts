@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import {
   fitsViewport,
@@ -9,13 +10,19 @@ import {
   type Person,
 } from "./user";
 
+const config = readFileSync(
+  new URL("../../supabase/config.toml", import.meta.url),
+  "utf8",
+);
+const projectId = /^project_id = "([^"]+)"/m.exec(config)?.[1] ?? "";
+
 function recordCancellation(businessName: string, title: string) {
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_cobbler",
+      `supabase_db_${projectId}`,
       "psql",
       "-U",
       "postgres",
@@ -33,13 +40,6 @@ async function member(page: Page, person: Person) {
   return page;
 }
 
-async function submit(page: Page, link: string, button: string) {
-  await page.getByLabel("Link to your work").fill(link);
-  await page.getByLabel("Notes").fill(`See ${link}`);
-  await page.getByRole("button", { name: button }).click();
-  await expect(page.getByText("Review necessary")).toBeVisible();
-}
-
 async function pick(page: Page, name: string) {
   await page.getByText(`Pick ${name}`).click();
   await fitsViewport(page);
@@ -47,22 +47,17 @@ async function pick(page: Page, name: string) {
   await expect(page).toHaveURL(/\/jobs\//);
 }
 
-async function confirmPayment(page: Page, label: string) {
-  await page.getByText(label).click();
-  await page.getByRole("button", { name: "Yes, confirm" }).click();
-}
-
-test("a job goes from pick to a developer's profile", async ({
+test("a business cancels a job and picks again", async ({
   page: business,
   browser,
+  healthy,
 }) => {
   const title = `Fix booking ${crypto.randomUUID().slice(0, 8)}`;
-  const first = "https://example.com/first";
-  const second = "https://example.com/second";
   const owner = newPerson("business");
   const worker = newPerson("developer");
   const developerContext = await browser.newContext();
   const developer = await member(await developerContext.newPage(), worker);
+  healthy(developer);
   await member(business, owner);
 
   await business.goto("/problems/new");
@@ -95,50 +90,15 @@ test("a job goes from pick to a developer's profile", async ({
   await expect(developer.getByText("after a change request: 1.")).toBeVisible();
   await business.goto(problem);
   await pick(business, worker.name);
-  const job = business.url();
 
   await developer.getByRole("link", { name: "Jobs", exact: true }).click();
   await expect(heading(developer, "Jobs")).toBeVisible();
-  await developer
-    .getByRole("listitem")
-    .filter({ hasText: "Work necessary" })
-    .getByRole("link", { name: title })
-    .click();
-  await submit(developer, first, "Submit work");
-  await expect(developer.getByText(/must review the work before .+ UTC/)).toBeVisible();
-  await fitsViewport(developer);
-
-  await business.reload();
-  await expect(business.getByText(/must review the work before .+ UTC/)).toBeVisible();
-  await expect(business.getByRole("link", { name: first })).toHaveAttribute(
-    "rel",
-    "nofollow noopener noreferrer",
-  );
-  await business.getByLabel("What must change").fill("Fix mobile too.");
-  await business.getByRole("button", { name: "Request changes" }).click();
   await expect(
-    business.getByText(`Next, ${worker.name} must resubmit the work.`),
+    developer
+      .getByRole("listitem")
+      .filter({ hasText: "Work not submitted" })
+      .getByRole("link", { name: title }),
   ).toBeVisible();
-  await fitsViewport(business);
-
-  await developer.reload();
-  await expect(developer.getByText("Fix mobile too.")).toBeVisible();
-  await submit(developer, second, "Resubmit work");
-
-  await business.reload();
-  await business.getByText("Accept work").click();
-  await business.getByRole("button", { name: "Confirm acceptance" }).click();
-  await expect(business.getByText("Payment necessary")).toBeVisible();
-  await confirmPayment(business, "I sent the payment");
-  await expect(business.getByText("You confirmed.")).toBeVisible();
-  await fitsViewport(business);
-
-  await developer.goto(job);
-  await confirmPayment(developer, "I received the payment");
-  await expect(developer.getByText("The business and the developer confirmed")).toBeVisible();
-
-  await developer.goto("/profile");
-  await expect(developer.getByRole("link", { name: title })).toBeVisible();
   await fitsViewport(developer);
   await developerContext.close();
 });

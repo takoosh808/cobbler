@@ -9,6 +9,7 @@ import {
 } from "../../src/features/01-accounts/auth";
 import { completeAccountWith } from "../../src/features/01-accounts/completion";
 import { roles } from "../../src/features/01-accounts/schemas";
+import { captchaToken } from "../fixtures";
 import {
   emailLink,
   freshEmail,
@@ -23,11 +24,11 @@ describe.each(roles)("%s account", (role) => {
   it("signs up, confirms, completes, signs out and signs in", async () => {
     const client = visitor();
     const email = freshEmail();
-    const signUp = { email, confirmedAdult: "on" };
+    const signUp = { email, confirmedAdult: "on", captchaToken };
     const wrong = { ok: false, error: { code: "invalid-credentials" } };
 
     expect(await signUpWith(client, signUp)).toEqual(done);
-    expect(await signInWith(client, { email, password })).toEqual(wrong);
+    expect(await signInWith(client, { email, password, captchaToken })).toEqual(wrong);
 
     const link = await emailLink(email, "email");
     expect(link.path).toBe("/auth/confirm");
@@ -61,12 +62,12 @@ describe.each(roles)("%s account", (role) => {
       ok: true,
       value: { state: "visitor" },
     });
-    expect(await signInWith(client, { email, password })).toEqual(done);
+    expect(await signInWith(client, { email, password, captchaToken })).toEqual(done);
     expect(await currentAccountWith(client)).toMatchObject(member);
 
     expect(await signUpWith(visitor(), signUp)).toEqual(done);
     expect(
-      await signInWith(visitor(), { email, password: "wrong password" }),
+      await signInWith(visitor(), { email, password: "wrong password", captchaToken }),
     ).toEqual(wrong);
   });
 });
@@ -74,11 +75,16 @@ describe.each(roles)("%s account", (role) => {
 describe("someone else signing up with your address first", () => {
   it("keeps no password, session, role or name of theirs", async () => {
     const email = freshEmail();
-    const chosen = { email, password: "attacker password" };
+    const chosen = {
+      email,
+      password: "attacker password",
+      options: { captchaToken },
+    };
     const attacker = visitor();
     await attacker.auth.signUp({
       ...chosen,
       options: {
+        captchaToken,
         data: {
           role: "business",
           display_name: "Attacker",
@@ -130,7 +136,11 @@ describe("someone else signing up with your address first", () => {
 
 describe("losing the session to someone who knows an old password", () => {
   it("is reported as a session that ended", async () => {
-    const chosen = { email: freshEmail(), password: "attacker password" };
+    const chosen = {
+      email: freshEmail(),
+      password: "attacker password",
+      options: { captchaToken },
+    };
     const attacker = visitor();
     await attacker.auth.signUp(chosen);
     const victim = await unfinished(fetch, chosen.email);
@@ -155,7 +165,7 @@ describe("losing the session to someone who knows an old password", () => {
 describe("a confirmed account that was never completed", () => {
   it("is completed from a password reset link", async () => {
     const { email } = await unfinished();
-    expect(await requestPasswordResetWith(visitor(), { email })).toEqual(done);
+    expect(await requestPasswordResetWith(visitor(), { email, captchaToken })).toEqual(done);
     const link = await emailLink(email, "recovery");
     const client = visitor();
     await confirmEmailLinkWith(client, link.params);

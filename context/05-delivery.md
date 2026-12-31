@@ -14,6 +14,8 @@ When a job goes to `submitted`, `changes-requested` or `accepted`, `deadline_at`
 
 `settle_jobs()` accepts overdue submissions and completes overdue accepted jobs. A submission that it accepts late gets the full payment period from that run. Thus no run takes a job from `submitted` to `completed`.
 
+A business can pick 3 times for one problem and 30 times in total in 24 hours. This stops a loop of pick and cancel (`context/shared.md`).
+
 The step functions do not wait for `settle_jobs()`. `request_changes`, `accept_work` and `confirm_payment` refuse a passed deadline. Thus nobody can use the time before the next run. `is_overdue` is a computed column, so pages also compare with database time.
 
 pg_cron runs `settle_jobs()` every minute (`settle-jobs`). It also removes old run history each day. The hosted project needs the `pg_cron` extension, which the migration creates. pg_cron must run. A paused project processes the overdue jobs when it starts again. Hosted steps are in `context/shared.md`.
@@ -30,6 +32,7 @@ The functions refuse with these errors:
 - `42501`: the step belongs to the other party.
 - `PT409`: the state is wrong, or the problem is closed.
 - `23503`: the developer is not an applicant.
+- `PT429`: the pick limit is reached.
 
 ## Cancellation record
 
@@ -42,6 +45,19 @@ The developer of a cancelled job also gets a notice and a link on that page. Thi
 A cancellation before the first submission records nothing, so other applicants do not learn of it. Thus every record means submitted work, a change request and 14 days with no resubmission. Every place that shows a record says this.
 
 `pick_developer` copies `jobs.title` from the problem. `completed_jobs` and `cancelled_jobs` keep that copy. Thus a new title on a reopened problem does not change history.
+
+## Deleted accounts
+
+`completed_jobs`, `cancelled_jobs` and `reports` stay when an account or a problem is deleted. The references become empty, and the rows keep copies of the names. `completed_jobs` also keeps the title and reward. Thus a developer keeps a completed job after the business is deleted, without a link to the problem.
+
+`jobs` rows, with delivery text, are deleted with the business, the developer or the problem. Thus the other person loses the job page.
+
+A trigger runs before a profile is deleted:
+
+- If the business of an `accepted` job is deleted, the database writes the job to `completed_jobs` as "Delivered, payment unconfirmed". Thus the developer keeps the record.
+- If the developer of a job that is not completed or cancelled is deleted, the problem opens again.
+
+A job in another state leaves no record when the business is deleted. A problem that the owner deletes alone also leaves no record of its open job.
 
 ## Access and code
 
@@ -59,4 +75,4 @@ The pages are `/jobs` and `/jobs/[jobId]`, from `jobs-screen.tsx` and `job-scree
 
 The problem page uses `PickDeveloperForm`. `profile-screens.tsx` renders `/profile` and `/profiles/[accountId]`. A developer profile shows completed jobs. A business profile shows cancellations after submitted work. A refused step does not change the page. It asks the user to reload, so the user does not lose the message.
 
-The journey for this stage is in `tests/e2e/delivery.e2e.ts`.
+`tests/e2e/launch.e2e.ts` does the path from pick to the developer's profile. `tests/e2e/delivery.e2e.ts` does the cancellation journey.

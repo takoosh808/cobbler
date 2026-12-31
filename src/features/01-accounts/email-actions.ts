@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type { CompletePasswordResetError, EmailRequestError } from "./auth";
+import { captchaField } from "./captcha";
 import { emailLinkDestinations } from "./destinations";
 import {
   completePasswordReset,
@@ -62,7 +63,10 @@ async function requestEmail(
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await send({ email: formText(formData, "email") });
+  const result = await send({
+    email: formText(formData, "email"),
+    captchaToken: formText(formData, captchaField),
+  });
   return result.ok
     ? { status: "sent" }
     : { status: "failed", error: result.error };

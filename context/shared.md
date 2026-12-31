@@ -24,20 +24,82 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ApplicationList`, `ApplicationItem`
 - `ConfirmButton`
 
+`AppShell` also renders the footer with the links to `/terms` and `/privacy`.
+
 `ConfirmButton` is a disclosure that needs no script. It shows a destructive submit button. Put it inside the form that it submits.
 
 A user can click any part of a `ProblemCard`, so put no other interactive content in it. `AppShell` renders `<main>`, so the pages inside it must not. Design tokens and all styles are in `app/globals.css`. There is only a light theme, with WCAG AA contrast.
 
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. `app/error.tsx` uses `error-screen.tsx`.
 
+## Rate limits
+
+The database applies these limits to each account, for each period of 24 hours before now. Thus direct REST calls have the same limits. A refused request has the error `PT429` (HTTP 429, `rate-limited`).
+
+| Action | Limit |
+|---|---|
+| Post a problem | 30 |
+| Apply | 30 |
+| Pick a developer, one problem | 3 |
+| Pick a developer, all problems | 30 |
+| Send a report (`06-moderation`) | 10 |
+
+An `after insert` trigger counts the rows. It first takes a lock for the account and action. Thus parallel requests cannot pass the limit. SQL that has no signed-in user (dashboard, seeds) has no limit. Cancel has no limit of its own, because each cancel needs a pick.
+
+Sign up, sign in and email requests also have a limit for each visitor address (`context/01-accounts.md`).
+
 ## Hosted steps
 
 Also apply the Auth settings in `context/01-accounts.md`.
 
 1. Apply the migrations before you deploy code that needs them. Run `npx supabase link --project-ref <ref>`, then `npx supabase db push`.
-2. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the Vercel production environment.
-3. Make sure that pg_cron runs. Do these checks in the SQL editor.
-   - `select jobname, active from cron.job;` must show `settle-jobs` and `prune-cron-history` as active.
+2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (an `sb_secret_` key) in the Vercel production environment. Without the secret key, production treats accounts as unconfigured.
+3. Set up a custom SMTP server. Then, in the Supabase dashboard, open Authentication, Rate Limits. Set the number of emails for each hour. It starts low (30 for each hour at the time of writing), and each sign up sends an email. Also check the limit of the SMTP provider.
+4. Set up the security check in this sequence.
+   - In the Cloudflare dashboard, make a Turnstile widget in Managed mode. Add the host name of the site. Do not add `localhost`.
+   - Set `TURNSTILE_SITE_KEY` in the Vercel production environment, then deploy.
+   - Do not turn on CAPTCHA protection before the deploy. If you turn it on first, nobody can sign in.
+   - After the deploy, turn on CAPTCHA protection in Supabase with the secret key (`context/01-accounts.md`).
+   - Do the check below. Then sign in on the site.
+### Check that CAPTCHA is on
+
+Run this command with the URL and the publishable key of the hosted project.
+
+```sh
+curl -s -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" \
+  -d '{"email":"nobody@example.com","password":"wrong-password"}'
+```
+
+The answer must contain `captcha_failed`. If it contains `invalid_credentials`, CAPTCHA is off.
+
+Then add `"gotrue_meta_security":{"captcha_token":"XXXX.DUMMY.TOKEN.XXXX"}` to the data and run the command again. The answer must also contain `captcha_failed`. If it contains `invalid_credentials`, Supabase still has a test secret.
+
+5. Make sure that pg_cron runs. Do these checks in the SQL editor.
+   - `select jobname, active from cron.job;` must show `settle-jobs`, `prune-cron-history` and `prune-auth-requests` as active.
    - `select status, return_message from cron.job_run_details order by runid desc limit 5;` must show recent successful runs.
 
 The system does not apply job deadlines while pg_cron is stopped.
+
+## Check the deployed site
+
+`tests/e2e/launch.e2e.ts` does the full path through the pages. With `npm run test:e2e`, it makes new accounts on the local stack. With `E2E_BASE_URL`, it signs in to a deployed site.
+
+1. On the deployed site, sign up one business account and one developer account. Finish both.
+2. Set `E2E_BASE_URL`, `E2E_BUSINESS_EMAIL`, `E2E_BUSINESS_PASSWORD`, `E2E_DEVELOPER_EMAIL` and `E2E_DEVELOPER_PASSWORD`.
+3. Run `npx playwright test launch --project=phone`.
+
+Turnstile detects a program that controls a browser. Thus this run cannot sign in to a site that uses real Turnstile keys. A test secret accepts only the dummy token, and a real secret refuses it. Thus a change of one key without the other stops all sign-ins. Do the run in this sequence.
+
+1. In Supabase, turn off CAPTCHA protection.
+2. In Vercel, set `TURNSTILE_SITE_KEY` to the test site key `1x00000000000000000000AA`, then deploy.
+3. Do the run.
+4. In Vercel, set the real site key, then deploy.
+5. In Supabase, turn on CAPTCHA protection with the real secret key.
+6. Do the check that CAPTCHA is on. Then sign in on the site.
+
+From step 1 to step 5, Auth does no CAPTCHA check. Do the steps without a pause.
+
+The run does not test sign up, because it cannot read the email of a deployed site. Each run adds one completed job with a title that starts with "Launch check". Members can see it, and no button deletes it.
+
+`playwright.config.ts` also builds and starts a local server for this run, so port 3000 must be free. To stop that, the owner must change the config.

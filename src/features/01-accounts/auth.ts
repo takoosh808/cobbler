@@ -9,6 +9,7 @@ import {
 } from "../../shared";
 import type { Database } from "../../shared/database.types";
 import type { Client } from "../../shared/supabase/client";
+import { captchaInput } from "./captcha";
 import {
   getOwnProfileWith,
   type GetProfileError,
@@ -41,14 +42,20 @@ export type CurrentAccount =
 export type SignUpField = keyof z.infer<typeof signUpInput>;
 export type SignInField = keyof z.infer<typeof signInInput>;
 
+export interface CaptchaFailed {
+  readonly code: "captcha-failed";
+}
+
 export type SignUpError =
   | InvalidInput<SignUpField>
+  | CaptchaFailed
   | { readonly code: "rate-limited" }
   | Unavailable;
 
 export type SignInError =
   | InvalidInput<SignInField>
   | { readonly code: "invalid-credentials" }
+  | CaptchaFailed
   | { readonly code: "rate-limited" }
   | Unavailable;
 
@@ -60,6 +67,12 @@ async function withFloor<Value>(operation: Promise<Value>): Promise<Value> {
   });
   const [value] = await Promise.all([operation, floor]);
   return value;
+}
+
+const captchaRefusal = "captcha_failed";
+
+function captchaTokenOf(input: unknown): string | null {
+  return captchaInput.safeParse(input).data?.captchaToken ?? null;
 }
 
 function revealsAccount(code: string, message: string): boolean {
@@ -82,16 +95,24 @@ export async function signUpWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
+  const captchaToken = captchaTokenOf(input);
+  if (captchaToken === null) {
+    return fail({ code: "captcha-failed" });
+  }
   const { error } = await withFloor(
     client.auth.signUp({
       email: parsed.data.email,
       password: crypto.randomUUID(),
+      options: { captchaToken },
     }),
   );
   if (!error) {
     return succeed(null);
   }
   const code = error.code ?? "";
+  if (code === captchaRefusal) {
+    return fail({ code: "captcha-failed" });
+  }
   if (revealsAccount(code, error.message)) {
     return succeed(null);
   }
@@ -117,9 +138,19 @@ export async function signInWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const { error } = await client.auth.signInWithPassword(parsed.data);
+  const captchaToken = captchaTokenOf(input);
+  if (captchaToken === null) {
+    return fail({ code: "captcha-failed" });
+  }
+  const { error } = await client.auth.signInWithPassword({
+    ...parsed.data,
+    options: { captchaToken },
+  });
   if (error) {
     const code = error.code ?? "";
+    if (code === captchaRefusal) {
+      return fail({ code: "captcha-failed" });
+    }
     if (code === "invalid_credentials") {
       return fail({ code: "invalid-credentials" });
     }
@@ -169,13 +200,18 @@ export type EmailField = keyof z.infer<typeof emailInput>;
 
 export type EmailRequestError =
   | InvalidInput<EmailField>
+  | CaptchaFailed
   | { readonly code: "rate-limited" }
   | Unavailable;
 
 async function sendWithoutDisclosure(
   input: unknown,
-  send: (email: string) => Promise<{
+  send: (
+    email: string,
+    captchaToken: string,
+  ) => Promise<{
     readonly error: {
+      readonly message: string;
       readonly code?: string | undefined;
       readonly status?: number | undefined;
     } | null;
@@ -188,11 +224,18 @@ async function sendWithoutDisclosure(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const { error } = await withFloor(send(parsed.data.email));
+  const captchaToken = captchaTokenOf(input);
+  if (captchaToken === null) {
+    return fail({ code: "captcha-failed" });
+  }
+  const { error } = await withFloor(send(parsed.data.email, captchaToken));
   if (error?.code === "over_request_rate_limit") {
     return fail({ code: "rate-limited" });
   }
-  return error && !error.status
+  if (error?.code === captchaRefusal) {
+    return fail({ code: "captcha-failed" });
+  }
+  return error && (!error.status || error.message.startsWith("captcha"))
     ? fail({ code: "unavailable" })
     : succeed(null);
 }
@@ -201,8 +244,8 @@ export async function requestPasswordResetWith(
   client: Client,
   input: unknown,
 ): Promise<Result<null, EmailRequestError>> {
-  return sendWithoutDisclosure(input, (email) =>
-    client.auth.resetPasswordForEmail(email),
+  return sendWithoutDisclosure(input, (email, captchaToken) =>
+    client.auth.resetPasswordForEmail(email, { captchaToken }),
   );
 }
 
@@ -210,8 +253,8 @@ export async function resendConfirmationWith(
   client: Client,
   input: unknown,
 ): Promise<Result<null, EmailRequestError>> {
-  return sendWithoutDisclosure(input, (email) =>
-    client.auth.resend({ type: "signup", email }),
+  return sendWithoutDisclosure(input, (email, captchaToken) =>
+    client.auth.resend({ type: "signup", email, options: { captchaToken } }),
   );
 }
 

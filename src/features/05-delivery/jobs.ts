@@ -7,6 +7,7 @@ import {
   type InvalidInput,
   type NotFound,
   type Page,
+  type RateLimited,
   type Result,
   type Unauthenticated,
   type Unavailable,
@@ -60,6 +61,7 @@ export type PickError =
   | NotFound
   | ProblemClosed
   | NotAnApplicant
+  | RateLimited
   | Unavailable;
 
 export type JobStepError =
@@ -112,9 +114,10 @@ const pickRefusals = {
   PT404: "not-found",
   PT409: "problem-closed",
   "23503": "not-an-applicant",
+  PT429: "rate-limited",
 } as const;
 
-const pickRefusal = z.enum(["42501", "PT404", "PT409", "23503"]);
+const pickRefusal = z.enum(["42501", "PT404", "PT409", "23503", "PT429"]);
 
 function changedJob(response: Reply): Result<Job, Unavailable> {
   const parsed = jobRow.safeParse(response.data);

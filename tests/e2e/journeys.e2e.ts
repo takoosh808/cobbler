@@ -10,6 +10,7 @@ import {
   newPerson,
   password,
   register,
+  securityCheckPassed,
   signIn,
   signOut,
   test,
@@ -35,11 +36,13 @@ test("business and developer sign up, sign in and sign out", async ({
   await expect(box).toHaveJSProperty("validity.valueMissing", true);
   expect(await mailCount(business.email)).toBe(0);
   await box.check();
+  await securityCheckPassed(page);
   await send.click();
   await expect(heading(page, "Look at your email")).toBeVisible();
 
   const first = await emailLink(business.email, "email");
   await expect(async () => {
+    await securityCheckPassed(page);
     await page
       .getByRole("button", { name: "Resend confirmation email" })
       .click();
@@ -134,6 +137,7 @@ test("a member resets a forgotten password", async ({ page }) => {
   await page.getByRole("link", { name: "Request a new reset link" }).click();
   await expect(heading(page, "Reset your password")).toBeVisible();
   await page.getByLabel("Email").fill(person.email);
+  await securityCheckPassed(page);
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText(sentMessage)).toBeVisible();
   await fitsViewport(page);

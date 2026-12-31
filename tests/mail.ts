@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { captchaToken } from "./fixtures";
 
 export type LinkType = "email" | "recovery";
 
@@ -52,13 +53,17 @@ export async function customTemplatesActive(stack: Stack): Promise<boolean> {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const email = `probe-${crypto.randomUUID()}@example.test`;
-  await client.auth.signUp({ email, password: crypto.randomUUID() });
+  await client.auth.signUp({
+    email,
+    password: crypto.randomUUID(),
+    options: { captchaToken },
+  });
   const confirmation = await newestLink(stack.mailUrl, email, "email");
   const token = confirmation?.searchParams.get("token_hash");
   if (!token) {
     return false;
   }
   await client.auth.verifyOtp({ token_hash: token, type: "email" });
-  await client.auth.resetPasswordForEmail(email);
+  await client.auth.resetPasswordForEmail(email, { captchaToken });
   return (await newestLink(stack.mailUrl, email, "recovery")) !== null;
 }

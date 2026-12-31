@@ -1,0 +1,96 @@
+"use client";
+
+import {
+  Button,
+  FormError,
+  FormStatus,
+  SelectField,
+  TextAreaField,
+  type SelectOption,
+} from "../../shared/ui";
+import { useFormAction } from "../../shared/use-form-action";
+import { reportAction } from "./actions";
+import type { ReportError, ReportTargetKind } from "./reports";
+
+const titles: Readonly<Record<ReportTargetKind, string>> = {
+  problem: "Report this problem",
+  account: "Report this person",
+};
+
+const formMessages: Readonly<Record<ReportError["code"], string>> = {
+  "invalid-input": "Correct the marked fields.",
+  unauthenticated: "You are signed out. Sign in, then try again.",
+  forbidden: "You cannot send this report.",
+  "not-found": "This item does not exist now. Reload the page.",
+  "already-reported": "You sent a report about this before. It is still open.",
+  "rate-limited":
+    "You sent the maximum number of reports for 24 hours. Try again later.",
+  unavailable: "We could not send your report. Wait a moment, then try again.",
+};
+
+export function ReportForm({
+  kind,
+  targetId,
+  reasons,
+  detailsLimit,
+}: {
+  readonly kind: ReportTargetKind;
+  readonly targetId: string;
+  readonly reasons: readonly SelectOption[];
+  readonly detailsLimit: number;
+}) {
+  const { state, pending, form } = useFormAction(
+    reportAction.bind(null, kind, targetId),
+    { status: "idle" },
+  );
+  const error = state.status === "failed" ? state.error : undefined;
+  const fields = error?.code === "invalid-input" ? error.fields : undefined;
+  return (
+    <details className="report">
+      <summary className="button button--secondary report__toggle">
+        {titles[kind]}
+      </summary>
+      <div className="card report__panel">
+        <FormStatus
+          message={
+            state.status === "sent"
+              ? "We received your report. Only the site owner can read it."
+              : undefined
+          }
+        />
+        {state.status === "sent" ? null : (
+          <form {...form} className="form">
+            <FormError message={error && formMessages[error.code]} />
+            <SelectField
+              id="report-reason"
+              name="reason"
+              label="Reason"
+              options={reasons}
+              placeholder="Select a reason"
+              errors={fields?.reason ? ["Select a reason."] : undefined}
+              required
+            />
+            <TextAreaField
+              id="report-details"
+              name="details"
+              label="What happened?"
+              hint={`Use ${String(detailsLimit)} characters or less.`}
+              maxLength={detailsLimit}
+              errors={
+                fields?.details
+                  ? [
+                      `Write ${String(detailsLimit)} visible characters or less. Do not use hidden characters.`,
+                    ]
+                  : undefined
+              }
+              required
+            />
+            <Button type="submit" pending={pending}>
+              Send report
+            </Button>
+          </form>
+        )}
+      </div>
+    </details>
+  );
+}

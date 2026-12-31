@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { succeed, type Result, type Unavailable } from "../../shared";
 import { withDeadline } from "../../shared/deadline";
+import type { Client } from "../../shared/supabase/client";
 import {
+  createAddressLimiter,
   createSessionClient,
   requestClient,
 } from "../../shared/supabase/server";
@@ -24,31 +26,53 @@ import {
   type SignInError,
   type SignUpError,
 } from "./auth";
+import { withinAddressLimit } from "./address-limit";
 import { completeAccountWith, type CompleteAccountError } from "./completion";
 import { hasRecentEmailProof } from "./proof";
+
+async function limitedByAddress<Failure>(
+  action: "sign-in" | "email",
+  request: (client: Client) => Promise<Result<null, Failure>>,
+) {
+  const [limiter, client] = await Promise.all([
+    createAddressLimiter(),
+    createSessionClient(),
+  ]);
+  return withDeadline(
+    withinAddressLimit(limiter, action, () => request(client)),
+  );
+}
 
 export async function signUp(
   input: unknown,
 ): Promise<Result<null, SignUpError>> {
-  return withDeadline(signUpWith(await createSessionClient(), input));
+  return limitedByAddress("email", (client) =>
+    signUpWith(client, input),
+  );
 }
 
 export async function signIn(
   input: unknown,
 ): Promise<Result<null, SignInError>> {
-  return withDeadline(signInWith(await createSessionClient(), input));
+  return limitedByAddress("sign-in", (client) =>
+    signInWith(client, input),
+  );
 }
 
 export async function requestPasswordReset(
   input: unknown,
 ): Promise<Result<null, EmailRequestError>> {
-  return withDeadline(requestPasswordResetWith(await createSessionClient(), input));
+  return limitedByAddress("email", (client) =>
+    requestPasswordResetWith(client, input),
+  );
 }
 
 export async function resendConfirmation(
   input: unknown,
 ): Promise<Result<null, EmailRequestError>> {
-  return withDeadline(resendConfirmationWith(await createSessionClient(), input));
+  return limitedByAddress("email", (client) =>
+    resendConfirmationWith(client, input),
+  );
 }
 
 export async function confirmEmailLink(

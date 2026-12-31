@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button, FormError, FormStatus, TextField } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import {
@@ -7,6 +8,7 @@ import {
   resendConfirmationAction,
 } from "./email-actions";
 import type { EmailRequestError } from "./auth";
+import { SecurityCheck } from "./security-check";
 
 const requests = {
   reset: {
@@ -23,6 +25,8 @@ const requests = {
 
 const formMessages: Readonly<Record<EmailRequestError["code"], string>> = {
   "invalid-input": "Enter a valid email address.",
+  "captcha-failed":
+    "The security check is not complete or did not pass. Wait for it, then send the form again.",
   "rate-limited": "Too many attempts. Wait a few minutes, then try again.",
   unavailable: "We could not send the email. Wait a moment, then try again.",
 };
@@ -30,10 +34,13 @@ const formMessages: Readonly<Record<EmailRequestError["code"], string>> = {
 export function EmailRequestForm({
   kind,
   email,
+  siteKey,
 }: {
   readonly kind: keyof typeof requests;
   readonly email?: string;
+  readonly siteKey: string;
 }) {
+  const [blocked, setBlocked] = useState(false);
   const { action, fieldId, label } = requests[kind];
   const { state, pending, form } = useFormAction(action, { status: "idle" });
   const error = state.status === "failed" ? state.error : undefined;
@@ -66,10 +73,16 @@ export function EmailRequestForm({
             : undefined
         }
       />
+      <SecurityCheck
+          siteKey={siteKey}
+          attempt={state}
+          onBlocked={setBlocked}
+        />
       <Button
         type="submit"
         variant={email === undefined ? "primary" : "secondary"}
         pending={pending}
+          disabled={blocked}
       >
         {label}
       </Button>

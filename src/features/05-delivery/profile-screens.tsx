@@ -12,7 +12,9 @@ import {
   ProfileScreen,
   type ProfileHistory,
 } from "../02-profiles";
+import { getMember } from "../01-accounts";
 import { formatDate, formatReward } from "../03-problems";
+import { ReportSection } from "../06-moderation";
 import type { ListCompletedJobsError } from "./jobs";
 import { listCancelledJobs, listCompletedJobs } from "./server";
 
@@ -72,9 +74,13 @@ async function CompletedWork({
           <CompletedJobList>
             {result.value.items.map((job) => (
               <CompletedJobItem
-                key={job.problemId.value}
+                key={job.key}
                 title={job.title}
-                href={`/problems/${job.problemId.value}`}
+                href={
+                  job.problemId
+                    ? `/problems/${job.problemId.value}`
+                    : undefined
+                }
                 reward={formatReward(job.rewardUsd)}
                 meta={`${job.businessName} · Completed ${formatDate(job.completedAt)}${job.payment === "unconfirmed" ? " · Delivered, payment unconfirmed" : ""}`}
               />
@@ -151,6 +157,13 @@ async function CancelledWork({
   );
 }
 
+async function ReportPerson({ accountId }: { readonly accountId: string }) {
+  const member = await getMember();
+  return member && member.id.value !== accountId ? (
+    <ReportSection key={accountId} kind="account" targetId={accountId} />
+  ) : null;
+}
+
 function historyFor(
   searchParams: SearchParams,
   path: (accountId: string) => ProfilePath,
@@ -193,7 +206,12 @@ export function PublicProfileScreen({
   return (
     <ProfileScreen
       params={params}
-      history={historyFor(searchParams, (id) => `/profiles/${id}`)}
+      history={(profile) => (
+        <>
+          <ReportPerson accountId={profile.accountId.value} />
+          {historyFor(searchParams, (id) => `/profiles/${id}`)(profile)}
+        </>
+      )}
     />
   );
 }

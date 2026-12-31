@@ -23,7 +23,11 @@ const offline = createClient<Database>("http://127.0.0.1:1", "k", {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const signUp = { email: "a@example.com", confirmedAdult: true };
+const signUp = {
+  email: "a@example.com",
+  confirmedAdult: true,
+  captchaToken: "token",
+};
 
 const completion = {
   password: "password",

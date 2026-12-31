@@ -27,7 +27,11 @@ describe("email proof", () => {
 
 describe("requests that could reveal an address", () => {
   it("take at least a second, however fast the answer", async () => {
-    const input = { email: "a@example.com", confirmedAdult: true };
+    const input = {
+      email: "a@example.com",
+      confirmedAdult: true,
+      captchaToken: "token",
+    };
     const started = performance.now();
     const times = await Promise.all(
       [signUpWith, requestPasswordResetWith, resendConfirmationWith].map(
@@ -53,8 +57,13 @@ describe("security headers", () => {
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
     });
-    expect(headers["Content-Security-Policy"]).toContain(
-      "frame-ancestors 'none'",
+    const policy = headers["Content-Security-Policy"]?.split("; ") ?? [];
+    expect(policy).toEqual(
+      expect.arrayContaining([
+        "frame-ancestors 'none'",
+        "frame-src https://challenges.cloudflare.com",
+        "connect-src 'self'",
+      ]),
     );
   });
 });

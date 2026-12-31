@@ -7,6 +7,7 @@ import {
   type InvalidInput,
   type NotFound,
   type Page,
+  type RateLimited,
   type Result,
   type Unauthenticated,
   type Unavailable,
@@ -59,6 +60,7 @@ export type ApplyError =
   | ProblemClosed
   | { readonly code: "already-applied" }
   | { readonly code: "terms-changed" }
+  | RateLimited
   | Unavailable;
 
 export type GetOwnApplicationError =
@@ -141,9 +143,10 @@ const refusals = {
   "23505": "already-applied",
   PT409: "problem-closed",
   PT412: "terms-changed",
+  PT429: "rate-limited",
 } as const;
 
-const refusal = z.enum(["42501", "23503", "23505", "PT409", "PT412"]);
+const refusal = z.enum(["42501", "23503", "23505", "PT409", "PT412", "PT429"]);
 
 export async function applyToProblemWith(
   client: Client,

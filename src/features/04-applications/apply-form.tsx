@@ -16,6 +16,8 @@ const formMessages: Readonly<Record<ApplyError["code"], string>> = {
     "The reward or \"Done when\" changed while you wrote. Read them above, then send again.",
   "already-applied":
     "You applied to this problem before. Reload the page to see your application.",
+  "rate-limited":
+    "You sent the maximum number of applications for 24 hours. Try again later.",
   unavailable: "We could not send your application. Wait a moment, then try again.",
 };
 

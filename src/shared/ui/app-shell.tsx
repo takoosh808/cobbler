@@ -16,6 +16,11 @@ export interface AppShellProps {
 
 const mainId = "main-content";
 
+const policies: readonly NavigationItem[] = [
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+];
+
 export function AppShell({
   navigation,
   currentPath,
@@ -55,6 +60,25 @@ export function AppShell({
       <main id={mainId} tabIndex={-1}>
         {children}
       </main>
+      <footer className="shell-footer">
+        <nav aria-label="Policies">
+          <ul>
+            {policies.map((item) => (
+              <li key={item.href}>
+                <Link
+                  className="shell-link"
+                  href={item.href}
+                  aria-current={
+                    item.href === currentPath ? "page" : undefined
+                  }
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </footer>
     </>
   );
 }

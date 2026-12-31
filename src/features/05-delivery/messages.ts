@@ -16,5 +16,7 @@ export const pickMessages: Readonly<Record<PickError["code"], string>> = {
   "problem-closed":
     "This problem is not open now, so you cannot pick a developer. Reload the page.",
   "not-an-applicant": "That developer did not apply to this problem.",
+  "rate-limited":
+    "You reached the pick limit for 24 hours. The limit is 3 picks for one problem and 30 picks in total. Try again later.",
   unavailable: "We could not pick the developer. Wait a moment, then try again.",
 };

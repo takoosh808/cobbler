@@ -1,12 +1,14 @@
-import type { Id } from "../../shared";
-
-export type ReportTarget =
-  | { readonly kind: "problem"; readonly id: Id<"problem"> }
-  | { readonly kind: "account"; readonly id: Id<"account"> };
-
-export interface Report {
-  readonly id: Id<"report">;
-  readonly reporterId: Id<"account">;
-  readonly target: ReportTarget;
-  readonly reason: string;
-}
+export type {
+  AlreadyReported,
+  ReportError,
+  ReportField,
+  ReportReason,
+  ReportTargetKind,
+} from "./reports";
+export type { ReportState } from "./actions";
+export { reportLimits, reportReasons } from "./schemas";
+export { reportAction } from "./actions";
+export { report } from "./server";
+export { ReportSection } from "./report-section";
+export { TermsScreen } from "./terms-screen";
+export { PrivacyScreen } from "./privacy-screen";

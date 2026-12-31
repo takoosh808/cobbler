@@ -24,6 +24,8 @@ Text rules are in the `single_line_text` and `paragraph_text` database domains. 
 
 New tables, sequences and functions in `public` give no access to `anon` or `authenticated` until a migration grants it.
 
+A business can post 30 problems in 24 hours (`context/shared.md`).
+
 The public surface is `index.ts` (server only). It has `browseProblems` (open only, optional category), `listOwnProblems`, `getProblem`, `createProblem`, `updateProblem` and `closeProblem`. It also has `problemCategories` and `problemLimits`. Logic that takes a client is in `problems.ts`. The state is `{ status: "open" }` or `{ status: "closed", closedAt }`.
 
 Lists show the newest items first, 20 on each page (`src/shared/page.ts`). Pass `next` back as `after`.

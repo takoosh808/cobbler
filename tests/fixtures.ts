@@ -55,3 +55,5 @@ export const strayJoiners = [
   "\u200b\ufe0fa",
   "\u0301\u200c",
 ];
+
+export const captchaToken = "XXXX.DUMMY.TOKEN.XXXX";

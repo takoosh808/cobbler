@@ -13,6 +13,7 @@ const { status: exitCode } = spawnSync("node_modules/.bin/playwright", ["test", 
     ...process.env,
     SUPABASE_URL: status.API_URL,
     SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+    TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     TEST_MAIL_URL: status.MAILPIT_URL ?? status.INBUCKET_URL,
   },
 });

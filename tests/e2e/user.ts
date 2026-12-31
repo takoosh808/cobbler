@@ -7,33 +7,54 @@ import {
   type LinkType,
 } from "../mail";
 
-const environment = z
-  .object({
-    SUPABASE_URL: z.url(),
-    SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
-    TEST_MAIL_URL: z.url(),
-  })
-  .parse(process.env);
+const environment = z.object({
+  SUPABASE_URL: z.url(),
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  TEST_MAIL_URL: z.url(),
+});
 
-const stack = {
-  url: environment.SUPABASE_URL,
-  publishableKey: environment.SUPABASE_PUBLISHABLE_KEY,
-  mailUrl: environment.TEST_MAIL_URL,
-};
+function localStack() {
+  const values = environment.parse(process.env);
+  return {
+    url: values.SUPABASE_URL,
+    publishableKey: values.SUPABASE_PUBLISHABLE_KEY,
+    mailUrl: values.TEST_MAIL_URL,
+  };
+}
 
 interface Fixtures {
-  readonly healthy: undefined;
+  readonly healthy: (page: Page) => void;
 }
 
 interface WorkerFixtures {
   readonly templates: undefined;
 }
 
-export const test = base.extend<Fixtures, WorkerFixtures>({
+export const siteTest = base.extend<Fixtures>({
+  healthy: [
+    async ({ page }, provide) => {
+      const failures: string[] = [];
+      const watch = (watched: Page) => {
+        watched.on("pageerror", (error) => failures.push(error.message));
+        watched.on("response", (response) => {
+          if (response.status() >= 500) {
+            failures.push(`${String(response.status())} ${response.url()}`);
+          }
+        });
+      };
+      watch(page);
+      await provide(watch);
+      expect(failures).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export const test = siteTest.extend<object, WorkerFixtures>({
   templates: [
     async ({ browserName }, provide) => {
       await expect
-        .poll(() => customTemplatesActive(stack), {
+        .poll(() => customTemplatesActive(localStack()), {
           message: `Custom email templates are active (${browserName})`,
           timeout: 60_000,
           intervals: [1000],
@@ -42,20 +63,6 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       await provide(undefined);
     },
     { scope: "worker", auto: true, timeout: 90_000 },
-  ],
-  healthy: [
-    async ({ page }, provide) => {
-      const failures: string[] = [];
-      page.on("pageerror", (error) => failures.push(error.message));
-      page.on("response", (response) => {
-        if (response.status() >= 500) {
-          failures.push(`${String(response.status())} ${response.url()}`);
-        }
-      });
-      await provide(undefined);
-      expect(failures).toEqual([]);
-    },
-    { auto: true },
   ],
 });
 
@@ -75,7 +82,7 @@ export function newPerson(role: Role = "developer"): Person {
 }
 
 export function mailCount(email: string): Promise<number> {
-  return countMail(stack.mailUrl, email);
+  return countMail(localStack().mailUrl, email);
 }
 
 export async function emailLink(
@@ -85,7 +92,7 @@ export async function emailLink(
   let link = "";
   await expect
     .poll(async () => {
-      link = (await newestLink(stack.mailUrl, email, type))?.href ?? "";
+      link = (await newestLink(localStack().mailUrl, email, type))?.href ?? "";
       return link;
     })
     .not.toBe("");
@@ -103,10 +110,15 @@ export async function fitsViewport(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+export async function securityCheckPassed(page: Page): Promise<void> {
+  await expect(page.locator('[name="cf-turnstile-response"]')).toHaveValue(/./);
+}
+
 export async function signUp(page: Page, person: Person): Promise<void> {
   await page.goto("/sign-up");
   await page.getByLabel("Email").fill(person.email);
   await page.getByLabel("I confirm that I am 18 or older.").check();
+  await securityCheckPassed(page);
   await page.getByRole("button", { name: "Send confirmation link" }).click();
   await expect(heading(page, "Look at your email")).toBeVisible();
 }
@@ -140,6 +152,7 @@ export async function signIn(
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(secret);
+  await securityCheckPassed(page);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 

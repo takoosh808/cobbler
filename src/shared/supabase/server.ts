@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import type { Database } from "../database.types";
@@ -39,6 +40,25 @@ export async function createSessionClient(): Promise<Client> {
       },
     },
   });
+}
+
+export async function createAddressLimiter(): Promise<{
+  readonly client: Client;
+  readonly address: string;
+} | null> {
+  const config = readSupabaseConfig();
+  const address = trustedClientIp(await headers());
+  if (!config?.secretKey || !address) {
+    return null;
+  }
+  return {
+    client: createClient<Database>(config.url, config.secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: createSupabaseFetch(config, null) },
+      db: { retry: false },
+    }),
+    address,
+  };
 }
 
 export const requestClient = cache(createSessionClient);
