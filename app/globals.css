@@ -625,12 +625,6 @@ textarea.field__control {
   margin-top: var(--space-3);
 }
 
-.notice--draft {
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
 .policy {
   display: flex;
   flex-direction: column;
