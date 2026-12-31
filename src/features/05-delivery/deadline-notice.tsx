@@ -20,7 +20,7 @@ function describeDeadline({
       const at = `${moment.format(new Date(status.deadline.at))} UTC`;
       if (status.state === "changes-requested") {
         return status.deadline.passed
-          ? `The deadline to resubmit was ${at}. ${businessName} can now cancel the job. The developer can resubmit the work until the business cancels the job.`
+          ? `The deadline to resubmit was ${at}. ${businessName} can now cancel the job. The developer can resubmit the work until the vendor cancels the job.`
           : `Resubmit by ${at}. After that, ${businessName} can cancel the job.`;
       }
       if (status.deadline.passed) {
@@ -28,7 +28,7 @@ function describeDeadline({
       }
       return status.state === "submitted"
         ? `${businessName} must review the work before ${at}. After that, the system accepts the work automatically.`
-        : `The business and the developer must confirm payment before ${at}. After that, the job completes as delivered, payment unconfirmed.`;
+        : `The vendor and the developer must confirm payment before ${at}. After that, the job completes as delivered, payment unconfirmed.`;
     }
     case "completed":
     case "cancelled":

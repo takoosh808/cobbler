@@ -16,7 +16,7 @@ async function send(page: Page, button: string) {
   await page.getByRole("button", { name: "Send report" }).click();
 }
 
-test("a member reports a problem and a person", async ({ page }) => {
+test("a member reports a problem and a person", { tag: "@desktop" }, async ({ page }) => {
   const title = `Fix report ${crypto.randomUUID().slice(0, 8)}`;
   await register(page, newPerson("business"));
   await page.goto("/problems/new");
@@ -41,7 +41,7 @@ test("a member reports a problem and a person", async ({ page }) => {
   await expect(page.getByText("We received your report.")).toBeVisible();
 });
 
-test("a visitor reads the terms and privacy pages", async ({ page }) => {
+test("a visitor reads the terms and privacy pages", { tag: "@desktop" }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/sign-up");
   const check = page.locator(".security-check");

@@ -1,6 +1,6 @@
 # 01-accounts
 
-This feature does sign up, email confirmation, account completion, sign in, sign out, password recovery and the current account. The roles are business and developer. `public.profiles` stores the role, and nobody can change it. Never trust user metadata.
+This feature does sign up, email confirmation, account completion, sign in, sign out, password recovery and the current account. The roles are business and developer. On screen, the site is vend/r and a business is a "vendor". The database and the code keep `business`. `public.profiles` stores the role, and nobody can change it. Never trust user metadata.
 
 Sign up takes only an email address and the age confirmation. It stores a random password. The link in the email goes to `/finish-account`. There, the person who controls the mailbox selects a password, role and display name (`completion.ts`). Auth sets the password. Then `public.complete_account` does these steps:
 
@@ -30,7 +30,9 @@ The pages are these:
 - `screens.tsx` contains home, sign up, sign in and not found.
 - `finish-screen.tsx` and `confirm-screen.tsx` contain the other pages, with client forms. Server actions are in `actions.ts`.
 
-`site-shell.tsx` shows the navigation on every page. The links depend on the role. A business gets My problems. A developer gets Problems and My applications. Both get Jobs.
+`site-shell.tsx` shows the navigation on every page. The links depend on the role. A business gets My problems. A developer gets Problems and My applications. Both get Jobs and My profile. The logo is the link to the home page.
+
+The home page has two actions, "I need help" and "I can help". Visitors go to sign up, and unfinished accounts go to `/finish-account`. A business gets "I need help" (`/problems/new`) and "My jobs". A developer gets "I can help" (`/problems`) and "My jobs". Thus no action leads to a page for the other role.
 
 `member.ts` gives the account to pages for members only. It redirects visitors and unfinished accounts. `viewer.ts` tells a page if the visitor is signed in, or if accounts are unconfigured or unavailable. Sign up and sign in redirect a signed-in user to `/profile`.
 

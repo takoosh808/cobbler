@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -11,6 +12,7 @@ export interface AppShellProps {
   readonly navigation: readonly NavigationItem[];
   readonly currentPath?: Route | undefined;
   readonly actions?: ReactNode;
+  readonly layout?: "column" | "home";
   readonly children: ReactNode;
 }
 
@@ -25,6 +27,7 @@ export function AppShell({
   navigation,
   currentPath,
   actions,
+  layout = "column",
   children,
 }: AppShellProps) {
   return (
@@ -34,7 +37,14 @@ export function AppShell({
       </a>
       <header className="shell-header">
         <Link className="shell-brand" href="/">
-          Cobbler
+          <Image
+            src="/brand/mark.webp"
+            width={61}
+            height={64}
+            alt=""
+            unoptimized
+          />
+          vend/r
         </Link>
         <div className="shell-menu">
           <nav className="shell-nav" aria-label="Main">
@@ -57,10 +67,13 @@ export function AppShell({
           {actions}
         </div>
       </header>
-      <main id={mainId} tabIndex={-1}>
+      <main id={mainId} className={`page page--${layout}`} tabIndex={-1}>
         {children}
       </main>
       <footer className="shell-footer">
+        <p className="shell-footer__slogan">
+          a neighbor in need, is a friend indeed
+        </p>
         <nav aria-label="Policies">
           <ul>
             {policies.map((item) => (

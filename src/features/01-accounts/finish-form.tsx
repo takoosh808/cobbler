@@ -24,14 +24,14 @@ const formMessages: Readonly<Record<Exclude<CompleteAccountError["code"], "sessi
 };
 
 const fieldMessages: Readonly<Record<Exclude<CompleteAccountField, "password">, string>> = {
-  role: "Select business or developer.",
+  role: "Select vendor or developer.",
   displayName: "Enter a name of 1 to 80 visible characters, on one line.",
   confirmedAdult: "You must confirm that you are 18 or older.",
 };
 
 const roleLabels: Readonly<Record<Role, string>> = {
-  business: "Business, I have problems to solve",
-  developer: "Developer, I want to solve them",
+  business: "Vendor, I need help",
+  developer: "Developer, I can help",
 };
 
 export function FinishAccountForm() {

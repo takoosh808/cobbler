@@ -64,7 +64,7 @@ async function confirmPayment(page: Page, label: string) {
   await page.getByRole("button", { name: "Yes, confirm" }).click();
 }
 
-launch("the full v1 path works on the site", async ({
+launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
   page,
   browser,
   healthy,
@@ -86,7 +86,7 @@ launch("the full v1 path works on the site", async ({
   await expect(heading(page, title)).toBeVisible();
 
   await developer.goto(page.url());
-  await developer.getByLabel("Message to the business").fill("Test.");
+  await developer.getByLabel("Message to the vendor").fill("Test.");
   await developer.getByRole("button", { name: "Send application" }).click();
   await expect(developer.getByText(/^You applied /)).toBeVisible();
 
@@ -96,6 +96,9 @@ launch("the full v1 path works on the site", async ({
   await page.getByRole("button", { name: "Confirm pick" }).click();
   await expect(page).toHaveURL(/\/jobs\//);
   const job = page.url();
+  const step = page.locator('[aria-current="step"]');
+  await expect(step).toContainText("Send the work");
+  await expect(step).toContainText("Not done");
 
   await developer.goto(job);
   await submit(developer, "Submit work");
@@ -126,7 +129,7 @@ launch("the full v1 path works on the site", async ({
   await developer.goto(job);
   await confirmPayment(developer, "I received the payment");
   await expect(
-    developer.getByText("The business and the developer confirmed"),
+    developer.getByText("The vendor and the developer confirmed"),
   ).toBeVisible();
 
   await developer.goto("/profile");

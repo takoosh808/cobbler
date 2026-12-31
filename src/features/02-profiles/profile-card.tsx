@@ -4,7 +4,7 @@ import type { Role } from "../01-accounts";
 import type { Profile } from "./profiles";
 
 const roleNames: Readonly<Record<Role, string>> = {
-  business: "Business",
+  business: "Vendor",
   developer: "Developer",
 };
 

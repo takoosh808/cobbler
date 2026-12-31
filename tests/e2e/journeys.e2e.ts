@@ -18,11 +18,20 @@ import {
 
 const sentMessage = "If an account exists for that address, we sent an email.";
 
-test("business and developer sign up, sign in and sign out", async ({
+test("business and developer sign up, sign in and sign out", { tag: "@desktop" }, async ({
   page,
 }) => {
   const business = newPerson("business");
   await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "I need help" }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole("link", { name: "I can help" }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("contentinfo")).toContainText(
+    "a neighbor in need, is a friend indeed",
+  );
   await page
     .getByRole("navigation")
     .getByRole("link", { name: "Sign up" })
@@ -58,7 +67,7 @@ test("business and developer sign up, sign in and sign out", async ({
   await expect(heading(page, "Finish your account")).toBeVisible();
   await fitsViewport(page);
   await finishAccount(page, business);
-  await expect(page.getByRole("definition").first()).toHaveText("Business");
+  await expect(page.getByRole("definition").first()).toHaveText("Vendor");
 
   const cookies = await sessionCookies(page.context());
   expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
@@ -128,7 +137,9 @@ test(
   },
 );
 
-test("a member resets a forgotten password", async ({ page }) => {
+test("a member resets a forgotten password", { tag: "@desktop" }, async ({
+  page,
+}) => {
   const nextPassword = "a different battery staple";
   const person = newPerson();
   await register(page, person);

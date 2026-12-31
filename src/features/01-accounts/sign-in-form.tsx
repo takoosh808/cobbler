@@ -69,7 +69,7 @@ export function SignInForm({ siteKey }: { readonly siteKey: string }) {
         <Link href="/forgot-password">Forgot your password?</Link>
       </p>
       <p>
-        New to Cobbler? <Link href="/sign-up">Sign up</Link>
+        New to vend/r? <Link href="/sign-up">Sign up</Link>
       </p>
     </Card>
   );

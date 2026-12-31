@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   EmptyState,
+  JobProgress,
   Pagination,
   ProblemCard,
   ProblemList,
@@ -80,7 +81,7 @@ export async function JobsScreen({
             ? "There are no older items. Show the newest items."
             : business
               ? "A job starts when you pick an applicant on one of your problems."
-              : "A job starts when a business picks your application."}
+              : "A job starts when a vendor picks your application."}
         </EmptyState>
       ) : (
         <ProblemList>
@@ -92,6 +93,17 @@ export async function JobsScreen({
               reward={formatReward(job.rewardUsd)}
               status={jobBadges[job.status.state]}
               meta={`${business ? job.developerName : job.businessName} · Picked ${formatDate(job.pickedAt)}`}
+              progress={
+                job.status.state === "cancelled" ? undefined : (
+                  <JobProgress
+                    state={job.status.state}
+                    paymentConfirmed={
+                      job.status.state === "completed" &&
+                      job.status.paymentConfirmedBy === "both"
+                    }
+                  />
+                )
+              }
             />
           ))}
         </ProblemList>

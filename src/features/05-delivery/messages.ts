@@ -11,7 +11,7 @@ export const stepMessages: Readonly<Record<JobStepError["code"], string>> = {
 
 export const pickMessages: Readonly<Record<PickError["code"], string>> = {
   unauthenticated: "You are signed out. Sign in, then try again.",
-  forbidden: "Only the business that posted this problem can pick.",
+  forbidden: "Only the vendor who posted this problem can pick.",
   "not-found": "We could not find that problem in your problems.",
   "problem-closed":
     "This problem is not open now, so you cannot pick a developer. Reload the page.",

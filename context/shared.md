@@ -24,11 +24,15 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ApplicationList`, `ApplicationItem`
 - `ConfirmButton`
 
-`AppShell` also renders the footer with the links to `/terms` and `/privacy`.
+`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width.
+
+`JobProgress` shows the steps as ink marks on a brush line, with a lantern at the current step. Each step names an action that comes next, so a current step is not done. The payment step of a completed job is done only if both persons confirmed. The job list and the job page use it. A cancelled job has no steps.
 
 `ConfirmButton` is a disclosure that needs no script. It shows a destructive submit button. Put it inside the form that it submits.
 
-A user can click any part of a `ProblemCard`, so put no other interactive content in it. `AppShell` renders `<main>`, so the pages inside it must not. Design tokens and all styles are in `app/globals.css`. There is only a light theme, with WCAG AA contrast.
+A user can click any part of a `ProblemCard`, so put no other interactive content in it. `AppShell` renders `<main>`, so the pages inside it must not. Design tokens and all styles are in `app/globals.css`. There is only a light theme, with WCAG AA contrast. There are no animations.
+
+The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. `app/error.tsx` uses `error-screen.tsx`.
 

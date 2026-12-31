@@ -43,7 +43,7 @@ export function SubmitWorkForm({
         <TextField
           name="link"
           label="Link to your work"
-          hint="An https address the business can open."
+          hint="An https address the vendor can open."
           type="url"
           inputMode="url"
           defaultValue={previous?.link}

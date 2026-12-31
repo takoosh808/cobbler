@@ -27,7 +27,7 @@ async function post(page: Page, title: string, category: string) {
 }
 
 async function apply(page: Page, message: string) {
-  await page.getByLabel("Message to the business").fill(message);
+  await page.getByLabel("Message to the vendor").fill(message);
   await page.getByRole("button", { name: "Send application" }).click();
 }
 
@@ -40,7 +40,7 @@ function nav(page: Page, name: string) {
   return page.getByRole("navigation").getByRole("link", { name });
 }
 
-test("a business posts, edits and closes its own problem", async ({
+test("a vendor posts, edits and closes its own problem", { tag: "@desktop" }, async ({
   page,
   context,
   browser,
@@ -89,7 +89,7 @@ test("a business posts, edits and closes its own problem", async ({
   await developerContext.close();
 });
 
-test("a developer filters open problems and applies once", async ({
+test("a developer filters open problems and applies once", { tag: "@desktop" }, async ({
   page,
   context,
 }) => {
@@ -131,7 +131,7 @@ test("a developer filters open problems and applies once", async ({
     await fitsViewport(page);
 });
 
-test("only the applicant and the posting business see an application", async ({
+test("only the applicant and the posting business see an application", { tag: "@desktop" }, async ({
   page,
 }) => {
   const title = newTitle();
