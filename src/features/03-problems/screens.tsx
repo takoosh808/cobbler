@@ -11,6 +11,7 @@ import {
   SelectField,
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
+import { PublicProblemNotice } from "../07-public-pages";
 import { categoryNames, formatDate, formatReward } from "./format";
 import { PageNotice } from "./page-notice";
 import { ProblemForm } from "./problem-form";
@@ -236,6 +237,7 @@ export async function NewProblemScreen() {
   }
   return (
     <SiteShell>
+      <PublicProblemNotice accountId={member.id.value} />
       <ProblemForm
         heading={title}
         submitLabel="Post problem"
@@ -298,6 +300,7 @@ export async function EditProblemScreen({
   }
   return (
     <SiteShell>
+      <PublicProblemNotice accountId={member.id.value} />
       <ProblemForm
         heading={title}
         submitLabel="Save changes"

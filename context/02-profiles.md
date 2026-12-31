@@ -1,6 +1,6 @@
 # 02-profiles
 
-Each account has one profile. Account completion creates it, and only its owner can edit it. Row level security lets only the owner update it. Column grants limit updates to display name, bio and website. Accounts with a profile can read profiles. Visitors and unfinished accounts cannot. Only the database can read the time of the age confirmation.
+Each account has one profile. Account completion creates it, and only its owner can edit it. Row level security lets only the owner update it. Column grants limit updates to display name, bio and website. Accounts with a profile can read profiles. Visitors and unfinished accounts cannot. A public page that is on shows the display name of its owner to everyone (`07-public-pages`). Only the database can read the time of the age confirmation.
 
 The public surface is `index.ts` (server only). Logic that takes a client is in `profiles.ts`. Input schemas are in `schemas.ts`. The limits in the schemas agree with the table constraints.
 

@@ -23,6 +23,14 @@ const sections: readonly PolicySection[] = [
     ],
   },
   {
+    heading: "Public pages",
+    items: [
+      "You can make a public page. It is off until you turn it on. You can turn it off again.",
+      "When the page of a vendor is on, the open problems of that vendor are also public.",
+      "Write only data that you have the right to publish. Do not put a home address or other private data on a page if you do not want everyone to read it.",
+    ],
+  },
+  {
     heading: "Payment",
     items: [
       "The site does not receive, hold or send money.",

@@ -8,7 +8,7 @@ A signed-in account with a profile can report a problem or an account. A report 
 
 An account cannot report itself or its own problem. It can have only one open report for each target. A report is open until the owner sets `resolved_at`. An account can send 10 reports in 24 hours.
 
-When a report is made, the database keeps a copy of the names, and of the reported problem or profile text (`reporter_name`, `target_kind`, `target_name`, `target_title`, `target_text`). If an account is deleted, its reports and the reports about it stay. Only the references become empty.
+When a report is made, the database keeps a copy of the names, and of the reported problem, profile or public page text (`reporter_name`, `target_kind`, `target_name`, `target_title`, `target_text`). If an account is deleted, its reports and the reports about it stay. Only the references become empty.
 
 Accounts can insert into `public.reports` only. No account can read, change or delete a report, also not its own. Thus an insert must not request the new row.
 

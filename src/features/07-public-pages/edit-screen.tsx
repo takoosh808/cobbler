@@ -1,0 +1,85 @@
+import "server-only";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Card } from "../../shared/ui";
+import { getMember, SiteShell, type Role } from "../01-accounts";
+import { PageNotice } from "../03-problems/page-notice";
+import { tradeNames } from "./format";
+import type { OwnPage } from "./owning";
+import { PageForm } from "./page-form";
+import { pageLimits, tradesByRole } from "./schemas";
+import { getOwnPage } from "./server";
+import { VisibilityForm } from "./visibility-form";
+
+const title = "My public page";
+
+function Visibility({
+  role,
+  page,
+}: {
+  readonly role: Role;
+  readonly page: OwnPage | null;
+}) {
+  return (
+    <Card title="Who can see it">
+      {page?.isPublic ? (
+        <>
+          <p>
+            Your public page is on. Anyone can read it, also without an account.
+          </p>
+          <p>
+            <Link className="text-link" href={`/neighbors/${page.id.value}`}>
+              See your public page
+            </Link>
+          </p>
+        </>
+      ) : (
+        <p>Your public page is off. Visitors cannot read it.</p>
+      )}
+      {role === "business" ? (
+        <p>
+          When the page is on, anyone can also read your open problems. This
+          includes problems that you posted before.
+        </p>
+      ) : null}
+      {page ? (
+        <VisibilityForm isPublic={page.isPublic} />
+      ) : (
+        <p>Save your page before you turn it on.</p>
+      )}
+    </Card>
+  );
+}
+
+export async function EditPublicPageScreen() {
+  const member = await getMember();
+  if (!member) {
+    return <PageNotice title={title} message="Public pages are not available now." />;
+  }
+  const result = await getOwnPage();
+  if (!result.ok) {
+    return result.error.code === "unauthenticated" ? (
+      redirect("/sign-in")
+    ) : (
+      <PageNotice
+        title={title}
+        message="We could not load your public page. Wait a moment, then reload the page."
+      />
+    );
+  }
+  const page = result.value;
+  return (
+    <SiteShell>
+      <PageForm
+        role={member.role}
+        page={page}
+        trades={tradesByRole[member.role].map((value) => ({
+          value,
+          label: tradeNames[value],
+        }))}
+        limits={pageLimits}
+      />
+      <Visibility role={member.role} page={page} />
+    </SiteShell>
+  );
+}

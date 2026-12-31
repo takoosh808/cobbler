@@ -15,6 +15,9 @@ const sections: readonly PolicySection[] = [
     heading: "Data that you add",
     items: [
       "Your account type, display name, bio and website.",
+      "Public page of a vendor: trade, story, goods, address and opening hours.",
+      "Public page of a developer: trade, about text and start price.",
+      "If your public page is on or off.",
       "Problems, applications and messages in applications.",
       "Jobs: the link to the work, notes, change requests, payment confirmations and dates.",
       "Records of completed jobs, and of cancellations after submitted work.",
@@ -25,6 +28,10 @@ const sections: readonly PolicySection[] = [
     heading: "Who can see it",
     items: [
       "Signed-in users with a finished account can see profiles, problems, completed jobs and cancellation records.",
+      "A public page is off until its owner turns it on. When it is on, anyone can see it, also without an account. It shows your display name, vendor or developer, and the data of the page. Signed-in users can also connect it to your profile.",
+      "When the page of a vendor is on, anyone can also see the open problems of that vendor: title, description, \"done when\" statement, reward and category. This includes problems posted before the page was on.",
+      "Search engines can read and copy what is public. When you turn a page off, the site stops showing it, but copies that other people made can stay.",
+      "Visitors without an account cannot see your bio, website, applications, jobs or records on this site.",
       "Only the developer and the vendor of the problem can see an application.",
       "Only the vendor and the developer of a job can see its link, notes and change requests.",
       "No user account can read reports.",
@@ -65,8 +72,9 @@ const sections: readonly PolicySection[] = [
     items: [
       "The site does not delete the data that you add after a set time.",
       "You can edit your profile. You can close a problem, but you cannot delete it.",
+      "You can edit your public page and turn it off. The site keeps its data when it is off.",
       "The site has no button to delete your account or your reports.",
-      "If the site owner deletes an account, the site deletes its sign-in data, profile, problems, applications and jobs.",
+      "If the site owner deletes an account, the site deletes its sign-in data, profile, public page, problems, applications and jobs.",
       "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a vendor accepted also stays on record when the vendor account is deleted.",
       "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
