@@ -63,6 +63,59 @@ If the same criterion fails three rounds in a row, the loop stops and asks you.
 4. Inputs are validated on the server, and posting and applying are rate limited.
 5. Users can report a problem or a person, and terms and privacy pages are live.
 
+## Version 2: the good neighbor
+The product name on screen is vend/r, until the owner changes it. On screen, a business is a "vendor". The database keeps the role `business`.
+
+The theme is comfort and welcome. The slogan is "a neighbor in need, is a friend indeed", with these words and this comma.
+
+**The look:**
+- The logo is a full paper lantern, painted in brush ink with a red wash and a warm light in the middle.
+- One warm apricot color is the ground of every page. Text, lines and main buttons are ink black.
+- One serif font, thin and close to Georgia.
+- Brush ink lines divide lists. Job steps are ink marks on one brush line, with a small lantern at the current step.
+- The homepage shows the lantern and, as the largest text on the page, the slogan.
+- No 3D, background photos, card grids, glows or rows of choice buttons. A choice from a list is a dropdown.
+
+The text is ASD-STE100 Simplified Technical English, except the slogan. A public page is the page of a vendor or a developer.
+
+### Stage 6: the new look
+Stage 6 starts after Stage 5 is complete.
+1. The name, lantern logo, font and colors are on every page, and the footer shows the slogan.
+2. The homepage follows "The look" on phone and desktop, and both of its actions are visible without a scroll.
+3. A signed-in vendor and developer each see only the menu of their role.
+4. No page shows "business" as a name for the role.
+5. The job page and the job list show the steps on a brush line. A step that is not done does not read as done. The current step is marked for screen readers.
+6. All journeys of Stages 2 to 5 pass on phone and desktop.
+7. Lighthouse mobile scores are 90 or higher for performance and accessibility on main pages.
+
+### Stage 7: public pages
+1. A vendor adds a trade, story, goods, address and opening hours. A developer adds a trade, about text and start price. A trade is selected from a dropdown.
+2. A page is public only after its owner turns it on. When it is off, visitors cannot read it, proven by tests against the database.
+3. Each public page and open job has its own address, is made on the server, and has a title and description.
+4. A visitor without an account can read public pages and their open jobs, and nothing else.
+5. The privacy page lists the new data and who can read it.
+
+### Stage 8: logos and photos
+1. The owner of a page adds and removes one logo and at most 6 photos.
+2. The server refuses other file types and files above the size limit, and removes location data from images.
+3. Only the owner can change the images of a page, proven by tests.
+4. A member can report an image, and the owner of the site can remove it.
+5. Deleting a page or an account deletes its images.
+
+### Stage 9: send a job to one developer
+1. A vendor sends a job from the page of a developer.
+2. Only that developer can accept or refuse it.
+3. Only the two parties can read it, proven by tests.
+4. An accepted job follows the states of Stage 4.
+5. Sending jobs is rate limited.
+
+### Stage 10: pilot in one neighborhood
+1. The owner of the site can see how many jobs got a developer and how many are complete, without personal data.
+2. At least 10 developers and 10 vendors have a public page.
+3. The owner decides about the next version from these numbers.
+
+**Not in version 2:** payments on the site, identity checks, chat, mobile apps, automated matching, other languages. Payment protection and identity checks need their own vision before the site grows large.
+
 ## Loop
 Create → verify → test → fix, repeated until 10/10 → ship (pull request, your merge).
 
@@ -95,6 +148,7 @@ src/features/
   04-applications/
   05-delivery/
   06-moderation/
+  07-public-pages/
 src/shared/
 app/                    routes only, no business logic
 tests/
