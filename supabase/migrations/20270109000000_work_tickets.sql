@@ -24,6 +24,7 @@ alter table public.problems
     (steps_to_reproduce is not null) = (type is not distinct from 'bug'::public.ticket_type)
   ),
   add constraint problems_ticket_extras check (type is not null or num_nonnulls(technology, link_url) = 0),
+  add constraint problems_unpaid_is_ticket check (type is not null or reward_usd is not null),
   add constraint problems_expected_result_length check (char_length(expected_result) between 1 and 2000),
   add constraint problems_steps_length check (char_length(steps_to_reproduce) between 1 and 2000),
   add constraint problems_technology_length check (char_length(technology) between 1 and 200),

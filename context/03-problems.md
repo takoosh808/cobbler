@@ -50,3 +50,5 @@ The pages are these:
 The app redirects signed-out visitors to `/sign-in` and unfinished accounts to `/finish-account`. Only a business can post a problem and use `/my-problems`. On the edit page, anyone but the owner gets the not found page. `04-applications` builds `/problems/[problemId]`. It can import this feature, but this feature cannot import it.
 
 The journeys for this stage are in `tests/e2e/problems.e2e.ts`.
+
+After the migration of the tickets is on the hosted database, the old code cannot post a problem. Apply the migration and deploy the new code together.

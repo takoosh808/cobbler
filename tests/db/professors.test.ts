@@ -132,7 +132,8 @@ describe("professors", () => {
   });
 
   it("lose the open unpaid jobs and the right to post when removed", async () => {
-    const taken = await submitted();
+    const continuing = await submitted();
+    await submitted();
     const open = await post();
     const paid = await createProblemWith(professor.client, problemFields);
     const paidId = paid.ok ? paid.value.id.value : "";
@@ -145,6 +146,9 @@ describe("professors", () => {
     expect(await updateProblemWith(professor.client, paidId, unpaid)).toEqual(
       failed("not-professor"),
     );
+    expect(
+      await acceptWorkWith(professor.client, continuing, { revision: 1 }),
+    ).toMatchObject({ value: { status: { state: "completed" } } });
     const leaver = await administrator().auth.admin.deleteUser(developer.id);
     expect(leaver.error).toBe(null);
     expect(
@@ -152,7 +156,6 @@ describe("professors", () => {
         `select bool_and(closed_at is not null) from public.problems where business_id = '${professor.id}' and reward_usd is null;`,
       ),
     ).toBe("t");
-    expect(taken).not.toBe("");
     await requestProfessorWith(professor.client, { details: "Again." });
     approve(professor);
     await post();
