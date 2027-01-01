@@ -87,7 +87,7 @@ export async function publicJobMetadata({
   return {
     title: `${job.title} | vend/r`,
     description: metaDescription(
-      `Job from ${job.displayName}. ${formatReward(job.rewardUsd)}. ${job.description}`,
+      `${formatReward(job.rewardUsd)}${job.rewardUsd === null ? ":" : ""} job from ${job.displayName}. ${job.description}`,
     ),
   };
 }

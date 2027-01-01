@@ -78,9 +78,9 @@ test("a developer finds a bug ticket and reads all of it before applying", { tag
   await developer.getByRole("button", { name: "Apply filters" }).click();
   await expect(developer).toHaveURL("/problems?category=mobile&type=bug");
   await developer.getByRole("link", { name: title }).click();
+  await expect(heading(developer, title)).toBeVisible();
   for (const text of [
     /Ticket \d{6}/,
-    "High",
     "The cart is empty.",
     "Open the cart.",
     "It works.",
@@ -90,6 +90,7 @@ test("a developer finds a bug ticket and reads all of it before applying", { tag
   ]) {
     await expect(developer.getByText(text)).toBeVisible();
   }
+  await expect(developer.getByText("High", { exact: true })).toBeVisible();
   await fitsViewport(developer);
   await apply(developer);
 
@@ -121,6 +122,7 @@ test("an approved professor gets work done with no pay", { tag: "@desktop" }, as
   await expect(vendor.getByLabel("Reward in US dollars")).toHaveCount(0);
   await vendor.getByLabel("Category").selectOption("website");
   await vendor.getByRole("button", { name: "Post problem" }).click();
+  await expect(heading(vendor, title)).toBeVisible();
   await expect(vendor.getByText("Unpaid, for experience")).toBeVisible();
   const problem = vendor.url();
 

@@ -110,7 +110,7 @@ test("a developer filters open problems and applies once", { tag: "@desktop" }, 
     await expect(page.getByRole("link", { name: unwanted })).toBeVisible();
     await page.getByLabel("Category").selectOption("data");
     await page.getByRole("button", { name: "Apply filters" }).click();
-    await expect(page).toHaveURL("/problems?category=data");
+    await expect(page).toHaveURL("/problems?category=data&type=");
     await expect(page.getByRole("link", { name: unwanted })).toHaveCount(0);
     await fitsViewport(page);
     await page.getByRole("link", { name: wanted }).click();
