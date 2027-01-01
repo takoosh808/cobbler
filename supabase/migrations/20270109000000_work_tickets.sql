@@ -309,38 +309,26 @@ begin
 end;
 $$;
 
-create or replace function public.cancel_job(target_job uuid)
-returns public.jobs
+create function public.keep_unpaid_job_closed()
+returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  job public.jobs;
-  reopens boolean;
 begin
-  perform public.require_account();
-
-  update public.jobs
-  set state = 'cancelled', cancelled_at = now(), deadline_at = null
-  where id = target_job
-    and business_id = auth.uid()
-    and (state = 'picked' or (state = 'changes-requested' and deadline_at <= now()))
-  returning * into job;
-
-  if not found then
-    perform public.refuse_job_change(target_job, 'business');
+  if not public.is_approved_professor(new.business_id) then
+    new.closed_at = old.closed_at;
   end if;
 
-  reopens = not public.is_unpaid(job.problem_id) or public.is_approved_professor(job.business_id);
-
-  update public.problems
-  set closed_at = case when reopens then null else closed_at end, taken = false
-  where id = job.problem_id;
-
-  return job;
+  return new;
 end;
 $$;
+
+create trigger problems_unpaid_stays_closed
+  before update of closed_at on public.problems
+  for each row
+  when (new.closed_at is null and old.closed_at is not null and new.reward_usd is null)
+  execute function public.keep_unpaid_job_closed();
 
 create or replace function public.snapshot_report()
 returns trigger
@@ -393,6 +381,7 @@ begin
       problems.title,
       concat_ws(
         E'\n',
+        'Ticket ' || problems.ticket_number,
         problems.description,
         problems.expected_result,
         problems.steps_to_reproduce,
@@ -507,6 +496,7 @@ revoke execute on function
   public.is_approved_professor(uuid),
   public.require_professor(),
   public.close_unpaid_jobs(),
+  public.keep_unpaid_job_closed(),
   public.is_unpaid(uuid),
   public.list_public_jobs(uuid, uuid),
   public.read_public_job(uuid)

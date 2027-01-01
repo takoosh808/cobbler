@@ -58,7 +58,11 @@ function NextStep({
       return viewer === "developer" ? (
         <SubmitWorkForm jobId={jobId} limits={deliveryLimits} />
       ) : (
-        <Waiting action={<CancelJobForm jobId={jobId} recorded={false} />}>
+        <Waiting action={<CancelJobForm
+            jobId={jobId}
+            recorded={false}
+            unpaid={job.rewardUsd === null}
+          />}>
           {`Next, ${job.developerName} must submit the work.`}
         </Waiting>
       );
@@ -87,7 +91,11 @@ function NextStep({
         <Waiting
           action={
             status.deadline.passed ? (
-              <CancelJobForm jobId={jobId} recorded />
+              <CancelJobForm
+                jobId={jobId}
+                recorded
+                unpaid={job.rewardUsd === null}
+              />
             ) : null
           }
         >

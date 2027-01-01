@@ -376,7 +376,7 @@ function parseTicket(input: unknown) {
   });
 }
 
-const untyped = z.object({ type: z.undefined() });
+const untyped = z.object({ type: z.undefined().optional() });
 
 function parseChange(input: unknown) {
   if (!untyped.safeParse(input).success) {

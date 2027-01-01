@@ -8,7 +8,7 @@ A vendor can ask to be a professor. Only the site owner can approve or remove a 
 
 The triggers `problems_unpaid_needs_professor` and `problems_unpaying_needs_professor` refuse a job with no pay (`42501`) when the owner of the job is not approved. They apply also to SQL from the dashboard.
 
-When an approval is removed, a trigger closes the open unpaid jobs of that account. Jobs that have a developer continue. If such a job is cancelled, it does not open again.
+When an approval is removed, a trigger closes the open unpaid jobs of that account. Jobs that have a developer continue. The trigger `problems_unpaid_stays_closed` stops such a job from opening again, after a cancellation or after the developer account is deleted.
 
 ## Approve and remove (site owner)
 

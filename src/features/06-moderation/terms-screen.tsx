@@ -15,7 +15,7 @@ const sections: readonly PolicySection[] = [
   {
     heading: "Problems and jobs",
     items: [
-      "A vendor posts a problem with a reward and a \"done when\" statement. Developers apply. The vendor picks one developer.",
+      "A vendor posts a problem with a reward, or with no pay for an approved professor, and a \"done when\" statement. Developers apply. The vendor picks one developer.",
       "A problem is a work ticket. It has a number, a type, a priority, the current result, the expected result and \"done when\". A bug also has steps to reproduce it.",
       "After a developer applies, the vendor cannot change the reward, the \"done when\" statement or the expected result. The vendor can change the other fields while the problem is open.",
       "You cannot edit or remove an application.",
