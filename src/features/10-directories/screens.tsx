@@ -121,9 +121,11 @@ async function DirectoryScreen({
                 : `No ${many} yet`
           }
         >
-          {after || chosen
-            ? "Look again later."
-            : "A page shows here when its owner turns it on."}
+          {after
+            ? "The list changed. Show the first page."
+            : chosen
+              ? "Look again later."
+              : "A page shows here when its owner turns it on."}
         </EmptyState>
       ) : (
         <ProfileList>

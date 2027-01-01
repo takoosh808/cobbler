@@ -193,6 +193,38 @@ export async function addImageWith(
   return succeed(null);
 }
 
+export type DescribeImageError =
+  | { readonly code: "no-description" }
+  | RemoveImageError;
+
+export async function describeImageWith(
+  session: Client,
+  imageId: unknown,
+  description: unknown,
+): Promise<Result<null, DescribeImageError>> {
+  const own = await signedInId(session);
+  if (!own.ok) {
+    return own;
+  }
+  const id = imageIdInput.safeParse(imageId);
+  if (!id.success) {
+    return fail({ code: "not-found" });
+  }
+  const caption = photoDescriptionInput.safeParse(description);
+  if (!caption.success) {
+    return fail({ code: "no-description" });
+  }
+  const { data, error } = await session
+    .from("page_images")
+    .update({ description: caption.data })
+    .eq("id", id.data)
+    .select("id");
+  if (error) {
+    return fail({ code: "unavailable" });
+  }
+  return data.length === 1 ? succeed(null) : fail({ code: "not-found" });
+}
+
 export async function removeImageWith(
   session: Client,
   imageId: unknown,

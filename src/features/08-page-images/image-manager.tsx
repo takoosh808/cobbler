@@ -12,6 +12,7 @@ import {
 import { useFormAction } from "../../shared/use-form-action";
 import {
   addImageAction,
+  describeImageAction,
   removeImageAction,
   type AddImageState,
 } from "./actions";
@@ -61,6 +62,55 @@ function RemoveForm({
         confirmLabel="Delete image"
         pending={pending}
       />
+    </form>
+  );
+}
+
+function DescribeForm({
+  image,
+  label,
+}: {
+  readonly image: PageImage;
+  readonly label: string;
+}) {
+  const { state, pending, form } = useFormAction(
+    describeImageAction.bind(null, image.id),
+    { status: "idle" },
+  );
+  return (
+    <form {...form} className="form">
+      <FormStatus
+        message={
+          state.status === "saved" && !pending
+            ? "We saved the description."
+            : undefined
+        }
+      />
+      <TextField
+        id={`description-${image.id}`}
+        name="description"
+        label={`Description of ${label}`}
+        hint={
+          image.description === null
+            ? "This photo has no description. Add one so that screen readers can read it."
+            : "Screen readers read this."
+        }
+        errors={
+          state.status === "failed"
+            ? [
+                state.error === "no-description"
+                  ? messages["no-description"]
+                  : "We could not save the description. Wait a moment, then try again.",
+              ]
+            : undefined
+        }
+        defaultValue={image.description ?? ""}
+        maxLength={imageLimits.description}
+        required
+      />
+      <Button type="submit" variant="secondary" pending={pending}>
+        Save description
+      </Button>
     </form>
   );
 }
@@ -212,6 +262,9 @@ export function ImageManager({
                         }
                         className={kind === "logo" ? "logo" : "photo"}
                       />
+                      {describePhotos && kind === "photo" ? (
+                        <DescribeForm image={image} label={label} />
+                      ) : null}
                       <RemoveForm image={image} label={label} />
                     </li>
                   );

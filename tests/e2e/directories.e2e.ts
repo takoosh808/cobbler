@@ -49,9 +49,12 @@ test("a vendor and a developer find each other as profile cards", { tag: "@deskt
     "Start price in US dollars": "40",
   });
   await page.getByLabel("Photo file").setInputFiles(await drawing(page));
-  await page.getByLabel("Description of the photo").fill("A black square");
+  await page.getByLabel("Description of the photo").fill("A square");
   await page.getByRole("button", { name: "Add photo" }).click();
   await expect(page.getByText("We added your photo.")).toBeVisible();
+  await page.getByLabel("Description of photo 1").fill("A black square");
+  await page.getByRole("button", { name: "Save description" }).click();
+  await expect(page.getByText("We saved the description.")).toBeVisible();
   await signOut(page);
   await page.goto("/developers");
   await expect(page).toHaveURL("/sign-in");

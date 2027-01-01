@@ -18,7 +18,7 @@ It returns 21 rows at most, the newest page first. The app shows 20 (`pageSize`)
 
 ## Pages
 
-A card has the image, the name, the trade, one line and the mark "Approved professor". A card with no image shows "No image". The trade filter is a dropdown with the trades of the listed account type.
+A card has the image, the name, the trade, one line (the start of the first line of the story or about text) and the mark "Approved professor". A card with no image shows "No image". The trade filter is a dropdown with the trades of the listed account type.
 
 A card image is `/images/[imageId]/card`, a smaller copy that `08-page-images` makes on each request, with the same access check as the full image.
 

@@ -8,6 +8,7 @@ import {
 } from "../../shared/supabase/server";
 import {
   addImageWith,
+  describeImageWith,
   listImagesWith,
   readImageWith,
   removeImageWith,
@@ -41,6 +42,12 @@ export async function addImage(
         ),
       )
     : fail({ code: "unavailable" as const });
+}
+
+export async function describeImage(imageId: unknown, description: unknown) {
+  return withDeadline(
+    describeImageWith(await createSessionClient(), imageId, description),
+  );
 }
 
 export async function removeImage(imageId: unknown) {

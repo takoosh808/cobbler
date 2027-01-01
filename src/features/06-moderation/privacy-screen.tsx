@@ -84,7 +84,7 @@ const sections: readonly PolicySection[] = [
       "The site has no button to delete your account or your reports.",
       "If the site owner deletes an account, the site deletes its sign-in data, profile, public page, images, problems, applications and jobs.",
       "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a vendor accepted also stays on record when the vendor account is deleted.",
-      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text. A report about an image keeps the file name, not the image.",
+      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text. A report about an image keeps the file name and the description, not the image.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
       "You can ask the site owner to remove your name from the records that stay.",
       <>

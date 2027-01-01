@@ -20,8 +20,20 @@ end;
 $$;
 
 create trigger page_images_photo_described
-  before insert on public.page_images
+  before insert or update of description on public.page_images
   for each row execute function public.require_photo_description();
+
+grant update (description) on table public.page_images to authenticated;
+
+create policy page_images_describe_own on public.page_images
+  for update to authenticated
+  using (
+    exists (
+      select 1 from public.public_pages as pages
+      where pages.id = page_images.page_id and pages.account_id = (select auth.uid())
+    )
+    and (select public.has_account())
+  );
 
 drop function public.reserve_page_image(uuid, public.image_kind, text, integer, integer);
 

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type { AddImageError } from "./images";
 import { imageLimits } from "./schemas";
-import { addImage, removeImage } from "./server";
+import { addImage, describeImage, removeImage } from "./server";
 
 export type AddImageState =
   | { readonly status: "idle" }
@@ -15,6 +15,11 @@ export type AddImageState =
 export type RemoveImageState =
   | { readonly status: "idle" }
   | { readonly status: "failed" };
+
+export type DescribeImageState =
+  | { readonly status: "idle" }
+  | { readonly status: "saved" }
+  | { readonly status: "failed"; readonly error: "no-description" | "unavailable" };
 
 const editPath = "/profile/public-page";
 
@@ -60,4 +65,28 @@ export async function removeImageAction(
   return result.ok || result.error.code === "not-found"
     ? { status: "idle" }
     : { status: "failed" };
+}
+
+export async function describeImageAction(
+  imageId: unknown,
+  _previous: DescribeImageState,
+  formData: FormData,
+): Promise<DescribeImageState> {
+  if (!readSupabaseConfig()) {
+    return { status: "failed", error: "unavailable" };
+  }
+  const result = await describeImage(imageId, formData.get("description"));
+  if (!result.ok && result.error.code === "unauthenticated") {
+    redirect("/sign-in");
+  }
+  revalidatePath(editPath);
+  return result.ok
+    ? { status: "saved" }
+    : {
+        status: "failed",
+        error:
+          result.error.code === "no-description"
+            ? "no-description"
+            : "unavailable",
+      };
 }

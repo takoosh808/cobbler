@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   addImageWith,
+  describeImageWith,
   listImagesWith,
 } from "../../src/features/08-page-images/images";
 import {
@@ -11,7 +12,7 @@ import { listDirectoryWith } from "../../src/features/10-directories/directory";
 import { developerTrades, vendorTrades } from "../../src/shared/trades";
 import { done, logoPng, photo, vendorWithPage } from "./page-images-setup";
 import { failed, type Account } from "./delivery-setup";
-import { administrator, member, runSql, visitor } from "./stack";
+import { administrator, member, runSql, unfinished, visitor } from "./stack";
 
 const work = { trade: "design", about: "I draw.\nSecond line.", startPriceUsd: "40" };
 
@@ -68,11 +69,9 @@ describe("the lists", () => {
   it("refuses visitors and accounts that are not finished", async () => {
     const guest = await visitor().rpc("list_directory");
     expect(guest.error?.code).toBe("42501");
-    expect(
-      runSql(
-        "set role authenticated; select count(*) from public.list_directory();",
-      ),
-    ).toBe("0");
+    const newcomer = await unfinished();
+    const listed = await newcomer.client.rpc("list_directory");
+    expect(listed.data).toEqual([]);
   });
 });
 
@@ -91,6 +90,25 @@ describe("card images and marks", () => {
     expect(await add("photo", photo, "A red poster")).toEqual(done);
     const listed = await listImagesWith(developer.client, developerPage);
     expect(listed.ok && listed.value[0]?.description).toBe("A red poster");
+  });
+
+  it("lets only the owner change a description and never empty it", async () => {
+    const listed = await listImagesWith(developer.client, developerPage);
+    const id = listed.ok ? listed.value[0]?.id : undefined;
+    expect(await describeImageWith(vendor.client, id, "Not mine")).toEqual(
+      failed("not-found"),
+    );
+    expect(await describeImageWith(developer.client, id, " ")).toEqual(
+      failed("no-description"),
+    );
+    const emptied = await developer.client
+      .from("page_images")
+      .update({ description: null })
+      .eq("id", id ?? "");
+    expect(emptied.error?.code).toBe("23514");
+    expect(await describeImageWith(developer.client, id, "A red poster")).toEqual(
+      done,
+    );
   });
 
   it("uses the logo before the first photo", async () => {

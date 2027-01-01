@@ -4,16 +4,19 @@ import { readImage } from "./server";
 
 type Context = { readonly params: Promise<{ readonly imageId: string }> };
 
-const cardSide = 240;
+const cardShortSide = 240;
+const cardLongSide = 720;
 
 async function shrink(file: Blob): Promise<BodyInit> {
-  const resized = await sharp(Buffer.from(await file.arrayBuffer()))
-    .resize({
-      width: cardSide,
-      height: cardSide,
-      fit: "outside",
-      withoutEnlargement: true,
-    })
+  const source = sharp(Buffer.from(await file.arrayBuffer()));
+  const { width, height } = await source.metadata();
+  const scale = Math.min(
+    1,
+    cardShortSide / Math.min(width, height),
+    cardLongSide / Math.max(width, height),
+  );
+  const resized = await source
+    .resize({ width: Math.max(1, Math.round(width * scale)) })
     .toBuffer();
   return new Uint8Array(resized);
 }
