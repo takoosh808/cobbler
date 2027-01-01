@@ -1,5 +1,7 @@
 # Cobbler task index
 
+Start with the [current handoff](current.md) or the [12-stage plan](../README.md#project-plan).
+
 Find the task below and open its guide. Follow only the linked inputs needed for the change. Run checks from the repository root with the [project setup](../README.md). See [architecture](architecture.md) for local services and test scope.
 
 This [ICM](https://github.com/RinDig/icm-architect) catalog mirrors tracked folders under `context/` so source paths and existing feature guides stay in place. This file covers the repository root and the context folder itself.
