@@ -130,9 +130,10 @@ export function visitor(send: typeof fetch = fetch) {
   });
 }
 
-export function administrator() {
+export function administrator(send: typeof fetch = fetch) {
   return createClient<Database>(stackConfig.url, stackConfig.secretKey, {
     auth,
+    global: { fetch: send },
   });
 }
 

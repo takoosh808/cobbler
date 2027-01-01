@@ -89,25 +89,15 @@ Then add `"gotrue_meta_security":{"captcha_token":"XXXX.DUMMY.TOKEN.XXXX"}` to t
 
 The system does not apply job deadlines while pg_cron is stopped.
 
-## Check the deployed site
+## Check an isolated preview
 
-`tests/e2e/launch.e2e.ts` does the full path through the pages. With `npm run test:e2e`, it makes new accounts on the local stack. With `E2E_BASE_URL`, it signs in to a deployed site.
+Keep production CAPTCHA enabled with real Turnstile keys. Run the automated journey on a dedicated HTTPS preview with a disposable Supabase project. Test keys allow anyone to pass the challenge. Keep production credentials and data out of both the preview and its database.
 
-1. On the deployed site, sign up one business account and one developer account. Finish both.
-2. Set `E2E_BASE_URL`, `E2E_BUSINESS_EMAIL`, `E2E_BUSINESS_PASSWORD`, `E2E_DEVELOPER_EMAIL` and `E2E_DEVELOPER_PASSWORD`.
-3. Run `npx playwright test launch --project=phone`.
+1. Apply the migrations to the test project and set its Auth URLs for the preview. In Supabase Auth, configure Turnstile with the test secret from the `[auth.captcha]` section of `supabase/config.toml`.
+2. Configure only the preview deployment with that project's Supabase credentials and `TURNSTILE_SITE_KEY=1x00000000000000000000AA`. Verify the preview URL and the connected project before you enter any credentials.
+3. Create one vendor and one developer on the preview. Confirm their emails and finish both accounts. The deployed journey starts at sign-in and cannot read the confirmation emails.
+4. Set `E2E_BASE_URL` to the preview's HTTPS origin. Supply the disposable accounts through `E2E_BUSINESS_EMAIL`, `E2E_BUSINESS_PASSWORD`, `E2E_DEVELOPER_EMAIL` and `E2E_DEVELOPER_PASSWORD` in the test process.
+5. Leave port 3000 free for the local server in `playwright.config.ts`. Run `npx playwright test launch --project=phone`. Record the preview URL, revision and result. Each run adds a completed job titled "Launch check" with a unique suffix that members can see.
+6. Clear the test variables before running `npm run test:e2e` locally. With no `E2E_BASE_URL`, the suite creates accounts on the local stack.
 
-Turnstile detects a program that controls a browser. Thus this run cannot sign in to a site that uses real Turnstile keys. A test secret accepts only the dummy token, and a real secret refuses it. Thus a change of one key without the other stops all sign-ins. Do the run in this sequence.
-
-1. In Supabase, turn off CAPTCHA protection.
-2. In Vercel, set `TURNSTILE_SITE_KEY` to the test site key `1x00000000000000000000AA`, then deploy.
-3. Do the run.
-4. In Vercel, set the real site key, then deploy.
-5. In Supabase, turn on CAPTCHA protection with the real secret key.
-6. Do the check that CAPTCHA is on. Then sign in on the site.
-
-From step 1 to step 5, Auth does no CAPTCHA check. Do the steps without a pause.
-
-The run does not test sign up, because it cannot read the email of a deployed site. Each run adds one completed job with a title that starts with "Launch check". Members can see it, and no button deletes it.
-
-`playwright.config.ts` also builds and starts a local server for this run, so port 3000 must be free. To stop that, the owner must change the config.
+For production, follow [Check that CAPTCHA is on](#check-that-captcha-is-on) and sign in manually with real Turnstile keys. Record this result separately from the preview journey.

@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { expect, vi } from "vitest";
 import {
   addImageWith,
@@ -8,10 +9,18 @@ import {
   savePageWith,
   setPageVisibilityWith,
 } from "../../src/features/07-public-pages/owning";
-import { jpeg } from "../image-bytes";
+import { place } from "../image-bytes";
 import { administrator, member, runSql, stackConfig } from "./stack";
 
 export const done = { ok: true, value: null };
+
+const sample = sharp({
+  create: { width: 3, height: 2, channels: 3, background: "red" },
+});
+export const photo = await sample.clone().jpeg().withExif({
+  IFD0: { ImageDescription: place },
+}).toBuffer();
+export const logoPng = await sample.clone().png().toBuffer();
 
 export const shop = {
   trade: "food",
@@ -27,7 +36,7 @@ export async function vendorWithPage() {
   await setPageVisibilityWith(owner.client, true);
   const own = await getOwnPageWith(owner.client);
   const pageId = own.ok && own.value ? own.value.id.value : "";
-  const add = (kind: string, bytes: Uint8Array = jpeg()) =>
+  const add = (kind: string, bytes: Uint8Array = photo) =>
     addImageWith(owner.client, administrator(), kind, bytes);
   const images = async () => {
     const listed = await listImagesWith(owner.client, pageId);

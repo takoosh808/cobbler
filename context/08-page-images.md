@@ -6,8 +6,11 @@ The owner of a public page can add and remove one logo and at most 6 photos.
 
 - The browser makes an image smaller before upload (logo 512 pixels PNG, photo 1600 pixels JPEG). It accepts JPEG, PNG and WebP.
 - The server reads the bytes, not the name. It accepts JPEG and PNG of 900000 bytes or less and 2000 pixels or less on each side (`bytes.ts`, `schemas.ts`).
+- Sharp decodes the cleaned pixels before reservation. A broken image cannot take a slot.
 - The server keeps only the parts of the file that draw the picture. EXIF, XMP, comments, text and all data after the end of the image are removed. Colour profiles are also removed.
 - `public.page_images` has one row for each image. The unique slot and its check limit the count in the database.
+- The server calls `reserve_page_image` once per upload. A transaction lock serializes reservations for the same page. Only files present in Storage appear in lists or image reads. Failed uploads release their slot with one retry. The next reservation for that page and kind reclaims slots missing a file for over five minutes.
+- A matching ETag returns 304 without downloading bytes after the database verifies visibility and file presence. Hidden or removed images still return 404 to visitors.
 - An owner can add 40 images in 24 hours, also after removals. `public.image_uploads` counts them. This stops a loop of add and remove, which fills the removal list.
 - The bucket `page-images` is private. It has the same size and type limits. A restrictive storage policy refuses all requests of visitors and members, also of the owner. Only the server writes and reads files, with `SUPABASE_SECRET_KEY`.
 - The owner is checked with the session of the user before the server uses that key. Members cannot insert or change rows. The owner can delete a row.
@@ -22,7 +25,7 @@ When a row is deleted, also by the deletion of a page or an account, a trigger p
 
 ## Hosted steps
 
-1. Apply the migration (`npx supabase db push`).
+1. Apply the migrations (`npx supabase db push`) before deploying the application. The cleanup job skips files already gone when selecting its next batch of 100.
 2. In the SQL editor, save the two secrets that the cron job uses. Use the project URL and the `sb_secret_` key.
 
 ```sql

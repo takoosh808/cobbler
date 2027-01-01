@@ -67,7 +67,10 @@ test("business and developer sign up, sign in and sign out", { tag: "@desktop" }
   await expect(heading(page, "Finish your account")).toBeVisible();
   await fitsViewport(page);
   await finishAccount(page, business);
-  await expect(page.getByRole("definition").first()).toHaveText("Vendor");
+  const role = page.locator('dt:text-is("Role") + dd');
+  const menu = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+  await expect(role).toHaveText("Vendor");
+  await expect(menu).toHaveText(["My problems", "Jobs", "My profile"]);
 
   const cookies = await sessionCookies(page.context());
   expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
@@ -82,7 +85,13 @@ test("business and developer sign up, sign in and sign out", { tag: "@desktop" }
 
   const developer = newPerson("developer");
   await register(page, developer);
-  await expect(page.getByRole("definition").first()).toHaveText("Developer");
+  await expect(role).toHaveText("Developer");
+  await expect(menu).toHaveText([
+    "Problems",
+    "My applications",
+    "Jobs",
+    "My profile",
+  ]);
   await signOut(page);
 
   for (const person of [business, developer]) {

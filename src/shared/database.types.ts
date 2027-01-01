@@ -492,6 +492,11 @@ isOneToOne: false
 "require_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"reserve_page_image":
+{ Args: { "image_type": Database["public"]['Enums']["image_kind"],"mime": string,"pixels_high": number,"pixels_wide": number,"target_page": string }; Returns: {
+              "id": string,"path": string
+            }[]
+                           },
 "response_window":
 { Args: Record<PropertyKey, never>; Returns: string
                            },

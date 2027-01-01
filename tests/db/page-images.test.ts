@@ -6,7 +6,7 @@ import {
   removeImageWith,
 } from "../../src/features/08-page-images/images";
 import { jpeg, place } from "../image-bytes";
-import { done, vendorWithPage } from "./page-images-setup";
+import { done, photo, vendorWithPage } from "./page-images-setup";
 import { failed, type Account } from "./delivery-setup";
 import { administrator, member, visitor } from "./stack";
 
@@ -62,7 +62,7 @@ describe("page images", () => {
   it("lets only the owner add and remove through the site", async () => {
     const guest = await addImageWith(visitor(), administrator(), "photo", jpeg());
     expect(guest).toEqual(failed("unauthenticated"));
-    const pageless = await addImageWith(other.client, administrator(), "photo", jpeg());
+    const pageless = await addImageWith(other.client, administrator(), "photo", photo);
     expect(pageless).toEqual(failed("no-page"));
     expect(await removeImageWith(visitor(), logo)).toEqual(
       failed("unauthenticated"),
@@ -76,6 +76,7 @@ describe("page images", () => {
   });
 
   it("stores files without location data", async () => {
+    expect(photo.toString("latin1")).toContain(place);
     const stored = await bucket().download(`${logo}.jpg`);
     const text = await stored.data?.text();
     expect(text?.length).toBeGreaterThan(0);
@@ -96,6 +97,7 @@ describe("page images", () => {
     expect(await owner.add("logo")).toEqual(failed("full"));
     const six = await Promise.all(Array.from({ length: 7 }, () => owner.add("photo")));
     expect(six.filter((result) => result.ok)).toHaveLength(6);
+    expect(six.filter((result) => !result.ok)).toEqual([failed("full")]);
     for (const slot of [0, 7]) {
       const extra = await administrator().from("page_images").insert({
         page_id: owner.pageId,
