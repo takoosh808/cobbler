@@ -1,37 +1,9 @@
 import { z } from "zod";
 import { Constants, type Database } from "../../shared/database.types";
+import { developerTrades, vendorTrades } from "../../shared/trades";
 import { paragraph } from "../03-problems/schemas";
 
-type Role = Database["public"]["Enums"]["account_role"];
-
 export type Trade = Database["public"]["Enums"]["trade"];
-
-export const vendorTrades = [
-  "food",
-  "shop",
-  "beauty",
-  "repair",
-  "home-services",
-  "health",
-  "education",
-  "events",
-  "other",
-] as const satisfies readonly Trade[];
-
-export const developerTrades = [
-  "websites",
-  "automation",
-  "data",
-  "mobile-apps",
-  "integrations",
-  "design",
-  "other",
-] as const satisfies readonly Trade[];
-
-export const tradesByRole: Readonly<Record<Role, readonly Trade[]>> = {
-  business: vendorTrades,
-  developer: developerTrades,
-};
 
 export const tradeInput = z.enum(Constants.public.Enums.trade);
 

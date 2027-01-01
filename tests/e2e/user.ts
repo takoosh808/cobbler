@@ -128,9 +128,16 @@ export async function confirmEmail(page: Page, link: string): Promise<void> {
   await page.getByRole("button", { name: "Confirm email" }).click();
 }
 
-export async function finishAccount(page: Page, person: Person): Promise<void> {
+export async function finishAccount(
+  page: Page,
+  person: Person,
+  trade?: string,
+): Promise<void> {
   await expect(heading(page, "Finish your account")).toBeVisible();
   await page.getByLabel("My account type").selectOption(person.role);
+  if (trade !== undefined) {
+    await page.getByLabel("Business type").selectOption(trade);
+  }
   await page.getByLabel("Display name").fill(person.name);
   await page.getByLabel("Password").fill(password);
   await page.getByLabel("I confirm that I am 18 or older.").check();
@@ -138,10 +145,14 @@ export async function finishAccount(page: Page, person: Person): Promise<void> {
   await expect(heading(page, person.name)).toBeVisible();
 }
 
-export async function register(page: Page, person: Person): Promise<void> {
+export async function register(
+  page: Page,
+  person: Person,
+  trade?: string,
+): Promise<void> {
   await signUp(page, person);
   await confirmEmail(page, await emailLink(person.email, "email"));
-  await finishAccount(page, person);
+  await finishAccount(page, person, trade);
 }
 
 export async function signIn(

@@ -7,7 +7,13 @@ import type { SignInError, SignUpError } from "./auth";
 import { captchaField } from "./captcha";
 import type { CompleteAccountError } from "./completion";
 import { emailLinkDestinations } from "./destinations";
-import { completeAccount, signIn, signOut, signUp } from "./server";
+import {
+  completeAccount,
+  saveTrade,
+  signIn,
+  signOut,
+  signUp,
+} from "./server";
 
 export type SignUpState =
   | { readonly status: "idle" }
@@ -64,6 +70,7 @@ export async function completeAccountAction(
     confirmedAdult: formData.get("confirmedAdult"),
   });
   if (result.ok) {
+    await saveTrade(formText(formData, "trade"));
     redirect("/profile");
   }
   if (result.error.code === "session-ended") {

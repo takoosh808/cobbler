@@ -3,6 +3,7 @@ import { cache } from "react";
 import { succeed, type Result, type Unavailable } from "../../shared";
 import { withDeadline } from "../../shared/deadline";
 import type { Client } from "../../shared/supabase/client";
+import type { Trade } from "../../shared/trades";
 import {
   createAddressLimiter,
   createSessionClient,
@@ -29,6 +30,7 @@ import {
 import { withinAddressLimit } from "./address-limit";
 import { completeAccountWith, type CompleteAccountError } from "./completion";
 import { hasRecentEmailProof } from "./proof";
+import { readTradeWith, saveTradeWith } from "./trade";
 
 async function limitedByAddress<Failure>(
   action: "sign-in" | "email",
@@ -95,6 +97,17 @@ export async function completeAccount(
   input: unknown,
 ): Promise<Result<null, CompleteAccountError>> {
   return withDeadline(completeAccountWith(await createSessionClient(), input));
+}
+
+export async function saveTrade(trade: unknown): Promise<void> {
+  const client = await createSessionClient();
+  await saveTradeWith(client, trade);
+}
+
+export async function readTrade(
+  accountId: string,
+): Promise<Trade | undefined> {
+  return readTradeWith(await createSessionClient(), accountId);
 }
 
 export const hasEmailProof = cache(async (): Promise<boolean> => {

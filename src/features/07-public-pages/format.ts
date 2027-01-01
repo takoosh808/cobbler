@@ -1,22 +1,4 @@
-import type { Trade } from "./schemas";
-
-export const tradeNames: Readonly<Record<Trade, string>> = {
-  food: "Food and drink",
-  shop: "Shop",
-  beauty: "Beauty and personal care",
-  repair: "Repair",
-  "home-services": "Home services",
-  health: "Health",
-  education: "Education",
-  events: "Events",
-  websites: "Websites",
-  automation: "Automation",
-  data: "Data",
-  "mobile-apps": "Mobile apps",
-  integrations: "Integrations",
-  design: "Design",
-  other: "Other",
-};
+export { tradeNames } from "../../shared/trades";
 
 const descriptionLimit = 160;
 

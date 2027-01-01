@@ -2,12 +2,13 @@ import "server-only";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "../../shared/ui";
-import { getMember, SiteShell, type Role } from "../01-accounts";
+import { getMember, readTrade, SiteShell, type Role } from "../01-accounts";
 import { PageNotice } from "../03-problems/page-notice";
 import { tradeNames } from "./format";
 import type { OwnPage } from "./owning";
 import { PageForm } from "./page-form";
-import { pageLimits, tradesByRole } from "./schemas";
+import { tradesByRole } from "../../shared/trades";
+import { pageLimits } from "./schemas";
 import { getOwnPage } from "./server";
 import { VisibilityForm } from "./visibility-form";
 
@@ -68,11 +69,15 @@ export async function EditPublicPageScreen() {
     );
   }
   const page = result.value;
+  const chosenAtSetup = page
+    ? undefined
+    : await readTrade(member.id.value);
   return (
     <SiteShell>
       <PageForm
         role={member.role}
         page={page}
+        defaultTrade={chosenAtSetup}
         trades={tradesByRole[member.role].map((value) => ({
           value,
           label: tradeNames[value],
