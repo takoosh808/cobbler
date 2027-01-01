@@ -64,9 +64,11 @@ export async function reportWith(
   }
   const { error } = await client.from("reports").insert({
     ...parsed.data,
-    ...(target.data.kind === "problem"
-      ? { problem_id: target.data.id }
-      : { account_id: target.data.id }),
+    ...{
+      problem: { problem_id: target.data.id },
+      account: { account_id: target.data.id },
+      image: { image_id: target.data.id },
+    }[target.data.kind],
   });
   if (!error) {
     return succeed(null);

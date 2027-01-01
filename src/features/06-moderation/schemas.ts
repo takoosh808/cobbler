@@ -7,7 +7,7 @@ export const reportReasons = Constants.public.Enums.report_reason;
 export const reportLimits = { details: 1000 } as const;
 
 export const reportTargetInput = z.object({
-  kind: z.enum(["problem", "account"]),
+  kind: z.enum(["problem", "account", "image"]),
   id: z.uuid(),
 });
 

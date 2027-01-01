@@ -28,6 +28,9 @@ const sections: readonly PolicySection[] = [
       "You can make a public page. It is off until you turn it on. You can turn it off again.",
       "When the page of a vendor is on, the open problems of that vendor are also public.",
       "Write only data that you have the right to publish. Do not put a home address or other private data on a page if you do not want everyone to read it.",
+      "You can add one logo and at most 6 photos. Use JPEG, PNG or WebP files.",
+      "Add only images that you have the right to publish. Do not show a person who did not agree. Do not show private data, for example a home address or a document.",
+      "The site owner can remove an image.",
     ],
   },
   {
@@ -59,7 +62,7 @@ const sections: readonly PolicySection[] = [
     items: [
       "Do not post spam, scams or offensive content.",
       "Do not put passwords or other secrets in problems, applications, notes or reports.",
-      "You can report a problem or a person. Open the problem or the profile, then select the report button. Only the site owner can read reports.",
+      "You can report a problem, a person or an image. Open the problem, the profile or the public page, then select the report button. Only the site owner can read reports.",
     ],
   },
   {
@@ -69,6 +72,7 @@ const sections: readonly PolicySection[] = [
       "A developer can send 30 applications.",
       "A vendor can pick 3 times for one problem and 30 times in total.",
       "An account can send 10 reports.",
+      "A page owner can add 40 images.",
     ],
   },
   {

@@ -4,7 +4,7 @@
 - `src/features/NN-name/`: one folder for each feature, with its public surface in `index.ts`.
 - `src/shared/`: code that features share.
 - `context/`: one file for each feature folder, with the same name.
-- `supabase/`: local stack settings and SQL migrations.
+- `supabase/`: local stack settings (with Storage) and SQL migrations.
 - `proxy.ts`: refreshes the session cookie on each request.
 - `tooling/eslint/`: local lint rules.
 - `tests/`: Vitest.

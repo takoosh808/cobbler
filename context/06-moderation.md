@@ -1,12 +1,12 @@
 # 06-moderation
 
-A signed-in account with a profile can report a problem or an account. A report has these items:
+A signed-in account with a profile can report a problem, an account or a page image. A report has these items:
 
-- one target: a problem or an account
+- one target: a problem, an account or an image of a page that is on
 - a reason: `spam`, `scam`, `payment`, `offensive` or `other`
 - details (1 to 1000 characters, `paragraph_text` rules)
 
-An account cannot report itself or its own problem. It can have only one open report for each target. A report is open until the owner sets `resolved_at`. An account can send 10 reports in 24 hours.
+An account cannot report itself, its own problem or its own image. For an image, `target_text` is the file name. To remove a reported image, see `context/08-page-images.md`. It can have only one open report for each target. A report is open until the owner sets `resolved_at`. An account can send 10 reports in 24 hours.
 
 When a report is made, the database keeps a copy of the names, and of the reported problem, profile or public page text (`reporter_name`, `target_kind`, `target_name`, `target_title`, `target_text`). If an account is deleted, its reports and the reports about it stay. Only the references become empty.
 
@@ -62,7 +62,7 @@ The owner does this in the Supabase dashboard. Open the SQL editor and run this 
 
 ```sql
 select id, created_at, reason, details, reporter_name, reporter_id,
-  target_kind, target_name, target_title, target_text, problem_id, account_id
+  target_kind, target_name, target_title, target_text, problem_id, account_id, image_id
 from public.reports
 where resolved_at is null
 order by created_at;

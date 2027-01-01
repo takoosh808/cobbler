@@ -50,13 +50,15 @@ The database applies these limits to each account, for each period of 24 hours b
 | Pick a developer, all problems | 30 |
 | Send a report (`06-moderation`) | 10 |
 
+Image uploads have a limit of 40 (`context/08-page-images.md`).
+
 An `after insert` trigger counts the rows. It first takes a lock for the account and action. Thus parallel requests cannot pass the limit. SQL that has no signed-in user (dashboard, seeds) has no limit. Cancel has no limit of its own, because each cancel needs a pick.
 
 Sign up, sign in and email requests also have a limit for each visitor address (`context/01-accounts.md`).
 
 ## Hosted steps
 
-Also apply the Auth settings in `context/01-accounts.md`.
+Also apply the Auth settings in `context/01-accounts.md` and the image steps in `context/08-page-images.md`.
 
 1. Apply the migrations before you deploy code that needs them. Run `npx supabase link --project-ref <ref>`, then `npx supabase db push`.
 2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (an `sb_secret_` key) in the Vercel production environment. Without the secret key, production treats accounts as unconfigured.

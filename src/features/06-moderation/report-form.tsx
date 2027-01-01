@@ -15,6 +15,7 @@ import type { ReportError, ReportTargetKind } from "./reports";
 const titles: Readonly<Record<ReportTargetKind, string>> = {
   problem: "Report this problem",
   account: "Report this person",
+  image: "Report this image",
 };
 
 const formMessages: Readonly<Record<ReportError["code"], string>> = {
@@ -33,11 +34,13 @@ export function ReportForm({
   targetId,
   reasons,
   detailsLimit,
+  title,
 }: {
   readonly kind: ReportTargetKind;
   readonly targetId: string;
   readonly reasons: readonly SelectOption[];
   readonly detailsLimit: number;
+  readonly title?: string | undefined;
 }) {
   const { state, pending, form } = useFormAction(
     reportAction.bind(null, kind, targetId),
@@ -48,7 +51,7 @@ export function ReportForm({
   return (
     <details className="report">
       <summary className="button button--secondary report__toggle">
-        {titles[kind]}
+        {title ?? titles[kind]}
       </summary>
       <div className="card report__panel">
         <FormStatus
@@ -62,7 +65,7 @@ export function ReportForm({
           <form {...form} className="form">
             <FormError message={error && formMessages[error.code]} />
             <SelectField
-              id="report-reason"
+              id={`report-reason-${targetId}`}
               name="reason"
               label="Reason"
               options={reasons}
@@ -71,7 +74,7 @@ export function ReportForm({
               required
             />
             <TextAreaField
-              id="report-details"
+              id={`report-details-${targetId}`}
               name="details"
               label="What happened?"
               hint={`Use ${String(detailsLimit)} characters or less.`}

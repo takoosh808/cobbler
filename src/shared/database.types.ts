@@ -123,6 +123,40 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"image_removals": {
+                  Row: {
+                    "path": string,"queued_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "path": string,"queued_at"?: string
+                  }
+                  Update: {
+                    "path"?: string,"queued_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"image_uploads": {
+                  Row: {
+                    "account_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "image_uploads_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"jobs": {
                   Row: {
                     "business_confirmed_at": string | null,"business_id": string,"cancelled_at": string | null,"completed_at": string | null,"deadline_at": string | null,"developer_confirmed_at": string | null,"developer_id": string,"feedback": string | null,"id": string,"ordinal": number,"picked_at": string,"problem_id": string,"revision": number,"state": Database["public"]['Enums']["job_state"],"submission_link": string | null,"submission_notes": string | null,"title": string,"is_overdue": boolean | null
@@ -158,6 +192,26 @@ isOneToOne: false
       columns: ["problem_id"]
 isOneToOne: false
       referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"page_images": {
+                  Row: {
+                    "content_type": string,"created_at": string,"height": number,"id": string,"kind": Database["public"]['Enums']["image_kind"],"page_id": string,"path": string,"slot": number,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_type": string,"created_at"?: string,"height": number,"id"?: string,"kind": Database["public"]['Enums']["image_kind"],"page_id": string,"path"?: never,"slot": number,"width": number
+                  }
+                  Update: {
+                    "content_type"?: string,"created_at"?: string,"height"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["image_kind"],"page_id"?: string,"path"?: never,"slot"?: number,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "page_images_page_id_fkey"
+      columns: ["page_id"]
+isOneToOne: false
+      referencedRelation: "public_pages"
       referencedColumns: ["id"]
     }
                   ]
@@ -217,14 +271,14 @@ isOneToOne: true
                   ]
                 },"reports": {
                   Row: {
-                    "account_id": string | null,"created_at": string,"details": string,"id": string,"problem_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string | null,"reporter_name": string | null,"resolved_at": string | null,"target_kind": string | null,"target_name": string | null,"target_text": string | null,"target_title": string | null
+                    "account_id": string | null,"created_at": string,"details": string,"id": string,"image_id": string | null,"problem_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string | null,"reporter_name": string | null,"resolved_at": string | null,"target_kind": string | null,"target_name": string | null,"target_text": string | null,"target_title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id"?: string | null,"created_at"?: string,"details": string,"id"?: string,"problem_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"reporter_name"?: string | null,"resolved_at"?: string | null,"target_kind"?: string | null,"target_name"?: string | null,"target_text"?: string | null,"target_title"?: string | null
+                    "account_id"?: string | null,"created_at"?: string,"details": string,"id"?: string,"image_id"?: string | null,"problem_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"reporter_name"?: string | null,"resolved_at"?: string | null,"target_kind"?: string | null,"target_name"?: string | null,"target_text"?: string | null,"target_title"?: string | null
                   }
                   Update: {
-                    "account_id"?: string | null,"created_at"?: string,"details"?: string,"id"?: string,"problem_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"reporter_name"?: string | null,"resolved_at"?: string | null,"target_kind"?: string | null,"target_name"?: string | null,"target_text"?: string | null,"target_title"?: string | null
+                    "account_id"?: string | null,"created_at"?: string,"details"?: string,"id"?: string,"image_id"?: string | null,"problem_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"reporter_name"?: string | null,"resolved_at"?: string | null,"target_kind"?: string | null,"target_name"?: string | null,"target_text"?: string | null,"target_title"?: string | null
                   }
                   Relationships: [
                     {
@@ -232,6 +286,12 @@ isOneToOne: true
       columns: ["account_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_image_id_fkey"
+      columns: ["image_id"]
+isOneToOne: false
+      referencedRelation: "page_images"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "reports_problem_id_fkey"
@@ -343,6 +403,11 @@ isOneToOne: false
 "is_overdue":
 { Args: { "job": Omit<Database["public"]['Tables']["jobs"]['Row'], Database["public"]['Tables']["jobs"]['ComputedFields']> }; Returns: boolean
                            },
+"list_page_images":
+{ Args: { "page": string }; Returns: {
+              "height": number,"id": string,"kind": Database["public"]['Enums']["image_kind"],"width": number
+            }[]
+                           },
 "list_public_jobs":
 { Args: { "after_job"?: string,"page": string }; Returns: {
               "category": Database["public"]['Enums']["problem_category"],"id": string,"reward_usd": number,"summary": string,"title": string
@@ -377,6 +442,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"purge_removed_images":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"read_page_image":
+{ Args: { "image": string }; Returns: {
+              "content_type": string,"path": string
+            }[]
+                           },
 "read_public_job":
 { Args: { "job": string }; Returns: {
               "category": Database["public"]['Enums']["problem_category"],"description": string,"display_name": string,"done_when": string,"id": string,"page_id": string,"reward_usd": number,"title": string
@@ -453,7 +526,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "account_role": "business"|"developer","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other","trade": "food"|"shop"|"beauty"|"repair"|"home-services"|"health"|"education"|"events"|"websites"|"automation"|"data"|"mobile-apps"|"integrations"|"design"|"other"
+            "account_role": "business"|"developer","image_kind": "logo"|"photo","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other","trade": "food"|"shop"|"beauty"|"repair"|"home-services"|"health"|"education"|"events"|"websites"|"automation"|"data"|"mobile-apps"|"integrations"|"design"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -569,7 +642,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["business", "developer"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"],"trade": ["food", "shop", "beauty", "repair", "home-services", "health", "education", "events", "websites", "automation", "data", "mobile-apps", "integrations", "design", "other"]
+            "account_role": ["business", "developer"],"image_kind": ["logo", "photo"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"],"trade": ["food", "shop", "beauty", "repair", "home-services", "health", "education", "events", "websites", "automation", "data", "mobile-apps", "integrations", "design", "other"]
           }
         }
 } as const
