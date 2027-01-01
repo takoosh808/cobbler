@@ -26,7 +26,7 @@ export async function FinishAccountScreen() {
             <>
               <p>To finish your account, open a new link from your email.</p>
               <p>
-                <Link href="/forgot-password">Email me a new link</Link>
+                <Link className="text-link" href="/forgot-password">Email me a new link</Link>
               </p>
             </>
           ) : (

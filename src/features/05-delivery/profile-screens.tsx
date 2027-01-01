@@ -197,7 +197,7 @@ export function OwnWorkProfileScreen({
       history={(profile) => (
         <>
           <p>
-            <Link className="text-link" href="/profile/public-page">
+            <Link className="button button--primary" href="/profile/public-page">
               Set up my public page
             </Link>
           </p>

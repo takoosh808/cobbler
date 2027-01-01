@@ -61,7 +61,7 @@ export async function ForgotPasswordScreen({
         <p>Enter your email and we will send you a link.</p>
         <EmailRequest kind="reset" />
         <p>
-          <Link href={signInPath}>Go to sign in</Link>
+          <Link className="text-link" href={signInPath}>Go to sign in</Link>
         </p>
       </Card>
     </AccountServicePage>
@@ -82,7 +82,7 @@ export async function ResetPasswordScreen() {
         <Card title="Set a new password" titleAs="h1">
           <p>To set a new password, open a new reset link from your email.</p>
           <p>
-            <Link href="/forgot-password">Request a new reset link</Link>
+            <Link className="text-link" href="/forgot-password">Request a new reset link</Link>
           </p>
         </Card>
       )}
@@ -104,7 +104,7 @@ export function LinkErrorScreen() {
         <EmailRequest kind="confirmation" />
         <h2>Do you want to reset your password?</h2>
         <p>
-          <Link href="/forgot-password">Request a new reset link</Link>
+          <Link className="text-link" href="/forgot-password">Request a new reset link</Link>
         </p>
       </Card>
     </AccountServicePage>

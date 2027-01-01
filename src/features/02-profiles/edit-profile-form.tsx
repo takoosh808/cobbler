@@ -82,7 +82,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
         </Button>
       </form>
       <p>
-        <Link href="/profile">Go to my profile</Link>
+        <Link className="text-link" href="/profile">Go to my profile</Link>
       </p>
     </Card>
   );
