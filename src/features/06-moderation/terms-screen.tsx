@@ -19,6 +19,8 @@ const sections: readonly PolicySection[] = [
       "A problem is a work ticket. It has a number, a type, a priority, the current result, the expected result and \"done when\". A bug also has steps to reproduce it.",
       "After a developer applies, the vendor cannot change the reward, the \"done when\" statement or the expected result. The vendor can change the other fields while the problem is open.",
       "You cannot edit or remove an application.",
+      "A vendor can also send a job to one developer from the public page of that developer. Only that developer can accept or refuse it. The vendor can withdraw it before an answer.",
+      "Only that vendor, that developer and the site owner can see a sent job. Nobody can change it after it is sent. A sent job does not open again.",
       "The developer sends a link and notes. The vendor accepts the work or asks for changes.",
       "The site does not check the work.",
     ],
@@ -38,7 +40,7 @@ const sections: readonly PolicySection[] = [
     heading: "Public pages",
     items: [
       "You can make a public page. It is off until you turn it on. You can turn it off again.",
-      "When the page of a vendor is on, the open problems of that vendor are also public.",
+      "When the page of a vendor is on, the open problems of that vendor are also public. Sent jobs are not.",
       "Write only data that you have the right to publish. Do not put a home address or other private data on a page if you do not want everyone to read it.",
       "You can add one logo and at most 6 photos. Use JPEG, PNG or WebP files.",
       "Add only images that you have the right to publish. Do not show a person who did not agree. Do not show private data, for example a home address or a document.",
@@ -68,6 +70,7 @@ const sections: readonly PolicySection[] = [
       "The vendor can cancel a job before the developer submits work.",
       "A cancellation after submitted work stays on record. Signed-in users can see it.",
       "Signed-in users can see each completed job on the developer's profile. It shows the title, reward, vendor, date and payment state.",
+      "The records of a sent job show \"Job sent to one developer\" and not its title.",
     ],
   },
   {
@@ -83,6 +86,7 @@ const sections: readonly PolicySection[] = [
     items: [
       "A vendor can post 30 problems.",
       "A developer can send 30 applications.",
+      "A vendor can send 10 jobs, and 3 of them to one developer. Sent jobs also count in the 30 problems.",
       "A vendor can pick 3 times for one problem and 30 times in total.",
       "An account can send 10 reports.",
       "A page owner can add 40 images.",

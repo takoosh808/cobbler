@@ -67,25 +67,19 @@ isOneToOne: false
                   ]
                 },"cancelled_jobs": {
                   Row: {
-                    "business_id": string | null,"business_name": string,"cancelled_at": string,"developer_id": string | null,"id": string,"ordinal": number,"private": boolean,"problem_id": string | null,"title": string
+                    "business_id": string | null,"business_name": string,"cancelled_at": string,"id": string,"ordinal": number,"problem_id": string | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string | null,"business_name": string,"cancelled_at": string,"developer_id"?: string | null,"id"?: string,"ordinal"?: never,"private"?: boolean,"problem_id"?: string | null,"title": string
+                    "business_id"?: string | null,"business_name": string,"cancelled_at": string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title": string
                   }
                   Update: {
-                    "business_id"?: string | null,"business_name"?: string,"cancelled_at"?: string,"developer_id"?: string | null,"id"?: string,"ordinal"?: never,"private"?: boolean,"problem_id"?: string | null,"title"?: string
+                    "business_id"?: string | null,"business_name"?: string,"cancelled_at"?: string,"id"?: string,"ordinal"?: never,"problem_id"?: string | null,"title"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "cancelled_jobs_business_id_fkey"
       columns: ["business_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "cancelled_jobs_developer_id_fkey"
-      columns: ["developer_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -99,14 +93,14 @@ isOneToOne: false
                   ]
                 },"completed_jobs": {
                   Row: {
-                    "business_id": string | null,"business_name": string,"completed_at": string,"developer_id": string | null,"developer_name": string,"ordinal": number,"payment_confirmed": boolean,"private": boolean,"problem_id": string | null,"reward_usd": number | null,"title": string
+                    "business_id": string | null,"business_name": string,"completed_at": string,"developer_id": string | null,"developer_name": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string | null,"reward_usd": number | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string | null,"business_name": string,"completed_at"?: string,"developer_id"?: string | null,"developer_name": string,"ordinal"?: never,"payment_confirmed": boolean,"private"?: boolean,"problem_id"?: string | null,"reward_usd"?: number | null,"title": string
+                    "business_id"?: string | null,"business_name": string,"completed_at"?: string,"developer_id"?: string | null,"developer_name": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id"?: string | null,"reward_usd"?: number | null,"title": string
                   }
                   Update: {
-                    "business_id"?: string | null,"business_name"?: string,"completed_at"?: string,"developer_id"?: string | null,"developer_name"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"private"?: boolean,"problem_id"?: string | null,"reward_usd"?: number | null,"title"?: string
+                    "business_id"?: string | null,"business_name"?: string,"completed_at"?: string,"developer_id"?: string | null,"developer_name"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string | null,"reward_usd"?: number | null,"title"?: string
                   }
                   Relationships: [
                     {

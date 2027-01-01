@@ -75,23 +75,21 @@ export interface CompletedJob {
   readonly rewardUsd: number | null;
   readonly completedAt: string;
   readonly payment: "confirmed" | "unconfirmed" | "none";
-  readonly private: boolean;
 }
 
 export interface CancelledJob {
   readonly id: Id<"cancelled-job">;
   readonly title: string;
   readonly cancelledAt: string;
-  readonly private: boolean;
 }
 
 export const jobColumns =
   "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(ticket_number, reward_usd, done_when, is_direct), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
-  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name, private, business:profiles!completed_jobs_business_id_fkey(display_name)";
+  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name, business:profiles!completed_jobs_business_id_fkey(display_name)";
 
-export const cancelledColumns = "id, ordinal, title, cancelled_at, private";
+export const cancelledColumns = "id, ordinal, title, cancelled_at";
 
 const name = z.object({ display_name: z.string() });
 
@@ -162,7 +160,6 @@ export const completedRow = z.object({
   title: z.string(),
   reward_usd: z.int().nullable(),
   business_name: z.string(),
-  private: z.boolean(),
   business: name.nullable(),
 });
 
@@ -288,7 +285,6 @@ export function toCompletedJob(
         : row.payment_confirmed
           ? "confirmed"
           : "unconfirmed",
-    private: row.private,
   };
 }
 
@@ -297,7 +293,6 @@ export const cancelledRow = z.object({
   ordinal: z.int(),
   title: z.string(),
   cancelled_at: z.string(),
-  private: z.boolean(),
 });
 
 export function toCancelledJob(
@@ -307,6 +302,5 @@ export function toCancelledJob(
     id: { kind: "cancelled-job", value: row.id },
     title: row.title,
     cancelledAt: row.cancelled_at,
-    private: row.private,
   };
 }

@@ -18,10 +18,12 @@ export function CloseProblemForm({
   problemId,
   label = "Close problem",
   question = "You cannot undo this. Developers cannot apply to a closed problem. You cannot edit or reopen it.",
+  confirmLabel = "Close permanently",
 }: {
   readonly problemId: string;
   readonly label?: string;
   readonly question?: string;
+  readonly confirmLabel?: string;
 }) {
   const [state, action, pending] = useActionState(
     closeProblemAction.bind(null, problemId),
@@ -37,7 +39,7 @@ export function CloseProblemForm({
       <ConfirmButton
         label={label}
         question={question}
-        confirmLabel="Close permanently"
+        confirmLabel={confirmLabel}
         pending={pending}
       />
     </form>

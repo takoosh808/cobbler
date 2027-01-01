@@ -87,7 +87,7 @@ export async function JobsScreen({
           {after
             ? "There are no older items. Show the newest items."
             : business
-              ? "A job starts when you pick an applicant on one of your problems."
+              ? "A job starts when you pick an applicant, or when a developer accepts a job that you sent."
               : "A job starts when a vendor picks your application, or when you accept a job that a vendor sent you."}
         </EmptyState>
       ) : (
@@ -104,6 +104,7 @@ export async function JobsScreen({
                 job.status.state === "cancelled" ? undefined : (
                   <JobProgress
                     state={job.status.state}
+                    direct={job.direct}
                     unpaid={job.rewardUsd === null}
                     paymentConfirmed={
                       job.status.state === "completed" &&

@@ -245,6 +245,7 @@ export async function JobScreen({
       {status.state === "cancelled" ? null : (
         <JobProgress
           state={status.state}
+          direct={job.direct}
           unpaid={job.rewardUsd === null}
           paymentConfirmed={
             status.state === "completed" &&

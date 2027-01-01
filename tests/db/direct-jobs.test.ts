@@ -70,6 +70,7 @@ beforeAll(async () => {
   ]);
 });
 
+const hidden = "Job sent to one developer";
 describe("a job sent to one developer", () => {
   it("goes only from a vendor to a developer page that is on", async () => {
     expect(await send(rival)).toEqual(failed("not-found"));
@@ -144,7 +145,7 @@ describe("a job sent to one developer", () => {
     );
   });
 
-  it("follows the job states and keeps its records private", async () => {
+  it("follows the job states and records it without its title", async () => {
     const other = await listed();
     const problem = await sent(other);
     const job = await accepted(problem, other);
@@ -152,6 +153,11 @@ describe("a job sent to one developer", () => {
       value: { direct: true, status: { state: "picked" } },
     });
     expect(await getJobWith(rival.client, job)).toEqual(failed("not-found"));
+    const application = await rival.client
+      .from("applications")
+      .select("problem_id")
+      .eq("problem_id", problem);
+    expect(application.data).toEqual([]);
     await submitWorkWith(other.client, job, work(0));
     await requestChangesWith(vendor.client, job, { revision: 1, note: "No." });
     await submitWorkWith(other.client, job, work(1));
@@ -160,15 +166,14 @@ describe("a job sent to one developer", () => {
     expect(await confirmPaymentWith(other.client, job)).toMatchObject({
       value: { status: { state: "completed" } },
     });
-    const done = (viewer: Account) =>
-      listCompletedJobsWith(viewer.client, other.id, {});
-    expect(await done(vendor)).toMatchObject({
-      value: { items: [{ private: true }] },
+    expect(
+      await listCompletedJobsWith(rival.client, other.id, {}),
+    ).toMatchObject({
+      value: { items: [{ title: hidden, problemId: null }] },
     });
-    expect(await done(rival)).toMatchObject({ value: { items: [] } });
   });
 
-  it("stays closed after a cancellation, with a private record", async () => {
+  it("stays closed after a cancellation, recorded without its title", async () => {
     const other = await listed();
     const problem = await sent(other);
     const job = await accepted(problem, other);
@@ -181,12 +186,11 @@ describe("a job sent to one developer", () => {
     expect(await getProblemWith(other.client, problem)).toMatchObject({
       value: { state: { status: "closed", taken: false } },
     });
-    const record = (viewer: Account) =>
-      listCancelledJobsWith(viewer.client, vendor.id, {});
-    expect(await record(other)).toMatchObject({
-      value: { items: [{ private: true }] },
+    expect(
+      await listCancelledJobsWith(rival.client, vendor.id, {}),
+    ).toMatchObject({
+      value: { items: [{ title: hidden }] },
     });
-    expect(await record(rival)).toMatchObject({ value: { items: [] } });
 
     runSql(`delete from auth.users where id = '${other.id}';`);
     expect(

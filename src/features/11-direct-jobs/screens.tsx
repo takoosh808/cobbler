@@ -16,6 +16,7 @@ import {
   ticketLabel,
 } from "../03-problems/format";
 import { PageNotice } from "../03-problems/page-notice";
+import { problemBadge } from "../03-problems/problem-badge";
 import { SendProblemForm } from "../03-problems/screens";
 import { listSentProblems } from "../03-problems/server";
 import { pageOwner, readPublicPage } from "../07-public-pages/server";
@@ -56,6 +57,11 @@ export async function SendJobScreen({
   }
   return (
     <SiteShell>
+      <p>
+        Only {page.value.displayName} and you can see this job. If it completes,
+        or if you cancel it after submitted work, your profiles show a record
+        without its title.
+      </p>
       <SendProblemForm
         heading={`Send a job to ${page.value.displayName}`}
         send={sendJobAction.bind(null, pageId)}
@@ -116,7 +122,7 @@ export async function SentJobsScreen({
         </p>
       ) : null}
       {items.length === 0 ? (
-        <EmptyState title={after ? "Nothing on this page" : "No jobs wait"}>
+        <EmptyState title={after ? "Nothing on this page" : "No jobs yet"}>
           {after
             ? "There are no older items. Show the newest items."
             : "A vendor can send you a job from your public page."}
@@ -129,7 +135,7 @@ export async function SentJobsScreen({
               href={`/problems/${problem.id.value}`}
               title={problem.title}
               reward={formatReward(problem.rewardUsd)}
-              status={{ tone: "pending", label: "Waiting for your answer" }}
+              status={problemBadge(problem)}
               summary={problem.summary}
               meta={[
                 ticketLabel(problem.ticketNumber),

@@ -12,6 +12,7 @@ import {
   closeProblemWith,
   createProblemWith,
   getProblemWith,
+  hasWaitingProblemsWith,
   listOwnProblemsWith,
   listSentProblemsWith,
   updateProblemWith,
@@ -53,6 +54,12 @@ export async function listSentProblems(
 ): Promise<Result<Page<ProblemSummary>, ListOwnProblemsError>> {
   return withDeadline(
     listSentProblemsWith(await requestClient(), input, requestUserId),
+  );
+}
+
+export async function hasWaitingProblems() {
+  return withDeadline(
+    hasWaitingProblemsWith(await requestClient(), requestUserId),
   );
 }
 

@@ -277,35 +277,28 @@ begin
 end;
 $$;
 
-alter table public.completed_jobs add column private boolean not null default false;
-
 create or replace function public.snapshot_completed_title()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  direct boolean;
 begin
   select title into new.title from public.jobs where problem_id = new.problem_id and state <> 'cancelled';
   select display_name into new.business_name from public.profiles where id = new.business_id;
   select display_name into new.developer_name from public.profiles where id = new.developer_id;
-  select reward_usd, is_direct into new.reward_usd, new.private from public.problems where id = new.problem_id;
+  select reward_usd, is_direct into new.reward_usd, direct from public.problems where id = new.problem_id;
+
+  if direct then
+    new.title := 'Job sent to one developer';
+    new.problem_id := null;
+  end if;
+
   return new;
 end;
 $$;
-
-alter policy completed_jobs_select_signed_in on public.completed_jobs
-  using (
-    (select public.has_account())
-    and (not private or business_id = (select auth.uid()) or developer_id = (select auth.uid()))
-  );
-
-alter table public.cancelled_jobs
-  add column private boolean not null default false,
-  add column developer_id uuid references public.profiles (id) on delete set null,
-  add constraint cancelled_jobs_developer_only_if_private check (developer_id is null or private);
-
-create index cancelled_jobs_developer_idx on public.cancelled_jobs (developer_id) where developer_id is not null;
 
 create or replace function public.record_cancelled_work()
 returns trigger
@@ -313,23 +306,17 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  direct boolean := not public.takes_applications(new.problem_id);
 begin
-  insert into public.cancelled_jobs (business_id, problem_id, title, cancelled_at, private, developer_id)
-  values (
-    new.business_id, new.problem_id, new.title, new.cancelled_at, direct,
-    case when direct then new.developer_id end
-  );
+  if public.takes_applications(new.problem_id) then
+    insert into public.cancelled_jobs (business_id, problem_id, title, cancelled_at)
+    values (new.business_id, new.problem_id, new.title, new.cancelled_at);
+  else
+    insert into public.cancelled_jobs (business_id, title, cancelled_at)
+    values (new.business_id, 'Job sent to one developer', new.cancelled_at);
+  end if;
   return null;
 end;
 $$;
-
-alter policy cancelled_jobs_select_signed_in on public.cancelled_jobs
-  using (
-    (select public.has_account())
-    and (not private or business_id = (select auth.uid()) or developer_id = (select auth.uid()))
-  );
 
 create or replace function public.list_public_jobs(page uuid, after_job uuid default null)
 returns table (

@@ -358,7 +358,7 @@ export async function EditProblemScreen({
     return (
       <PageNotice
         title={title}
-        message="You cannot edit a job that you sent. To change it, close it and send a new one."
+        message="You cannot edit a job that you sent. To change it, withdraw it and send a new one."
         link={{ href: back, label: "Go to the job" }}
       />
     );

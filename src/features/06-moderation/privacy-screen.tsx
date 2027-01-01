@@ -33,7 +33,7 @@ const sections: readonly PolicySection[] = [
     heading: "Who can see it",
     items: [
       "Signed-in users with a finished account can see profiles, problems, completed jobs and cancellation records.",
-      "A job that a vendor sends to one developer is different. Only that vendor, that developer and the site owner can see it, its completed job record and its cancellation record.",
+      "A job that a vendor sends to one developer is different. Only that vendor, that developer and the site owner can see it. Its completed job record and its cancellation record show to signed-in users like other records, but without its title or a link to it.",
       "A public page is off until its owner turns it on. When it is on, anyone can see it, also without an account. It shows your display name, vendor or developer, and the data of the page. Signed-in users can also connect it to your profile.",
       "When the page is on, signed-in users of the other account type also see it in a list: your display name, trade, the first line of your story or about text, your logo or first photo with its description, and for a vendor, whether you are an approved professor.",
       "The logo and photos follow the page. When the page is on, anyone can see and copy them. When it is off, only you and the site owner can see them.",

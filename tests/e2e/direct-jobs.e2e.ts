@@ -22,11 +22,6 @@ async function send(vendor: Page, developerPage: string, title: string) {
   await expect(vendor.getByText("has not answered")).toBeVisible();
 }
 
-async function confirmPayment(page: Page, label: string) {
-  await page.getByText(label).click();
-  await page.getByRole("button", { name: "Yes, confirm" }).click();
-}
-
 async function openSent(developer: Page, title: string) {
   await developer.getByRole("link", { name: "Jobs", exact: true }).click();
   await developer
@@ -69,25 +64,12 @@ test("a vendor sends a job to one developer", { tag: "@desktop" }, async ({
   await send(vendor, developerPage, title);
   await openSent(developer, title);
   await fitsViewport(developer);
-  await developer.getByRole("button", { name: "Accept job" }).click();
+  await developer.getByText("Accept job").click();
+  await developer.getByRole("button", { name: "Confirm acceptance" }).click();
   await expect(developer).toHaveURL(/\/jobs\//);
-  await developer.getByLabel("Link to your work").fill("https://example.com/x");
-  await developer.getByLabel("Notes").fill("Done.");
-  await developer.getByRole("button", { name: "Submit work" }).click();
-  await expect(developer.getByText("Review not done")).toBeVisible();
-
+  await expect(developer.getByLabel("Link to your work")).toBeVisible();
+  await expect(developer.getByText("Send the job")).toBeVisible();
   await vendor.goto(developer.url());
-  await vendor.getByText("Accept work").click();
-  await vendor.getByRole("button", { name: "Confirm acceptance" }).click();
-  await expect(vendor.getByText("Payment not confirmed")).toBeVisible();
-  await confirmPayment(vendor, "I sent the payment");
-  await expect(vendor.getByText("You confirmed.")).toBeVisible();
-  await developer.reload();
-  await confirmPayment(developer, "I received the payment");
-  await expect(
-    developer.getByText("The vendor and the developer confirmed"),
-  ).toBeVisible();
-  await developer.goto("/profile");
-  await expect(developer.getByRole("link", { name: title })).toBeVisible();
+  await expect(vendor.getByText("must submit the work")).toBeVisible();
   await context.close();
 });

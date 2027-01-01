@@ -24,9 +24,6 @@ type SearchParams = Promise<
   Readonly<Record<string, string | readonly string[] | undefined>>
 >;
 
-const privateNote =
-  " · Sent directly: only the vendor and the developer see this";
-
 function listFailure(error: ListCompletedJobsError): string {
   switch (error.code) {
     case "unauthenticated":
@@ -87,7 +84,7 @@ async function CompletedWork({
                     : undefined
                 }
                 reward={formatReward(job.rewardUsd)}
-                meta={`${job.businessName} · Completed ${formatDate(job.completedAt)}${job.payment === "unconfirmed" ? " · Delivered, payment unconfirmed" : ""}${job.private ? privateNote : ""}`}
+                meta={`${job.businessName} · Completed ${formatDate(job.completedAt)}${job.payment === "unconfirmed" ? " · Delivered, payment unconfirmed" : ""}`}
               />
             ))}
           </CompletedJobList>
@@ -145,7 +142,7 @@ async function CancelledWork({
               <CompletedJobItem
                 key={job.id.value}
                 title={job.title}
-                meta={`Cancelled ${formatDate(job.cancelledAt)} · Submitted work, with no resubmission after a change request${job.private ? privateNote : ""}`}
+                meta={`Cancelled ${formatDate(job.cancelledAt)} · Submitted work, with no resubmission after a change request`}
               />
             ))}
           </CompletedJobList>

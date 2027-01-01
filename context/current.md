@@ -11,6 +11,6 @@ Lighthouse mobile for the Stage 10 lists used the production build with a stand-
 5. Record the run and hosted Lighthouse results. Recheck protections and security alerts before launch. Resolve any high or critical alerts. Confirm owner review of the live terms and privacy pages, which Stages 9, 10 and 11 change.
 6. Approve professors as in [09-professors](09-professors.md#approve-and-remove-site-owner).
 
-The owner decides if a completed sent job shows on the developer profile for other accounts. Now only the two parties see it ([11-direct-jobs](11-direct-jobs.md)).
+The owner decides if the records of sent jobs stay visible to other accounts. Now they show without the title ([11-direct-jobs](11-direct-jobs.md)).
 
 Stage 12 is the pilot. The count of jobs for the site owner can be built from the branch of #29 until #29 is merged. The other criteria need the owner. Keep this handoff current.

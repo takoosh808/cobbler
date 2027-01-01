@@ -1,10 +1,10 @@
 import "server-only";
 import Link from "next/link";
-import { listSentProblems } from "../03-problems/server";
+import { hasWaitingProblems } from "../03-problems/server";
 
 export async function SentJobsNotice() {
-  const result = await listSentProblems({});
-  const waiting = result.ok && result.value.items.length > 0;
+  const result = await hasWaitingProblems();
+  const waiting = result.ok && result.value;
   return (
     <p>
       <Link className="text-link" href="/sent-jobs">

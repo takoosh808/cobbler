@@ -434,9 +434,11 @@ export async function OwnApplicationsScreen({
                 </Link>
               }
               status={outcome(application)}
-              meta={`${ticketLabel(application.problem.ticketNumber)} · ${formatReward(application.problem.rewardUsd)} · Applied ${formatDate(application.appliedAt)}`}
+              meta={`${ticketLabel(application.problem.ticketNumber)} · ${formatReward(application.problem.rewardUsd)} · ${application.problem.direct ? "Accepted" : "Applied"} ${formatDate(application.appliedAt)}`}
             >
-              {application.message}
+              {application.problem.direct
+                ? "A vendor sent you this job."
+                : application.message}
               {application.job ? (
                 <p>
                   <Link

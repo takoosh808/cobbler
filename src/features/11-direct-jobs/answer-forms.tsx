@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, ConfirmButton, FormError } from "../../shared/ui";
+import { ConfirmButton, FormError } from "../../shared/ui";
 import {
   acceptOfferAction,
   refuseOfferAction,
@@ -34,13 +34,18 @@ export function AnswerForms({ problemId }: { readonly problemId: string }) {
   );
   return (
     <>
-      <FormError message={message(accepted) ?? message(refused)} />
       <form action={accept} className="form">
-        <Button type="submit" pending={accepting}>
-          Accept job
-        </Button>
+        <FormError message={message(accepted)} />
+        <ConfirmButton
+          label="Accept job"
+          dismissLabel="Not now"
+          question="You agree to do this work. After this, only the vendor can cancel the job."
+          confirmLabel="Confirm acceptance"
+          pending={accepting}
+        />
       </form>
       <form action={refuse} className="form">
+        <FormError message={message(refused)} />
         <ConfirmButton
           label="Refuse job"
           dismissLabel="Keep the job"

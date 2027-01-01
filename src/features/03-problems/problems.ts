@@ -63,12 +63,6 @@ export interface Recipient {
   readonly refused: boolean;
 }
 
-export interface Recipient {
-  readonly id: Id<"account">;
-  readonly name: string;
-  readonly refused: boolean;
-}
-
 export interface ProblemSummary {
   readonly id: Id<"problem">;
   readonly businessId: Id<"account">;
@@ -396,9 +390,27 @@ export async function listSentProblemsWith(
   }
   return manyProblems(
     await newest(client, parsed.data.after)
-      .eq("sent_to", own.value)
-      .is("closed_at", null),
+      .eq("sent_to", own.value),
   );
+}
+
+export async function hasWaitingProblemsWith(
+  client: Client,
+  findUser?: FindUserId,
+): Promise<Result<boolean, Unauthenticated | Unavailable>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const waiting = await client
+    .from("problems")
+    .select("id")
+    .eq("sent_to", own.value)
+    .is("closed_at", null)
+    .limit(1);
+  return waiting.error
+    ? fail({ code: "unavailable" })
+    : succeed(waiting.data.length > 0);
 }
 
 function invalidProblem(error: z.ZodError<object>) {
