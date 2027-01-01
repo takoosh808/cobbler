@@ -7,4 +7,4 @@ Main includes features through Stage 8. Stage 5 launch evidence is pending. [PR 
 3. Run the full journey on an [isolated HTTPS preview](https://github.com/takoosh808/cobbler/blob/712c552caba1f6c74a16508e4f4369602832fe89/context/shared.md#check-an-isolated-preview). Keep production CAPTCHA enabled.
 4. Record the run, hosted Lighthouse results, GitHub protections and security alerts. Resolve any high or critical alerts. Confirm owner review of the live terms and privacy pages.
 
-Next feature: [Stage 9](../VISION.md#stage-9-work-tickets-and-professors), work tickets and professors. Keep this handoff current.
+In progress: [Stage 9](../VISION.md#stage-9-work-tickets-and-professors), work tickets and professors, on branch `claude/work-tickets`. Items 1 to 4 above wait for the owner. Keep this handoff current.
