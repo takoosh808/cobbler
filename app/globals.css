@@ -651,6 +651,47 @@ select.field__control {
   gap: var(--space-2);
 }
 
+.logo,
+.photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.logo {
+  width: 8rem;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  width: 100%;
+}
+
+.images,
+.photos li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.images + .images {
+  margin-top: 2rem;
+}
+
+.images > .form {
+  align-self: stretch;
+}
+
 .policy {
   display: flex;
   flex-direction: column;

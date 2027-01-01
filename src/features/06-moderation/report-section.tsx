@@ -14,14 +14,17 @@ const reasonNames: Readonly<Record<ReportReason, string>> = {
 export function ReportSection({
   kind,
   targetId,
+  title,
 }: {
   readonly kind: ReportTargetKind;
   readonly targetId: string;
+  readonly title?: string;
 }) {
   return (
     <ReportForm
       kind={kind}
       targetId={targetId}
+      title={title}
       reasons={reportReasons.map((value) => ({
         value,
         label: reasonNames[value],

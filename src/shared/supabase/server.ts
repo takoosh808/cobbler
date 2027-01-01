@@ -46,19 +46,26 @@ export async function createAddressLimiter(): Promise<{
   readonly client: Client;
   readonly address: string;
 } | null> {
-  const config = readSupabaseConfig();
   const address = trustedClientIp(await headers());
-  if (!config?.secretKey || !address) {
+  const client = createServiceClient();
+  if (!client || !address) {
     return null;
   }
   return {
-    client: createClient<Database>(config.url, config.secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: createSupabaseFetch(config, null) },
-      db: { retry: false },
-    }),
+    client,
     address,
   };
+}
+
+export function createServiceClient(): Client | null {
+  const config = readSupabaseConfig();
+  return config?.secretKey
+    ? createClient<Database>(config.url, config.secretKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch: createSupabaseFetch(config, null) },
+        db: { retry: false },
+      })
+    : null;
 }
 
 export const requestClient = cache(createSessionClient);

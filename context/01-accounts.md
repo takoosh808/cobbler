@@ -79,7 +79,7 @@ Before the app calls Auth, it calls `public.admit_auth_request` with the visitor
 
 An IPv6 address counts as its /64 network. A refused request is not counted. If the database does not answer, the app sends nothing to Auth.
 
-Only the service role can run the function. The app calls it with the secret key. This is the one database request that uses that key. The address comes only from `x-vercel-forwarded-for` on Vercel. Without that address or without the secret key, there is no limit, for example on a local stack.
+Only the service role can run the function. The app calls it with the secret key. `08-page-images` also uses that key. The address comes only from `x-vercel-forwarded-for` on Vercel. Without that address or without the secret key, there is no limit, for example on a local stack.
 
 `public.auth_requests` keeps the address and time of each counted request. The cron job `prune-auth-requests` deletes rows older than 1 hour.
 
@@ -110,4 +110,4 @@ The limit does not protect against these:
 
 Without the key, production treats accounts as unconfigured. Without the setting, all visitors also share the rate limits of the verify and refresh requests.
 
-The app reads the visitor address from `x-vercel-forwarded-for` only when it runs on Vercel. A different host forwards no address until you add the trusted header of that host. The app sends the secret key only to the verify and session refresh Auth requests. The one database request with the key is the address limit, which forwards no address. Thus address forwarding applies to the verify and refresh requests only.
+The app reads the visitor address from `x-vercel-forwarded-for` only when it runs on Vercel. A different host forwards no address until you add the trusted header of that host. The app sends the secret key only to the verify and session refresh Auth requests. The database and storage requests with the key are the address limit and the page images (`08-page-images`). They forward no address. Thus address forwarding applies to the verify and refresh requests only.

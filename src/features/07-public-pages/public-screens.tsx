@@ -14,6 +14,12 @@ import { getViewer, SiteShell } from "../01-accounts";
 import { categoryNames, formatReward } from "../03-problems/format";
 import { PageNotice } from "../03-problems/page-notice";
 import { ReportSection } from "../06-moderation";
+import {
+  listImages,
+  PageLogo,
+  PagePhotos,
+  type PageImage,
+} from "../08-page-images";
 import { metaDescription, tradeNames } from "./format";
 import type { PublicJob, PublicPage, ReadPublicError } from "./reading";
 import {
@@ -89,9 +95,22 @@ async function otherMember(pageId: string) {
   return owner && owner.value !== viewer.account.id.value ? owner : null;
 }
 
-function PageDetails({ page }: { readonly page: PublicPage }) {
+function PageDetails({
+  page,
+  images,
+  reportable,
+}: {
+  readonly page: PublicPage;
+  readonly images: readonly PageImage[];
+  readonly reportable: boolean;
+}) {
   return (
     <Card title={page.displayName} titleAs="h1">
+      <PageLogo
+        images={images}
+        name={page.displayName}
+        reportable={reportable}
+      />
       <p className="meta">
         {page.kind === "business" ? "Vendor" : "Developer"} ·{" "}
         {tradeNames[page.trade]}
@@ -197,10 +216,23 @@ export async function PublicPageScreen({
     );
   }
   const page = result.value;
-  const reportable = await otherMember(page.id.value);
+  const [reportable, listed] = await Promise.all([
+    otherMember(page.id.value),
+    listImages(page.id.value),
+  ]);
+  const images = listed.ok ? listed.value : [];
   return (
     <SiteShell>
-      <PageDetails page={page} />
+      <PageDetails
+        page={page}
+        images={images}
+        reportable={reportable !== null}
+      />
+      <PagePhotos
+        images={images}
+        name={page.displayName}
+        reportable={reportable !== null}
+      />
       {page.kind === "business" ? (
         <OpenJobs pageId={page.id.value} searchParams={searchParams} />
       ) : null}

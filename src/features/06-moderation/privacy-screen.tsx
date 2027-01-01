@@ -18,6 +18,7 @@ const sections: readonly PolicySection[] = [
       "The business type or type of work that you select at account setup. Only you can read it.",
       "Public page of a vendor: trade, story, goods, address and opening hours.",
       "Public page of a developer: trade, about text and start price.",
+      "Logo and photos of your public page: one logo and at most 6 photos. Your browser makes them smaller. The site removes location data and other camera data from the files before it keeps them. The site cannot remove what you can see in a picture.",
       "If your public page is on or off.",
       "Problems, applications and messages in applications.",
       "Jobs: the link to the work, notes, change requests, payment confirmations and dates.",
@@ -30,6 +31,7 @@ const sections: readonly PolicySection[] = [
     items: [
       "Signed-in users with a finished account can see profiles, problems, completed jobs and cancellation records.",
       "A public page is off until its owner turns it on. When it is on, anyone can see it, also without an account. It shows your display name, vendor or developer, and the data of the page. Signed-in users can also connect it to your profile.",
+      "The logo and photos follow the page. When the page is on, anyone can see and copy them. When it is off, only you and the site owner can see them.",
       "When the page of a vendor is on, anyone can also see the open problems of that vendor: title, description, \"done when\" statement, reward and category. This includes problems posted before the page was on.",
       "Search engines can read and copy what is public. When you turn a page off, the site stops showing it, but copies that other people made can stay.",
       "Visitors without an account cannot see your bio, website, applications, jobs or records on this site.",
@@ -62,7 +64,7 @@ const sections: readonly PolicySection[] = [
     heading: "Services that process data",
     items: [
       "Vercel hosts the site.",
-      "Supabase keeps the database and does sign-in.",
+      "Supabase keeps the database and the images, and does sign-in.",
       "Cloudflare does the security check on the account forms.",
       "Gmail, from Google, sends the account emails. Google gets your email address and the message.",
       "These services can keep their own technical records, for example IP addresses.",
@@ -74,10 +76,11 @@ const sections: readonly PolicySection[] = [
       "The site does not delete the data that you add after a set time.",
       "You can edit your profile. You can close a problem, but you cannot delete it.",
       "You can edit your public page and turn it off. The site keeps its data when it is off.",
+      "You can remove your logo and photos. A removed image stops showing at once. The site then deletes the file, usually in a few minutes. This also applies when the site owner deletes your page or account.",
       "The site has no button to delete your account or your reports.",
-      "If the site owner deletes an account, the site deletes its sign-in data, profile, public page, problems, applications and jobs.",
+      "If the site owner deletes an account, the site deletes its sign-in data, profile, public page, images, problems, applications and jobs.",
       "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a vendor accepted also stays on record when the vendor account is deleted.",
-      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text.",
+      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text. A report about an image keeps the file name, not the image.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
       "You can ask the site owner to remove your name from the records that stay.",
       <>

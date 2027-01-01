@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Card } from "../../shared/ui";
 import { getMember, readTrade, SiteShell, type Role } from "../01-accounts";
 import { PageNotice } from "../03-problems/page-notice";
+import { EditImages } from "../08-page-images";
 import { tradeNames } from "./format";
 import type { OwnPage } from "./owning";
 import { PageForm } from "./page-form";
@@ -84,6 +85,7 @@ export async function EditPublicPageScreen() {
         }))}
         limits={pageLimits}
       />
+      <EditImages pageId={page?.id.value ?? null} />
       <Visibility role={member.role} page={page} />
     </SiteShell>
   );

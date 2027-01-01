@@ -8,7 +8,7 @@ An open job is an open problem of a vendor whose page is on. It includes problem
 
 ## What a visitor can read
 
-`anon` has no grant on a table. It can run only these three functions. They are `security definer` and return only the columns in this table. A page that is off and an unknown id give the same empty answer.
+`anon` has no grant on a table. It can run only these three functions and the two image functions of `08-page-images`. They are `security definer` and return only the columns in this table. A page that is off and an unknown id give the same empty answer.
 
 | Function | Columns |
 |---|---|
@@ -33,6 +33,8 @@ The first two are made on the server and have a title and a description. They ar
 `member-links.tsx` gives the link on a profile and the notice on the problem forms. Both show nothing if the database does not answer. Thus the old pages work before the migration is on the hosted database.
 
 A report about a person also keeps a copy of the text of the public page.
+
+A page also shows its logo and photos (`08-page-images`).
 
 ## Turn off a page as the owner of the site
 

@@ -107,7 +107,7 @@ describe("a page that is off", () => {
 });
 
 describe("access", () => {
-  it("gives visitors three functions and no table or column", () => {
+  it("gives visitors five functions and no table or column", () => {
     expect(
       runSql(`
         select c.relname from pg_class c
@@ -125,7 +125,9 @@ describe("access", () => {
         where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute')
         order by proname;
       `),
-    ).toBe("list_public_jobs\nread_public_job\nread_public_page");
+    ).toBe(
+      "list_page_images\nlist_public_jobs\nread_page_image\nread_public_job\nread_public_page",
+    );
   });
 });
 
