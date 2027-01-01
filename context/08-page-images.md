@@ -15,6 +15,7 @@ The owner of a public page can add and remove one logo and at most 6 photos. Eac
 - The bucket `page-images` is private. It has the same size and type limits. A restrictive storage policy refuses all requests of visitors and members, also of the owner. Only the server writes and reads files, with `SUPABASE_SECRET_KEY`.
 - The owner is checked with the session of the user before the server uses that key. Members cannot insert rows. The owner can delete a row. A developer can change only the description of a photo.
 - `/images/[imageId]` checks access on each request (`read_page_image`). An image of a page that is off goes only to its owner. The browser must ask again each time (`private, no-cache`).
+- `/images/[imageId]/card` gives a smaller WebP copy for the directory cards, with the same access check. It makes the copy on each request.
 - `anon` can run `list_page_images` and `read_page_image` only.
 
 Without the secret key or the migration, public pages show no images and the edit page says that images are not available.

@@ -581,6 +581,10 @@ select.field__control {
   min-width: 0;
 }
 
+.profile-card h2::after {
+  content: none;
+}
+
 .profile-card__link {
   font-weight: 700;
 }
