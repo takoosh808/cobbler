@@ -174,7 +174,7 @@ export async function OwnProblemsScreen({
     <SiteShell currentPath="/my-problems">
       <h1>{title}</h1>
       <p>
-        <Link className="text-link" href="/problems/new">
+        <Link className="button button--primary" href="/problems/new">
           Post a problem
         </Link>
       </p>

@@ -52,7 +52,7 @@ export function FinishAccountForm() {
       <FormError message={error && formMessages[error.code]} />
       {error?.code === "proof-required" ? (
         <p>
-          <Link href="/forgot-password">Email me a new link</Link>
+          <Link className="text-link" href="/forgot-password">Email me a new link</Link>
         </p>
       ) : null}
       <form {...form} className="form">

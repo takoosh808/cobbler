@@ -69,7 +69,7 @@ export async function HomeScreen() {
             <Link className="button button--primary" href={first.href}>
               {first.label}
             </Link>
-            <Link className="text-link" href={second.href}>
+            <Link className="button button--secondary" href={second.href}>
               {second.label}
             </Link>
           </div>
@@ -134,7 +134,9 @@ export function NotFoundScreen() {
       <Card title="Not found" titleAs="h1">
         <p>That page does not exist, or you cannot see it.</p>
         <p>
-          <Link href="/">Go to the home page</Link>
+          <Link className="button button--primary" href="/">
+            Go to the home page
+          </Link>
         </p>
       </Card>
     </AppShell>

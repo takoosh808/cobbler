@@ -72,7 +72,7 @@ export async function OwnProfileScreen({
     <SiteShell currentPath="/profile">
       <ProfileCard profile={loaded.profile}>
         <p>
-          <Link href="/profile/edit">Edit profile</Link>
+          <Link className="text-link" href="/profile/edit">Edit profile</Link>
         </p>
         <p>
           Signed-in users can see your profile at{" "}

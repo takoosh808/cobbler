@@ -29,7 +29,7 @@ export function NewPasswordForm() {
       <Card title="Password changed" titleAs="h1">
         <p role="status">Use your new password the next time you sign in.</p>
         <p>
-          <Link href="/profile">Go to my profile</Link>
+          <Link className="text-link" href="/profile">Go to my profile</Link>
         </p>
       </Card>
     );
@@ -42,7 +42,7 @@ export function NewPasswordForm() {
       <FormError message={error && formMessages[error.code]} />
       {error?.code === "recovery-required" ? (
         <p>
-          <Link href="/forgot-password">Request a new reset link</Link>
+          <Link className="text-link" href="/forgot-password">Request a new reset link</Link>
         </p>
       ) : null}
       <form {...form} className="form">
