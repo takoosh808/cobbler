@@ -25,8 +25,8 @@ const developers = async (input: object = { trade: "design" }) => {
   return listed.ok ? listed.value : { items: [], next: null };
 };
 
-const own = async () =>
-  (await developers()).items.find((item) => item.id.value === developerPage);
+const own = async (input: object = { trade: "design" }) =>
+  (await developers(input)).items.find((item) => item.id.value === developerPage);
 
 const add = (kind: string, bytes: Uint8Array, description?: string) =>
   addImageWith(developer.client, administrator(), kind, bytes, description);
@@ -45,7 +45,10 @@ beforeAll(async () => {
 describe("the lists", () => {
   it("shows a page only while its owner has it on", async () => {
     expect(await own()).toBeUndefined();
+    expect(await own({})).toBeUndefined();
     await setPageVisibilityWith(developer.client, true);
+    expect(await own({})).toBeDefined();
+    expect(await own({ trade: "data" })).toBeUndefined();
     expect(await own()).toMatchObject({
       name: "developer",
       trade: "design",
@@ -111,6 +114,16 @@ describe("card images and marks", () => {
     );
   });
 
+  it("takes no description for a logo or a vendor image", async () => {
+    await vendor.add("logo", logoPng);
+    const changed = await vendor.client
+      .from("page_images")
+      .update({ description: "Hidden text" })
+      .eq("page_id", vendor.pageId)
+      .select("id");
+    expect(changed.data).toEqual([]);
+  });
+
   it("uses the logo before the first photo", async () => {
     expect((await own())?.image).toMatchObject({
       kind: "photo",
@@ -160,6 +173,7 @@ describe("pages of a fixed size", () => {
     `);
     const first = await developers({ trade: "integrations" });
     expect(first.items.length).toBe(20);
+    expect(first.items.filter((item) => item.trade !== "integrations")).toEqual([]);
     const rest = await developers({ trade: "integrations", after: first.next });
     const ids = [...first.items, ...rest.items].map((item) => item.id.value);
     expect(new Set(ids).size).toBe(ids.length);

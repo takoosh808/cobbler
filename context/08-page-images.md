@@ -13,7 +13,7 @@ The owner of a public page can add and remove one logo and at most 6 photos. Eac
 - A matching ETag returns 304 without downloading bytes after the database verifies visibility and file presence. Hidden or removed images still return 404 to visitors.
 - An owner can add 40 images in 24 hours, also after removals. `public.image_uploads` counts them. This stops a loop of add and remove, which fills the removal list.
 - The bucket `page-images` is private. It has the same size and type limits. A restrictive storage policy refuses all requests of visitors and members, also of the owner. Only the server writes and reads files, with `SUPABASE_SECRET_KEY`.
-- The owner is checked with the session of the user before the server uses that key. Members cannot insert rows. The owner can delete a row and can change only its description.
+- The owner is checked with the session of the user before the server uses that key. Members cannot insert rows. The owner can delete a row. A developer can change only the description of a photo.
 - `/images/[imageId]` checks access on each request (`read_page_image`). An image of a page that is off goes only to its owner. The browser must ask again each time (`private, no-cache`).
 - `anon` can run `list_page_images` and `read_page_image` only.
 

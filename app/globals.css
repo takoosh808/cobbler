@@ -543,7 +543,7 @@ select.field__control {
   align-items: start;
   column-gap: var(--space-4);
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 13rem;
+  contain-intrinsic-block-size: auto 7.5rem;
 }
 
 .stack-list > .profile-card {

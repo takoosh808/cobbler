@@ -28,9 +28,11 @@ grant update (description) on table public.page_images to authenticated;
 create policy page_images_describe_own on public.page_images
   for update to authenticated
   using (
-    exists (
+    kind = 'photo'
+    and exists (
       select 1 from public.public_pages as pages
       where pages.id = page_images.page_id and pages.account_id = (select auth.uid())
+        and pages.kind = 'developer'
     )
     and (select public.has_account())
   );
