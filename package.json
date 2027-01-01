@@ -15,7 +15,7 @@
     "test": "vitest run --exclude 'tests/db/**'",
     "test:db": "node scripts/test-db.mjs",
     "test:e2e": "node scripts/test-e2e.mjs",
-    "db:start": "supabase start --exclude realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor",
+    "db:start": "supabase start --exclude realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor",
     "db:stop": "supabase stop --no-backup",
     "db:types": "supabase gen types typescript --schema public > src/shared/database.types.ts"
   },
