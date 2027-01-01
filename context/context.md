@@ -19,6 +19,7 @@ For scope, read [stage criteria](../VISION.md). For security reports, see [secur
 - [Publish or hide a neighbor page](src/features/07-public-pages/context.md) - `src/features/07-public-pages`
 - [Upload, serve or remove images](src/features/08-page-images/context.md) - `src/features/08-page-images`
 - [List vendors or developers](src/features/10-directories/context.md) - `src/features/10-directories`
+- [Read the pilot counts](12-pilot.md) - site owner, in the database only
 
 ## Routes and browser behavior
 
