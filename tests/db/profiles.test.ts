@@ -112,7 +112,8 @@ describe("any signed-in account", () => {
   });
 
   it("cannot change its role through user metadata", async () => {
-    await developer.client.auth.updateUser({ data: { role: "admin" } });
+    const updateUserResult = await developer.client.auth.updateUser({ data: { role: "admin" } });
+    expect(updateUserResult.error).toBeNull();
     expect(await getOwnProfileWith(developer.client)).toMatchObject({
       value: { role: "developer" },
     });

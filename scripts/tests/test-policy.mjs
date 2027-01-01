@@ -3,6 +3,13 @@ import { test } from "node:test";
 import { contentProblem, isGeneratedPath, pathProblem } from "../lib/policy.mjs";
 import { isProtectedPath } from "../lib/protected.mjs";
 
+test("allows only the source index as Markdown under src", () => {
+  assert.equal(pathProblem("src/context.md"), null);
+  assert.ok(pathProblem("src/notes.md"));
+  assert.ok(pathProblem("src/features/context.md"));
+  assert.ok(pathProblem("app/context.md"));
+});
+
 test("protects guardrail and build configuration", () => {
   const paths = [
     ".github/workflows/ci.yml",

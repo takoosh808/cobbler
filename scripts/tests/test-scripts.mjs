@@ -95,11 +95,28 @@ test("file check covers the working tree and commits", (t) => {
   assert.match(run("check-files.mjs", root, forced).stderr, /coverage/);
 });
 
-test("file check rejects symlinks", (t) => {
-  const { root, commit } = repository(t);
+function linkFixture(t) {
+  const { root, git, commit } = repository(t);
   mkdirSync(join(root, "src"));
-  symlinkSync("/etc/hostname", join(root, "src/a.ts"));
-  const head = commit();
+  const link = join(root, "src/a.ts");
+  if (process.platform !== "win32") {
+    symlinkSync("/etc/hostname", link);
+    return { root, head: commit() };
+  }
+  const target = temporary(t);
+  symlinkSync(target, link, "junction");
+  const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+    cwd: root,
+    input: target,
+    encoding: "utf8",
+  }).trim();
+  git("update-index", "--add", "--cacheinfo", "120000", blob, "src/a.ts");
+  git("commit", "-qm", "add link");
+  return { root, head: git("rev-parse", "HEAD") };
+}
+
+test("file check rejects symlinks", (t) => {
+  const { root, head } = linkFixture(t);
   assert.match(run("check-files.mjs", root).stderr, /symlink/);
   assert.match(run("check-files.mjs", root, head).stderr, /symlink/);
 });
@@ -120,8 +137,9 @@ test("import copies sources only and replaces stale files", (t) => {
 });
 
 test("import rejects links, nested configuration and bad arguments", (t) => {
+  const link = linkFixture(t);
+  assert.match(run("import-pr-sources.mjs", link.root, link.head).stderr, /symlink/);
   const changes = [
-    (root) => symlinkSync("/etc/hostname", join(root, "src/link.ts")),
     (root) => write(root, "src/tsconfig.json", "{}"),
     (root) => write(root, "src/eslint.config.mjs", "export default [];\n"),
   ];

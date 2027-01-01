@@ -23,7 +23,8 @@ let account: Unfinished;
 
 beforeAll(async () => {
   account = await unfinished();
-  await account.client.auth.updateUser({ password });
+  const updateUserResult = await account.client.auth.updateUser({ password });
+  expect(updateUserResult.error).toBeNull();
 });
 
 const request = {
@@ -85,17 +86,19 @@ describe("an account without a profile", () => {
 
   it("cannot be completed with only a password session", async () => {
     const email = freshEmail();
-    await administrator().auth.admin.createUser({
+    const createUserResult = await administrator().auth.admin.createUser({
       email,
       password,
       email_confirm: true,
     });
+    expect(createUserResult.error).toBeNull();
     const client = visitor();
-    await client.auth.signInWithPassword({
+    const signInWithPasswordResult = await client.auth.signInWithPassword({
       email,
       password,
       options: { captchaToken },
     });
+    expect(signInWithPasswordResult.error).toBeNull();
     expect(await refusal({}, client)).toBe("42501");
   });
 
@@ -110,11 +113,12 @@ describe("an account without a profile", () => {
 describe("account rules in the database", () => {
   it("end every other session and keep the role", async () => {
     const other = visitor();
-    await other.auth.signInWithPassword({
+    const signInWithPasswordResult = await other.auth.signInWithPassword({
       email: account.email,
       password,
       options: { captchaToken },
     });
+    expect(signInWithPasswordResult.error).toBeNull();
     expect(await refusal({})).toBe("accepted");
     expect((await other.auth.refreshSession()).error).not.toBeNull();
     expect(await refusal({ new_role: "business" })).toBe("23505");

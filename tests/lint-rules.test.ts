@@ -21,6 +21,19 @@ beforeAll(async () => {
 
 const boundary = "local/import-boundary";
 
+describe("auth setup", () => {
+  it.each([
+    "signUp", "signInWithPassword", "updateUser", "verifyOtp",
+    "resetPasswordForEmail", "admin.createUser",
+  ])("rejects discarded %s results", async (method) => {
+    const call = `await client.auth.${method}({})`;
+    expect(await ruleIds(`${call};`)).toContain("no-restricted-syntax");
+    expect(await ruleIds(`const result = ${call};`)).not.toContain(
+      "no-restricted-syntax",
+    );
+  });
+});
+
 describe("import boundary", () => {
   it.each([
     'import "../../lib/x";',

@@ -41,7 +41,7 @@ const rootFiles = new Set([
 ]);
 
 const hiddenNameFolders = new Set(["app", "src", "tests", "supabase", "public"]);
-const extraFiles = new Set([".github/CODEOWNERS"]);
+const extraFiles = new Set([".github/CODEOWNERS", "src/context.md"]);
 
 export function isGeneratedPath(path) {
   const segments = path.toLowerCase().split("/");

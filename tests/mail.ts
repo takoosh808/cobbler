@@ -53,17 +53,26 @@ export async function customTemplatesActive(stack: Stack): Promise<boolean> {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const email = `probe-${crypto.randomUUID()}@example.test`;
-  await client.auth.signUp({
+  const signup = await client.auth.signUp({
     email,
     password: crypto.randomUUID(),
     options: { captchaToken },
   });
+  if (signup.error) {
+    return false;
+  }
   const confirmation = await newestLink(stack.mailUrl, email, "email");
   const token = confirmation?.searchParams.get("token_hash");
   if (!token) {
     return false;
   }
-  await client.auth.verifyOtp({ token_hash: token, type: "email" });
-  await client.auth.resetPasswordForEmail(email, { captchaToken });
+  const verified = await client.auth.verifyOtp({ token_hash: token, type: "email" });
+  if (verified.error) {
+    return false;
+  }
+  const reset = await client.auth.resetPasswordForEmail(email, { captchaToken });
+  if (reset.error) {
+    return false;
+  }
   return (await newestLink(stack.mailUrl, email, "recovery")) !== null;
 }
