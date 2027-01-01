@@ -19,11 +19,15 @@ select * from site_owner.pilot_counts;
 
 Each job counts one time, also after a cancellation and a second pick. A job that was cancelled and has no developer now still counts. Sent jobs and jobs with no pay count too. A job with no pay is complete when the vendor accepts the work. A paid job is complete after both persons confirm the payment, or when the payment period ends. Such a job also counts when its record shows "Delivered, payment unconfirmed".
 
-Completed job records stay after an account is deleted, so they stay in both job counts. Other jobs of a deleted account are deleted, so they leave `jobs_with_developer`.
+A job stays in `jobs_with_developer` after an account or the job is deleted. A job stays in `completed_jobs` once it has a completed job record.
+
+The counts are for the whole site, and they include test jobs and test pages. Deleting a test account does not remove its jobs from the counts. Before the pilot starts, run the query and write down the numbers. Subtract them from later results for the two job counts. For the page counts, turn off test pages.
 
 ## Database rules
 
-`site_owner` is a schema that the API does not serve (`supabase/config.toml`). No API role, including the secret key, can read it. The view is in `supabase/migrations/20270112000000_pilot_counts.sql`. The feature has no application code.
+A trigger on `jobs` writes the job id to `site_owner.picked_jobs` at the first pick or acceptance. The table holds only ids. The migration fills it from the jobs and records that exist. Jobs that were deleted before the migration and have no completed record cannot be counted.
+
+`site_owner` is a schema that the API does not serve (`supabase/config.toml`). No API role, including the secret key, can read it. The table, trigger and view are in `supabase/migrations/20270112000000_pilot_counts.sql`. The feature has no application code.
 
 ## The rest of the pilot
 

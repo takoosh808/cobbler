@@ -91,13 +91,17 @@ end;
 $$;
 
 select pg_temp.added();
+delete from auth.users where id = '${hidden}';
+select pg_temp.added();
+delete from auth.users where id = '${developer}';
+select pg_temp.added();
 delete from auth.users where id = '${vendor}';
 select pg_temp.added();
 rollback;
 `;
 
 describe("the pilot counts", () => {
-  it("count each job once and keep completed jobs of a deleted vendor", async () => {
+  it("count each job once, also after accounts are deleted", async () => {
     const [vendor, developer, other] = await Promise.all([
       member("business"),
       member("developer"),
@@ -106,7 +110,12 @@ describe("the pilot counts", () => {
     const counted = runSql(scenario(vendor.id, developer.id, other.id))
       .split("\n")
       .filter((line) => line.includes("|"));
-    expect(counted).toEqual(["4|2|1|1", "2|2|0|1"]);
+    expect(counted).toEqual([
+      "4|2|1|1",
+      "4|2|1|1",
+      "4|2|1|0",
+      "4|2|0|0",
+    ]);
   });
 
   it.each(["anon", "authenticated", "service_role"])(

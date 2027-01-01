@@ -13,4 +13,4 @@ Lighthouse mobile for the Stage 10 lists used the production build with a stand-
 
 The owner decides if the records of sent jobs stay visible to other accounts. Now they show without the title ([11-direct-jobs](11-direct-jobs.md)).
 
-Stage 12 is the pilot. The site owner reads the counts as in [12-pilot](12-pilot.md#read-the-counts-site-owner). The other two criteria need the owner: invite at least 10 developers and 10 vendors to turn on a page, then decide about the next version. No stage in [VISION.md](../VISION.md) has more work for the agents. Keep this handoff current.
+Stage 12 is the pilot. The site owner reads the counts as in [12-pilot](12-pilot.md#read-the-counts-site-owner). The other two criteria need the owner: invite at least 10 developers and 10 vendors to turn on a page, then decide about the next version. No stage in [VISION.md](../VISION.md) has more code to build. The preview run, hosted Lighthouse results and alert checks above still wait for a deployed preview. Keep this handoff current.
