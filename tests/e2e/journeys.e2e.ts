@@ -88,6 +88,7 @@ test("business and developer sign up, sign in and sign out", { tag: "@desktop" }
   await expect(role).toHaveText("Developer");
   await expect(menu).toHaveText([
     "Problems",
+    "Vendors",
     "My applications",
     "Jobs",
     "My profile",
