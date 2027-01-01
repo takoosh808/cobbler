@@ -26,6 +26,22 @@ async function filled() {
 beforeAll(connectStorageToDatabase);
 
 describe("removing page images", () => {
+  it("dispatches pending files past a batch of completed removals", async () => {
+    const { ids } = await filled();
+    const [image = ""] = ids;
+    expect(image).not.toBe("");
+    expect(runSql(`
+      begin;
+      insert into public.image_removals (path, queued_at)
+      select gen_random_uuid()::text || '.jpg', now() - interval '4 minutes'
+      from generate_series(1, 100);
+      delete from public.page_images where id = '${image}';
+      select public.purge_removed_images();
+      select count(*) from net.http_request_queue where url like '%/${image}.jpg';
+      rollback;
+    `)).toBe("1");
+  });
+
   it("lets a member report an image and the site owner remove it", async () => {
     const [{ owner, ids }, reporter] = await Promise.all([
       filled(),

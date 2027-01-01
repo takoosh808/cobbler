@@ -39,9 +39,11 @@ export async function removeImage(imageId: unknown) {
   );
 }
 
-export async function readImage(imageId: string) {
+export async function readImage(imageId: string, ifNoneMatch: string | null = null) {
   const service = createServiceClient();
   return service
-    ? withDeadline(readImageWith(await requestClient(), service, imageId))
+    ? withDeadline(
+        readImageWith(await requestClient(), service, imageId, ifNoneMatch),
+      )
     : fail({ code: "not-found" as const });
 }

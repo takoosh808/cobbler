@@ -25,7 +25,7 @@ const messages: Readonly<
 > = {
   "wrong-type": "Select a JPEG, PNG or WebP image.",
   "too-large": "This image is too large. Select a smaller image.",
-  full: "You have the maximum number of images. Remove one first.",
+  full: "No space is available. Remove an image or try again in five minutes if an upload failed.",
   "no-page": "Save your page before you add images.",
   "rate-limited":
     "You added too many images today. Wait until tomorrow, then try again.",

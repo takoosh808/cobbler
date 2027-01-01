@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { z } from "zod";
 import {
   fail,
@@ -19,7 +20,6 @@ import {
 } from "./schemas";
 
 const bucket = "page-images";
-const duplicate = "23505";
 const tooMany = "PT429";
 
 export interface PageImage {
@@ -84,24 +84,22 @@ async function insertInFreeSlot(
     readonly height: number;
   },
 ): Promise<Result<z.infer<typeof newRow>, AddImageError>> {
-  for (let slot = 1; slot <= imageLimits.count[row.kind]; slot += 1) {
-    const { data, error } = await service
-      .from("page_images")
-      .insert({ ...row, slot })
-      .select("id, path")
-      .single();
-    const made = newRow.safeParse(data);
-    if (!error && made.success) {
-      return succeed(made.data);
-    }
-    if (error?.code === tooMany) {
-      return fail({ code: "rate-limited" });
-    }
-    if (error?.code !== duplicate) {
-      return fail({ code: "unavailable" });
-    }
+  const { data, error } = await service.rpc("reserve_page_image", {
+    target_page: row.page_id,
+    image_type: row.kind,
+    mime: row.content_type,
+    pixels_wide: row.width,
+    pixels_high: row.height,
+  });
+  if (error?.code === tooMany) {
+    return fail({ code: "rate-limited" });
   }
-  return fail({ code: "full" });
+  const rows = z.array(newRow).max(1).safeParse(data);
+  if (error || !rows.success) {
+    return fail({ code: "unavailable" });
+  }
+  const [made] = rows.data;
+  return made ? succeed(made) : fail({ code: "full" });
 }
 
 export async function addImageWith(
@@ -132,6 +130,14 @@ export async function addImageWith(
   ) {
     return fail({ code: "too-large" });
   }
+  try {
+    await sharp(image.bytes, {
+      failOn: "warning",
+      limitInputPixels: imageLimits.storedSide ** 2,
+    }).raw().toBuffer();
+  } catch {
+    return fail({ code: "wrong-type" });
+  }
   const page = await session
     .from("public_pages")
     .select("id")
@@ -158,7 +164,10 @@ export async function addImageWith(
     .from(bucket)
     .upload(made.value.path, image.bytes, { contentType });
   if (error) {
-    await service.from("page_images").delete().eq("id", made.value.id);
+    const release = () => service.from("page_images").delete().eq("id", made.value.id);
+    if ((await release()).error) {
+      await release();
+    }
     return fail({ code: "unavailable" });
   }
   return succeed(null);
@@ -191,7 +200,8 @@ export async function readImageWith(
   session: Client,
   service: Client,
   imageId: unknown,
-): Promise<Result<ImageFile, NotFound | Unavailable>> {
+  ifNoneMatch: string | null = null,
+): Promise<Result<ImageFile | null, NotFound | Unavailable>> {
   const id = imageIdInput.safeParse(imageId);
   if (!id.success) {
     return fail({ code: "not-found" });
@@ -206,6 +216,13 @@ export async function readImageWith(
   const [row] = rows.data;
   if (!row) {
     return fail({ code: "not-found" });
+  }
+  const tag = `"${id.data}"`;
+  if (
+    ifNoneMatch?.trim() === "*" ||
+    ifNoneMatch?.split(",").some((item) => item.trim().replace(/^W\//, "") === tag)
+  ) {
+    return succeed(null);
   }
   const file = await service.storage.from(bucket).download(row.path);
   return file.error

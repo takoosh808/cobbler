@@ -44,6 +44,7 @@ test("a vendor posts, edits and closes its own problem", { tag: "@desktop" }, as
   page,
   context,
   browser,
+  healthy,
 }) => {
   const title = newTitle();
   await register(page, newPerson("business"));
@@ -62,9 +63,11 @@ test("a vendor posts, edits and closes its own problem", { tag: "@desktop" }, as
   await expect(page.getByText("$250")).toBeVisible();
 
   const staleEdit = await context.newPage();
+  healthy(staleEdit);
   await staleEdit.goto(`${page.url()}/edit`);
   const developerContext = await browser.newContext();
   const developer = await developerContext.newPage();
+  healthy(developer);
   await register(developer, newPerson("developer"));
   await developer.goto(page.url());
 
@@ -92,6 +95,7 @@ test("a vendor posts, edits and closes its own problem", { tag: "@desktop" }, as
 test("a developer filters open problems and applies once", { tag: "@desktop" }, async ({
   page,
   context,
+  healthy,
 }) => {
     const wanted = newTitle();
     const unwanted = newTitle();
@@ -112,6 +116,7 @@ test("a developer filters open problems and applies once", { tag: "@desktop" }, 
     await expect(heading(page, wanted)).toBeVisible();
 
     const second = await context.newPage();
+    healthy(second);
     await second.goto(page.url());
     await apply(page, "I can fix this.");
     await expect(page.getByText(/^You applied /)).toBeVisible();

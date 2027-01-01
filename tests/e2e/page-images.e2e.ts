@@ -83,6 +83,10 @@ test("an owner adds and removes images that follow the page, and a member report
   const stored = await page.request.get(own);
   expect(stored.headers()["content-type"]).toBe("image/jpeg");
   expect(stored.headers()["cache-control"]).toBe("private, no-cache");
+  const tag = stored.headers()["etag"] ?? "";
+  expect(tag).not.toBe("");
+  const cached = () => visitor.request.get(own, { headers: { "If-None-Match": tag } });
+  expect((await cached()).status()).toBe(404);
   expect((await stored.body()).toString("latin1")).not.toContain(place);
   expect((await visitor.request.get(own)).status()).toBe(404);
 
@@ -93,6 +97,7 @@ test("an owner adds and removes images that follow the page, and a member report
   await expect(heading(visitor, vendor.name)).toBeVisible();
   await loaded(visitor, `Logo of ${vendor.name}`);
   const shown = await loaded(visitor, `Photo 1 of ${vendor.name}`);
+  expect((await cached()).status()).toBe(304);
   await expect(visitor.getByText("Report photo 1")).toHaveCount(0);
   await fitsViewport(visitor);
 
@@ -113,5 +118,6 @@ test("an owner adds and removes images that follow the page, and a member report
   await page.getByRole("button", { name: "Delete image" }).filter({ visible: true }).click();
   await expect(page.getByText("No photos.")).toBeVisible();
   expect((await visitor.request.get(shown)).status()).toBe(404);
+  expect((await cached()).status()).toBe(404);
   await visitor.context().close();
 });

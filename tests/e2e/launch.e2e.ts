@@ -14,7 +14,7 @@ import {
 const deployed = process.env["E2E_BASE_URL"]
   ? z
       .object({
-        E2E_BASE_URL: z.url({ protocol: /^https?$/ }),
+        E2E_BASE_URL: z.url({ protocol: /^https$/ }),
         E2E_BUSINESS_EMAIL: z.email(),
         E2E_BUSINESS_PASSWORD: z.string().min(1),
         E2E_DEVELOPER_EMAIL: z.email(),
@@ -113,7 +113,9 @@ launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
   );
   await page.getByLabel("What must change").fill("Send it again.");
   await page.getByRole("button", { name: "Request changes" }).click();
-  await expect(page.getByText("Changes requested").first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Changes requested", level: 2, exact: true }),
+  ).toBeVisible();
   await fitsViewport(page);
   await developer.reload();
   await expect(developer.getByText("Send it again.")).toBeVisible();
