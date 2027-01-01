@@ -74,7 +74,8 @@ The theme is comfort and welcome. The slogan is "a neighbor in need, is a friend
 - One serif font, thin and close to Georgia.
 - Brush ink lines divide lists. Job steps are ink marks on one brush line, with a small lantern at the current step.
 - The homepage shows the lantern and, as the largest text on the page, the slogan.
-- No 3D, background photos, card grids, glows or rows of choice buttons. A choice from a list is a dropdown.
+- No 3D, background photos, glows or rows of choice buttons. A choice from a list is a dropdown.
+- Profile cards are only on the two directory pages. A card shows the photo or logo, the name, the trade and one line.
 
 The text is ASD-STE100 Simplified Technical English, except the slogan. A public page is the page of a vendor or a developer.
 
@@ -102,14 +103,33 @@ Stage 6 starts after Stage 5 is complete.
 4. A member can report an image, and the owner of the site can remove it.
 5. Deleting a page or an account deletes its images.
 
-### Stage 9: send a job to one developer
+### Stage 9: work tickets and professors
+A job is a work ticket, as software teams write them.
+1. A job has a title, a type (bug, new feature, change or task), a priority (low, normal or high), the current result, the expected result and "done when". A bug also has steps to reproduce it. The technology used and one https link are optional.
+2. A developer sees all ticket fields before they apply, and can filter jobs by type and category.
+3. Each ticket has a short number that people can quote.
+4. Jobs posted before this stage stay readable and keep their states.
+5. After a developer applies, the reward, "done when" and expected result cannot change.
+6. A vendor can ask to be a professor. Only the site owner can approve or remove it.
+7. Only an approved professor can post a job with no pay. It shows as "Unpaid, for experience" everywhere, and it has no payment step, proven by database tests.
+8. The terms say that unpaid projects are for learning, and that developers are 18 or older.
+
+### Stage 10: directories with profile cards
+1. A signed-in developer can see a list of vendors, and a signed-in vendor can see a list of developers.
+2. A list shows only pages that their owners turned on. A visitor without an account cannot read a list, proven by tests against the database.
+3. Each profile is a card with its logo or photo, name, trade and one line. A page with no image has a clear stand-in.
+4. The lists have pages of a fixed size and a trade filter. An approved professor is marked.
+5. A developer adds photos of themselves or of things they made, each with a short description that screen readers read. The first image or the logo is the card image.
+6. Lighthouse mobile scores stay 90 or higher for performance and accessibility on the lists.
+
+### Stage 11: send a job to one developer
 1. A vendor sends a job from the page of a developer.
 2. Only that developer can accept or refuse it.
 3. Only the two parties can read it, proven by tests.
 4. An accepted job follows the states of Stage 4.
 5. Sending jobs is rate limited.
 
-### Stage 10: pilot in one neighborhood
+### Stage 12: pilot in one neighborhood
 1. The owner of the site can see how many jobs got a developer and how many are complete, without personal data.
 2. At least 10 developers and 10 vendors have a public page.
 3. The owner decides about the next version from these numbers.
