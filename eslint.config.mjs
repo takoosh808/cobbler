@@ -89,6 +89,16 @@ export default defineConfig(
         "error",
         definiteAssignment,
         {
+          selector:
+            "ExpressionStatement > AwaitExpression > CallExpression[callee.object.property.name='auth'][callee.property.name=/^(signUp|signInWithPassword|updateUser|verifyOtp|resetPasswordForEmail)$/]",
+          message: "Check the returned auth error before relying on the session or account change.",
+        },
+        {
+          selector:
+            "ExpressionStatement > AwaitExpression > CallExpression[callee.object.object.property.name='auth'][callee.object.property.name='admin'][callee.property.name='createUser']",
+          message: "Check the returned error before relying on the created account.",
+        },
+        {
           selector: "TSTypePredicate",
           message:
             "Type predicates are unchecked assertions. Validate with a schema.",

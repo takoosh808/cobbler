@@ -81,7 +81,7 @@ describe("someone else signing up with your address first", () => {
       options: { captchaToken },
     };
     const attacker = visitor();
-    await attacker.auth.signUp({
+    const signUpResult = await attacker.auth.signUp({
       ...chosen,
       options: {
         captchaToken,
@@ -92,6 +92,7 @@ describe("someone else signing up with your address first", () => {
         },
       },
     });
+    expect(signUpResult.error).toBeNull();
 
     const victim = await unfinished(fetch, email);
     expect((await attacker.auth.signInWithPassword(chosen)).error).toBeNull();
@@ -142,10 +143,13 @@ describe("losing the session to someone who knows an old password", () => {
       options: { captchaToken },
     };
     const attacker = visitor();
-    await attacker.auth.signUp(chosen);
+    const signUpResult = await attacker.auth.signUp(chosen);
+    expect(signUpResult.error).toBeNull();
     const victim = await unfinished(fetch, chosen.email);
-    await attacker.auth.signInWithPassword(chosen);
-    await attacker.auth.updateUser({ password: "another attacker password" });
+    const signInWithPasswordResult = await attacker.auth.signInWithPassword(chosen);
+    expect(signInWithPasswordResult.error).toBeNull();
+    const updateUserResult = await attacker.auth.updateUser({ password: "another attacker password" });
+    expect(updateUserResult.error).toBeNull();
 
     expect(
       await completeAccountWith(victim.client, {
