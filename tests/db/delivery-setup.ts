@@ -5,6 +5,9 @@ import type { member } from "./stack";
 export type Account = Awaited<ReturnType<typeof member>>;
 
 export const problemFields = {
+  type: "task",
+  priority: "normal",
+  expectedResult: "It works.",
   title: "Fix checkout",
   description: "Broken.",
   doneWhen: "Works.",

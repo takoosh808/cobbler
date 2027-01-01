@@ -13,6 +13,11 @@ export type {
   ProblemState,
   ProblemSummary,
   TermsLocked,
+  Ticket,
+  TicketHeading,
+  TicketPriority,
+  TicketType,
+  NotProfessor,
   UpdateProblemError,
 } from "./problems";
 export { problemCategories, problemLimits } from "./schemas";
@@ -25,7 +30,7 @@ export {
   updateProblem,
 } from "./server";
 export { CloseProblemForm } from "./close-form";
-export { formatDate, formatReward } from "./format";
+export { formatDate, formatReward, ticketLabel } from "./format";
 export { PageNotice } from "./page-notice";
 export { ProblemDetails } from "./problem-details";
 export {

@@ -12,7 +12,16 @@ import {
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
 import { PublicProblemNotice } from "../07-public-pages";
-import { categoryNames, formatDate, formatReward } from "./format";
+import { getProfessorStatus } from "../09-professors";
+import {
+  categoryNames,
+  formatDate,
+  formatReward,
+  headingNames,
+  priorityNames,
+  ticketLabel,
+  typeNames,
+} from "./format";
 import { PageNotice } from "./page-notice";
 import { ProblemForm } from "./problem-form";
 import type {
@@ -20,7 +29,12 @@ import type {
   ListOwnProblemsError,
   ProblemSummary,
 } from "./problems";
-import { problemCategories, problemLimits } from "./schemas";
+import {
+  problemCategories,
+  problemLimits,
+  ticketPriorities,
+  ticketTypes,
+} from "./schemas";
 import { browseProblems, getProblem, listOwnProblems } from "./server";
 
 type SearchParams = Promise<
@@ -30,6 +44,16 @@ type SearchParams = Promise<
 const categories = problemCategories.map((value) => ({
   value,
   label: categoryNames[value],
+}));
+
+const types = ticketTypes.map((value) => ({
+  value,
+  label: typeNames[value],
+}));
+
+const priorities = ticketPriorities.map((value) => ({
+  value,
+  label: priorityNames[value],
 }));
 
 const unavailable = "Problems are not available now.";
@@ -49,6 +73,8 @@ function listFailure(
 
 function problemMeta(problem: ProblemSummary, showBusiness: boolean): string {
   return [
+    ticketLabel(problem.ticketNumber),
+    ...headingNames(problem.heading),
     categoryNames[problem.category],
     ...(showBusiness ? [problem.businessName] : []),
     formatDate(problem.postedAt),
@@ -65,8 +91,8 @@ export async function BrowseProblemsScreen({
   if (!member) {
     return <PageNotice title={title} message={unavailable} />;
   }
-  const { category, after } = await searchParams;
-  const result = await browseProblems({ category, after });
+  const { category, type, after } = await searchParams;
+  const result = await browseProblems({ category, type, after });
   if (!result.ok) {
     return (
       <PageNotice
@@ -78,22 +104,26 @@ export async function BrowseProblemsScreen({
     );
   }
   const chosen = categories.find(({ value }) => value === category)?.value;
+  const chosenType = types.find(({ value }) => value === type)?.value;
+  const filter = new URLSearchParams({
+    ...(chosen && { category: chosen }),
+    ...(chosenType && { type: chosenType }),
+  });
+  const filtering = filter.size > 0;
   const all: Route = "/problems";
-  const filtered: Route = chosen ? `/problems?category=${chosen}` : all;
+  const filtered: Route = filtering ? `/problems?${filter.toString()}` : all;
   const next: Route | undefined =
     result.value.next === null
       ? undefined
-      : chosen
-        ? `/problems?category=${chosen}&after=${result.value.next}`
-        : `/problems?after=${result.value.next}`;
+      : `/problems?${new URLSearchParams([...filter, ["after", result.value.next]]).toString()}`;
   return (
     <SiteShell currentPath="/problems">
       <h1>{title}</h1>
       <FilterBar
-        key={chosen ?? ""}
+        key={filter.toString()}
         action={all}
         label="Filter problems"
-        clearHref={chosen ? all : undefined}
+        clearHref={filtering ? all : undefined}
       >
         <SelectField
           name="category"
@@ -101,6 +131,13 @@ export async function BrowseProblemsScreen({
           options={categories}
           placeholder="All categories"
           defaultValue={chosen ?? ""}
+        />
+        <SelectField
+          name="type"
+          label="Type"
+          options={types}
+          placeholder="All types"
+          defaultValue={chosenType ?? ""}
         />
       </FilterBar>
       {after ? (
@@ -114,8 +151,8 @@ export async function BrowseProblemsScreen({
         <EmptyState title={after ? "Nothing on this page" : "No open problems"}>
           {after
             ? "There are no older items. Show the newest items."
-            : chosen
-              ? "This category has no open problems. Select a different category."
+            : filtering
+              ? "These filters find no open problems. Select different filters."
               : "Look again later."}
         </EmptyState>
       ) : (
@@ -220,6 +257,11 @@ export async function OwnProblemsScreen({
   );
 }
 
+async function isProfessor(): Promise<boolean> {
+  const result = await getProfessorStatus();
+  return result.ok && result.value === "approved";
+}
+
 export async function NewProblemScreen() {
   const title = "Post a problem";
   const member = await getMember();
@@ -243,6 +285,9 @@ export async function NewProblemScreen() {
         submitLabel="Post problem"
         problemId={null}
         categories={categories}
+        types={types}
+        priorities={priorities}
+        canBeUnpaid={await isProfessor()}
         limits={problemLimits}
         backHref="/my-problems"
         backLabel="Go to my problems"
@@ -311,9 +356,13 @@ export async function EditProblemScreen({
           doneWhen: problem.doneWhen,
           rewardUsd: problem.rewardUsd,
           category: problem.category,
+          ticket: problem.ticket,
         }}
         termsLocked={await hasApplicants(problem.id.value)}
         categories={categories}
+        types={types}
+        priorities={priorities}
+        canBeUnpaid={problem.rewardUsd === null || (await isProfessor())}
         limits={problemLimits}
         backHref={back}
         backLabel="Go to the problem"

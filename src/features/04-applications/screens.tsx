@@ -18,6 +18,7 @@ import {
   getProblem,
   PageNotice,
   ProblemDetails,
+  ticketLabel,
   type Problem,
 } from "../03-problems";
 import {
@@ -392,7 +393,7 @@ export async function OwnApplicationsScreen({
                 </Link>
               }
               status={outcome(application)}
-              meta={`${formatReward(application.problem.rewardUsd)} · Applied ${formatDate(application.appliedAt)}`}
+              meta={`${ticketLabel(application.problem.ticketNumber)} · ${formatReward(application.problem.rewardUsd)} · Applied ${formatDate(application.appliedAt)}`}
             >
               {application.message}
               {application.job ? (

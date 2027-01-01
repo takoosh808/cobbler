@@ -21,6 +21,9 @@ beforeAll(async () => {
 });
 
 const input = {
+  type: "task",
+  priority: "normal",
+  expectedResult: "It works.",
   title: "Fix checkout",
   description: "The button does nothing.\nSince Monday.",
   doneWhen: "An order can be placed.",
@@ -34,6 +37,9 @@ const row = {
   done_when: "Direct",
   reward_usd: 1,
   category: "other",
+  type: "task",
+  priority: "low",
+  expected_result: "Direct",
 } as const;
 
 const failed = (code: string) => ({ ok: false, error: { code } });

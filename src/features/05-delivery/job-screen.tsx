@@ -13,7 +13,12 @@ import {
   type PaymentParty,
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
-import { formatDate, formatReward, PageNotice } from "../03-problems";
+import {
+  formatDate,
+  formatReward,
+  PageNotice,
+  ticketLabel,
+} from "../03-problems";
 import { CancelJobForm } from "./cancel-form";
 import { DeadlineNotice } from "./deadline-notice";
 import { ConfirmPaymentForm } from "./payment-form";
@@ -53,7 +58,11 @@ function NextStep({
       return viewer === "developer" ? (
         <SubmitWorkForm jobId={jobId} limits={deliveryLimits} />
       ) : (
-        <Waiting action={<CancelJobForm jobId={jobId} recorded={false} />}>
+        <Waiting action={<CancelJobForm
+            jobId={jobId}
+            recorded={false}
+            unpaid={job.rewardUsd === null}
+          />}>
           {`Next, ${job.developerName} must submit the work.`}
         </Waiting>
       );
@@ -64,6 +73,7 @@ function NextStep({
       return viewer === "business" ? (
         <ReviewForms
           jobId={jobId}
+          unpaid={job.rewardUsd === null}
           revision={status.submission.revision}
           noteLimit={deliveryLimits.changeNote}
         />
@@ -81,7 +91,11 @@ function NextStep({
         <Waiting
           action={
             status.deadline.passed ? (
-              <CancelJobForm jobId={jobId} recorded />
+              <CancelJobForm
+                jobId={jobId}
+                recorded
+                unpaid={job.rewardUsd === null}
+              />
             ) : null
           }
         >
@@ -109,7 +123,13 @@ function NextStep({
         </PaymentStatus>
       );
     case "completed":
-      return (
+      return status.paymentConfirmedBy === "not-applicable" ? (
+        <Card title="Completed">
+          <p>
+            This job had no pay, for experience. There is no payment step.
+          </p>
+        </Card>
+      ) : (
         <PaymentStatus
           viewer={viewer}
           confirmedBy={status.paymentConfirmedBy}
@@ -120,7 +140,8 @@ function NextStep({
       return (
         <Card title="Cancelled">
           <p>
-            {job.businessName} cancelled this job and reopened the problem.
+            {job.businessName} cancelled this job
+            {job.rewardUsd === null ? "." : " and reopened the problem."}
           </p>
         </Card>
       );
@@ -180,6 +201,7 @@ export async function JobScreen({
           <RewardBadge reward={formatReward(job.rewardUsd)} />
           <StatusBadge {...jobBadges[status.state]} />
         </p>
+        <p className="meta">{ticketLabel(job.ticketNumber)}</p>
         <dl className="details">
           <dt>Vendor</dt>
           <dd>
@@ -219,6 +241,7 @@ export async function JobScreen({
       {status.state === "cancelled" ? null : (
         <JobProgress
           state={status.state}
+          unpaid={job.rewardUsd === null}
           paymentConfirmed={
             status.state === "completed" &&
             status.paymentConfirmedBy === "both"

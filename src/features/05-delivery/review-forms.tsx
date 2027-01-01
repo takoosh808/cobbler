@@ -27,10 +27,12 @@ export function ReviewForms({
   jobId,
   revision,
   noteLimit,
+  unpaid,
 }: {
   readonly jobId: string;
   readonly revision: number;
   readonly noteLimit: number;
+  readonly unpaid: boolean;
 }) {
   const accept = useFormAction(acceptWorkAction.bind(null, jobId), {
     status: "idle",
@@ -50,7 +52,7 @@ export function ReviewForms({
           <input type="hidden" name="revision" value={revision} />
           <ConfirmButton
             label="Accept work"
-            question="You cannot undo this. After you accept, you cannot ask for changes. Payment is the next step."
+            question={`You cannot undo this. After you accept, you cannot ask for changes. ${unpaid ? "This completes the job." : "Payment is the next step."}`}
             confirmLabel="Confirm acceptance"
             pending={accept.pending}
           />

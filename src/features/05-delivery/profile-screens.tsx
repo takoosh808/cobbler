@@ -16,6 +16,7 @@ import { getMember } from "../01-accounts";
 import { formatDate, formatReward } from "../03-problems";
 import { ReportSection } from "../06-moderation";
 import { PublicPageLink } from "../07-public-pages";
+import { ProfessorSection } from "../09-professors";
 import type { ListCompletedJobsError } from "./jobs";
 import { listCancelledJobs, listCompletedJobs } from "./server";
 
@@ -201,6 +202,7 @@ export function OwnWorkProfileScreen({
               Set up my public page
             </Link>
           </p>
+          {profile.role === "business" ? <ProfessorSection /> : null}
           {historyFor(searchParams, () => "/profile")(profile)}
         </>
       )}

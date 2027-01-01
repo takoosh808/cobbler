@@ -6,6 +6,10 @@ A business picks one applicant for an open problem of that business. The picked 
 
 A pick closes the problem. Thus the problem accepts no more applications, and nobody can edit it. Each problem has at most one job that is not cancelled. The developer must be an applicant (foreign key).
 
+## Jobs with no pay
+
+A job with no pay has no payment step. `accept_work` completes it at once and writes it to `completed_jobs` with an empty reward. If the vendor does not review in 14 days, `settle_jobs()` completes it. It never has the state `accepted`, so `confirm_payment` refuses it. Its status has `paymentConfirmedBy: "not-applicable"`.
+
 ## Cancellations and deadlines
 
 The business can cancel a `picked` job at any time. It can cancel a `changes-requested` job 14 days after the request if the developer did not resubmit. A cancellation keeps the job row and reopens the problem. The terms stay locked, so the business can pick any applicant, also the same one. After the deadline, the developer can resubmit until the business cancels.

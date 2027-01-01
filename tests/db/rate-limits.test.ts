@@ -15,6 +15,9 @@ const row = {
   done_when: "Limit",
   reward_usd: 1,
   category: "other",
+  type: "task",
+  priority: "low",
+  expected_result: "Limit",
 } as const;
 
 const claims = (account: string) =>
@@ -37,8 +40,8 @@ describe("rate limits in the database", () => {
     );
     const last = await raceAgainst(
       `${claims(business.id)}
-      insert into public.problems (business_id, title, description, done_when, reward_usd, category)
-      values ('${business.id}', 'Held', 'Held', 'Held', 1, 'other');`,
+      insert into public.problems (business_id, title, description, done_when, reward_usd, category, type, priority, expected_result)
+      values ('${business.id}', 'Held', 'Held', 'Held', 1, 'other', 'task', 'low', 'Held');`,
       () => createProblemWith(business.client, problemFields),
     );
     expect(last).toEqual(failed("rate-limited"));

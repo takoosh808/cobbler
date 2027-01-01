@@ -4,6 +4,8 @@ A developer applies to an open problem only one time, with a message. Nobody can
 
 The database lets only developers insert an application, and only for themselves. A trigger runs after the access check. It locks the problem row and refuses a closed problem (error `PT409`, HTTP 409). Thus a close and an application cannot cross.
 
+A developer sees all ticket fields on the problem page before applying.
+
 An application contains the `terms_version` of the problem that the developer saw. The same trigger refuses a different version (`PT412`, `terms-changed`). The page then loads the terms again and keeps the message.
 
 Planner statistics are off for the application columns. Thus `count=planned` cannot show the number of applications for a problem. It still shows the approximate total number of applications.

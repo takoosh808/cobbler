@@ -93,14 +93,14 @@ isOneToOne: false
                   ]
                 },"completed_jobs": {
                   Row: {
-                    "business_id": string | null,"business_name": string,"completed_at": string,"developer_id": string | null,"developer_name": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string | null,"reward_usd": number,"title": string
+                    "business_id": string | null,"business_name": string,"completed_at": string,"developer_id": string | null,"developer_name": string,"ordinal": number,"payment_confirmed": boolean,"problem_id": string | null,"reward_usd": number | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string | null,"business_name": string,"completed_at"?: string,"developer_id"?: string | null,"developer_name": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id"?: string | null,"reward_usd": number,"title": string
+                    "business_id"?: string | null,"business_name": string,"completed_at"?: string,"developer_id"?: string | null,"developer_name": string,"ordinal"?: never,"payment_confirmed": boolean,"problem_id"?: string | null,"reward_usd"?: number | null,"title": string
                   }
                   Update: {
-                    "business_id"?: string | null,"business_name"?: string,"completed_at"?: string,"developer_id"?: string | null,"developer_name"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string | null,"reward_usd"?: number,"title"?: string
+                    "business_id"?: string | null,"business_name"?: string,"completed_at"?: string,"developer_id"?: string | null,"developer_name"?: string,"ordinal"?: never,"payment_confirmed"?: boolean,"problem_id"?: string | null,"reward_usd"?: number | null,"title"?: string
                   }
                   Relationships: [
                     {
@@ -217,20 +217,40 @@ isOneToOne: false
                   ]
                 },"problems": {
                   Row: {
-                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"id": string,"ordinal": number,"reward_usd": number,"summary": string | null,"taken": boolean,"terms_version": number,"title": string,"updated_at": string
+                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"expected_result": string | null,"id": string,"link_url": string | null,"ordinal": number,"priority": Database["public"]['Enums']["ticket_priority"] | null,"reward_usd": number | null,"steps_to_reproduce": string | null,"summary": string | null,"taken": boolean,"technology": string | null,"terms_version": number,"ticket_number": number,"title": string,"type": Database["public"]['Enums']["ticket_type"] | null,"type_filter": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"id"?: string,"ordinal"?: never,"reward_usd": number,"summary"?: never,"taken"?: boolean,"terms_version"?: number,"title": string,"updated_at"?: string
+                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"expected_result"?: string | null,"id"?: string,"link_url"?: string | null,"ordinal"?: never,"priority"?: Database["public"]['Enums']["ticket_priority"] | null,"reward_usd"?: number | null,"steps_to_reproduce"?: string | null,"summary"?: never,"taken"?: boolean,"technology"?: string | null,"terms_version"?: number,"ticket_number"?: number,"title": string,"type"?: Database["public"]['Enums']["ticket_type"] | null,"type_filter"?: never,"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"id"?: string,"ordinal"?: never,"reward_usd"?: number,"summary"?: never,"taken"?: boolean,"terms_version"?: number,"title"?: string,"updated_at"?: string
+                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"expected_result"?: string | null,"id"?: string,"link_url"?: string | null,"ordinal"?: never,"priority"?: Database["public"]['Enums']["ticket_priority"] | null,"reward_usd"?: number | null,"steps_to_reproduce"?: string | null,"summary"?: never,"taken"?: boolean,"technology"?: string | null,"terms_version"?: number,"ticket_number"?: number,"title"?: string,"type"?: Database["public"]['Enums']["ticket_type"] | null,"type_filter"?: never,"updated_at"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "problems_business_id_fkey"
       columns: ["business_id"]
 isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"professors": {
+                  Row: {
+                    "account_id": string,"approved_at": string | null,"details": string,"requested_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id"?: string,"approved_at"?: string | null,"details": string,"requested_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"approved_at"?: string | null,"details"?: string,"requested_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "professors_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -400,8 +420,14 @@ isOneToOne: false
 "has_account":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_approved_professor":
+{ Args: { "account": string }; Returns: boolean
+                           },
 "is_overdue":
 { Args: { "job": Omit<Database["public"]['Tables']["jobs"]['Row'], Database["public"]['Tables']["jobs"]['ComputedFields']> }; Returns: boolean
+                           },
+"is_unpaid":
+{ Args: { "problem": string }; Returns: boolean
                            },
 "list_page_images":
 { Args: { "page": string }; Returns: {
@@ -410,11 +436,14 @@ isOneToOne: false
                            },
 "list_public_jobs":
 { Args: { "after_job"?: string,"page": string }; Returns: {
-              "category": Database["public"]['Enums']["problem_category"],"id": string,"reward_usd": number,"summary": string,"title": string
+              "category": Database["public"]['Enums']["problem_category"],"id": string,"priority": Database["public"]['Enums']["ticket_priority"],"reward_usd": number,"summary": string,"ticket_number": number,"title": string,"type": Database["public"]['Enums']["ticket_type"]
             }[]
                            },
 "lock_rate_limit":
 { Args: { "account": string,"action": string }; Returns: undefined
+                           },
+"new_ticket_number":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "pick_developer":
 { Args: { "target_developer": string,"target_problem": string }; Returns: {
@@ -452,7 +481,7 @@ isOneToOne: false
                            },
 "read_public_job":
 { Args: { "job": string }; Returns: {
-              "category": Database["public"]['Enums']["problem_category"],"description": string,"display_name": string,"done_when": string,"id": string,"page_id": string,"reward_usd": number,"title": string
+              "category": Database["public"]['Enums']["problem_category"],"description": string,"display_name": string,"done_when": string,"expected_result": string,"id": string,"link_url": string,"page_id": string,"priority": Database["public"]['Enums']["ticket_priority"],"reward_usd": number,"steps_to_reproduce": string,"technology": string,"ticket_number": number,"title": string,"type": Database["public"]['Enums']["ticket_type"]
             }[]
                            },
 "read_public_page":
@@ -531,7 +560,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "account_role": "business"|"developer","image_kind": "logo"|"photo","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other","trade": "food"|"shop"|"beauty"|"repair"|"home-services"|"health"|"education"|"events"|"websites"|"automation"|"data"|"mobile-apps"|"integrations"|"design"|"other"
+            "account_role": "business"|"developer","image_kind": "logo"|"photo","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other","ticket_priority": "low"|"normal"|"high","ticket_type": "bug"|"new-feature"|"change"|"task","trade": "food"|"shop"|"beauty"|"repair"|"home-services"|"health"|"education"|"events"|"websites"|"automation"|"data"|"mobile-apps"|"integrations"|"design"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -647,7 +676,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["business", "developer"],"image_kind": ["logo", "photo"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"],"trade": ["food", "shop", "beauty", "repair", "home-services", "health", "education", "events", "websites", "automation", "data", "mobile-apps", "integrations", "design", "other"]
+            "account_role": ["business", "developer"],"image_kind": ["logo", "photo"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"],"ticket_priority": ["low", "normal", "high"],"ticket_type": ["bug", "new-feature", "change", "task"],"trade": ["food", "shop", "beauty", "repair", "home-services", "health", "education", "events", "websites", "automation", "data", "mobile-apps", "integrations", "design", "other"]
           }
         }
 } as const

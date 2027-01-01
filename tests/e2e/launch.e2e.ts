@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { z } from "zod";
 import {
+  fillTicket,
   fitsViewport,
   heading,
   newPerson,
@@ -78,7 +79,7 @@ launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
 
   await page.goto("/problems/new");
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Description").fill("This is a test of the site.");
+  await fillTicket(page, "This is a test of the site.");
   await page.getByLabel("Done when").fill("The test ends.");
   await page.getByLabel("Reward in US dollars").fill("1");
   await page.getByLabel("Category").selectOption("other");

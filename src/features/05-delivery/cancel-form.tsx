@@ -11,10 +11,16 @@ const initial: ActionState<CancelJobError> = { status: "idle" };
 export function CancelJobForm({
   jobId,
   recorded,
+  unpaid,
 }: {
   readonly jobId: string;
   readonly recorded: boolean;
+  readonly unpaid: boolean;
 }) {
+  const reopens = unpaid
+    ? "The problem opens again only if you are still an approved professor."
+    : "This reopens the problem.";
+  const next = unpaid ? "" : " Then you can pick an applicant again.";
   const [state, action, pending] = useActionState(
     cancelJobAction.bind(null, jobId),
     initial,
@@ -31,11 +37,11 @@ export function CancelJobForm({
       <ConfirmButton
         label="Cancel job"
         dismissLabel="Keep the job"
-        question={
+        question={`This ends the job permanently. ${reopens}${
           recorded
-            ? "This ends the job permanently and reopens the problem. Your profile will show this: cancelled after submitted work, with no resubmission after a change request."
-            : "This ends the job permanently and reopens the problem. Then you can pick an applicant again."
-        }
+            ? " Your profile will show this: cancelled after submitted work, with no resubmission after a change request."
+            : next
+        }`}
         confirmLabel="Confirm cancellation"
         pending={pending}
       />

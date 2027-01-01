@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import {
+  fillTicket,
   fitsViewport,
   heading,
   newPerson,
@@ -18,7 +19,7 @@ function newTitle(): string {
 async function post(page: Page, title: string, category: string) {
   await page.goto("/problems/new");
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Description").fill("The total is wrong.");
+  await fillTicket(page, "The total is wrong.");
   await page.getByLabel("Done when").fill("The total is right.");
   await page.getByLabel("Reward in US dollars").fill("150");
   await page.getByLabel("Category").selectOption(category);
@@ -109,7 +110,7 @@ test("a developer filters open problems and applies once", { tag: "@desktop" }, 
     await expect(page.getByRole("link", { name: unwanted })).toBeVisible();
     await page.getByLabel("Category").selectOption("data");
     await page.getByRole("button", { name: "Apply filters" }).click();
-    await expect(page).toHaveURL("/problems?category=data");
+    await expect(page).toHaveURL("/problems?category=data&type=");
     await expect(page.getByRole("link", { name: unwanted })).toHaveCount(0);
     await fitsViewport(page);
     await page.getByRole("link", { name: wanted }).click();

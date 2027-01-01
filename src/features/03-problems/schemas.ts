@@ -8,13 +8,22 @@ import {
   hiddenCharacterRule,
   withoutJoiners,
 } from "../02-profiles/characters";
+import { httpsLink } from "../02-profiles/schemas";
 
 export const problemCategories = Constants.public.Enums.problem_category;
+
+export const ticketTypes = Constants.public.Enums.ticket_type;
+
+export const ticketPriorities = Constants.public.Enums.ticket_priority;
 
 export const problemLimits = {
   title: 120,
   description: 4000,
   doneWhen: 1000,
+  expectedResult: 2000,
+  stepsToReproduce: 2000,
+  technology: 200,
+  link: 500,
   minRewardUsd: 1,
   maxRewardUsd: 100_000,
 } as const;
@@ -60,13 +69,47 @@ const reward = z
 
 const category = z.enum(problemCategories, "Select a category.");
 
-export const problemInput = z.object({
+const legacyFields = {
   title: singleLine(problemLimits.title),
   description: paragraph(problemLimits.description),
   doneWhen: paragraph(problemLimits.doneWhen),
   rewardUsd: reward,
   category,
-});
+};
+
+export const legacyProblemInput = z.object(legacyFields);
+
+const blankAsNone = (schema: z.ZodType<string, string>) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || null)
+    .pipe(schema.nullable());
+
+const ticketFields = {
+  ...legacyFields,
+  rewardUsd: reward.nullable(),
+  priority: z.enum(ticketPriorities, "Select a priority."),
+  expectedResult: paragraph(problemLimits.expectedResult),
+  technology: blankAsNone(singleLine(problemLimits.technology)),
+  link: blankAsNone(httpsLink(problemLimits.link)),
+};
+
+const plainTypes = z.enum(ticketTypes).exclude(["bug"]);
+
+export const problemInput = z.discriminatedUnion(
+  "type",
+  [
+    z.object({
+      ...ticketFields,
+      type: z.literal("bug"),
+      stepsToReproduce: paragraph(problemLimits.stepsToReproduce),
+    }),
+    z.object({ ...ticketFields, type: plainTypes }),
+  ],
+  "Select a type.",
+);
 
 export const problemIdInput = z.uuid();
 
@@ -75,6 +118,12 @@ export const ownProblemsInput = z.object({ after: pageCursor });
 export const browseInput = z.object({
   category: z
     .union([z.literal("").transform(() => undefined), category])
+    .optional(),
+  type: z
+    .union([
+      z.literal("").transform(() => undefined),
+      z.enum(ticketTypes, "Select a type."),
+    ])
     .optional(),
   after: pageCursor,
 });

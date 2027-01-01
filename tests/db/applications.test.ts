@@ -29,6 +29,9 @@ beforeAll(async () => {
 
 async function post(): Promise<string> {
   const made = await createProblemWith(business.client, {
+    type: "task",
+    priority: "normal",
+    expectedResult: "It works.",
     title: "Fix checkout",
     description: "Broken.",
     doneWhen: "Works.",

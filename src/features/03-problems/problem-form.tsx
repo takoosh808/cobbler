@@ -2,9 +2,11 @@
 
 import type { Route } from "next";
 import Link from "next/link";
+import { useState } from "react";
 import {
   Button,
   Card,
+  CheckboxField,
   FormError,
   SelectField,
   TextAreaField,
@@ -27,10 +29,12 @@ const formMessages: Readonly<
   forbidden: "Only vendor accounts can post problems.",
   "not-found": "We could not find that problem in your problems.",
   "problem-closed": "This problem is closed. You cannot edit it.",
+  "not-professor":
+    "Only an approved professor can post a job with no pay.",
   "rate-limited":
     "You posted the maximum number of problems for 24 hours. Try again later.",
   "terms-locked":
-    "A developer applied, so you cannot change the reward or \"Done when\". Restore them, then save.",
+    "A developer applied, so you cannot change the reward, \"Expected result\" or \"Done when\". Restore them, then save.",
   unavailable: "We could not save the problem. Wait a moment, then try again.",
 };
 
@@ -38,8 +42,16 @@ export interface ProblemFormValues {
   readonly title: string;
   readonly description: string;
   readonly doneWhen: string;
-  readonly rewardUsd: number;
+  readonly rewardUsd: number | null;
   readonly category: string;
+  readonly ticket: {
+    readonly type: string;
+    readonly priority: string;
+    readonly expectedResult: string;
+    readonly stepsToReproduce?: string;
+    readonly technology: string | null;
+    readonly link: string | null;
+  } | null;
 }
 
 export function ProblemForm<Path extends string>({
@@ -49,6 +61,9 @@ export function ProblemForm<Path extends string>({
   values,
   termsLocked = false,
   categories,
+  types,
+  priorities,
+  canBeUnpaid = false,
   limits,
   backHref,
   backLabel,
@@ -59,6 +74,9 @@ export function ProblemForm<Path extends string>({
   readonly values?: ProblemFormValues;
   readonly termsLocked?: boolean;
   readonly categories: readonly SelectOption[];
+  readonly types: readonly SelectOption[];
+  readonly priorities: readonly SelectOption[];
+  readonly canBeUnpaid?: boolean;
   readonly limits: typeof problemLimits;
   readonly backHref: Route<Path>;
   readonly backLabel: string;
@@ -68,8 +86,18 @@ export function ProblemForm<Path extends string>({
     { status: "idle" },
   );
   const error = state.status === "failed" ? state.error : undefined;
+  const ticketForm = values === undefined || values.ticket !== null;
+  const ticket = values?.ticket;
+  const [type, setType] = useState(ticket?.type ?? "");
+  const [unpaid, setUnpaid] = useState(values?.rewardUsd === null);
   const fieldMessages: Readonly<Record<ProblemField, string>> = {
     title: `Enter a title of ${String(limits.title)} visible characters or less, on one line. ${hiddenCharacterRule}`,
+    type: "Select a type.",
+    priority: "Select a priority.",
+    expectedResult: `Tell what must happen. Use ${String(limits.expectedResult)} visible characters or less. ${hiddenCharacterRule}`,
+    stepsToReproduce: `Tell the steps that show the bug. Use ${String(limits.stepsToReproduce)} visible characters or less. ${hiddenCharacterRule}`,
+    technology: `Use ${String(limits.technology)} visible characters or less, on one line. ${hiddenCharacterRule}`,
+    link: `Enter one link that starts with https://. Use ${String(limits.link)} characters or less.`,
     description: `Describe the problem. Use ${String(limits.description)} visible characters or less. ${hiddenCharacterRule}`,
     doneWhen: `Tell when the work is done. Use ${String(limits.doneWhen)} visible characters or less. ${hiddenCharacterRule}`,
     rewardUsd: `Enter a whole number of dollars from ${String(limits.minRewardUsd)} to ${String(limits.maxRewardUsd)}.`,
@@ -95,15 +123,67 @@ export function ProblemForm<Path extends string>({
           errors={errorsFor("title")}
           required
         />
+        {ticketForm ? (
+          <>
+            <SelectField
+              name="type"
+              label="Type"
+              options={types}
+              placeholder="Select a type"
+              defaultValue={ticket?.type}
+              onChange={(event) => {
+                setType(event.target.value);
+              }}
+              errors={errorsFor("type")}
+              required
+            />
+            <SelectField
+              name="priority"
+              label="Priority"
+              options={priorities}
+              placeholder="Select a priority"
+              defaultValue={ticket?.priority}
+              errors={errorsFor("priority")}
+              required
+            />
+          </>
+        ) : null}
         <TextAreaField
           name="description"
-          label="Description"
-          hint="Tell what is wrong and what a developer must know."
+          label={ticketForm ? "Current result" : "Description"}
+          hint={
+            ticketForm
+              ? "Tell what happens now and what a developer must know."
+              : "Tell what is wrong and what a developer must know."
+          }
           defaultValue={values?.description}
           maxLength={limits.description}
           errors={errorsFor("description")}
           required
         />
+        {type === "bug" ? (
+          <TextAreaField
+            name="stepsToReproduce"
+            label="Steps to reproduce"
+            hint="Tell the steps that show the bug."
+            defaultValue={ticket?.stepsToReproduce}
+            maxLength={limits.stepsToReproduce}
+            errors={errorsFor("stepsToReproduce")}
+            required
+          />
+        ) : null}
+        {ticketForm ? (
+          <TextAreaField
+            name="expectedResult"
+            label="Expected result"
+            hint={`Tell what must happen instead. ${termsHint}`}
+            readOnly={termsLocked}
+            defaultValue={ticket?.expectedResult}
+            maxLength={limits.expectedResult}
+            errors={errorsFor("expectedResult")}
+            required
+          />
+        ) : null}
         <TextAreaField
           name="doneWhen"
           label="Done when"
@@ -114,20 +194,59 @@ export function ProblemForm<Path extends string>({
           errors={errorsFor("doneWhen")}
           required
         />
-        <TextField
-          name="rewardUsd"
-          label="Reward in US dollars"
-          hint={termsHint}
-          readOnly={termsLocked}
-          type="number"
-          inputMode="numeric"
-          min={limits.minRewardUsd}
-          max={limits.maxRewardUsd}
-          step={1}
-          defaultValue={values?.rewardUsd}
-          errors={errorsFor("rewardUsd")}
-          required
-        />
+        {ticketForm ? (
+          <>
+            <TextField
+              name="technology"
+              label="Technology used (optional)"
+              defaultValue={ticket?.technology ?? ""}
+              maxLength={limits.technology}
+              errors={errorsFor("technology")}
+            />
+            <TextField
+              name="link"
+              label="Link (optional)"
+              hint="One link that starts with https://"
+              type="url"
+              defaultValue={ticket?.link ?? ""}
+              maxLength={limits.link}
+              errors={errorsFor("link")}
+            />
+          </>
+        ) : null}
+        {canBeUnpaid && ticketForm && !termsLocked ? (
+          <CheckboxField
+            name="unpaid"
+            label="No pay: unpaid, for experience"
+            defaultChecked={unpaid}
+            onChange={(event) => {
+              setUnpaid(event.target.checked);
+            }}
+          />
+        ) : null}
+        {unpaid ? (
+          termsLocked ? (
+            <>
+              <input type="hidden" name="unpaid" value="on" />
+              <p>Unpaid, for experience. Locked, because a developer applied.</p>
+            </>
+          ) : null
+        ) : (
+          <TextField
+            name="rewardUsd"
+            label="Reward in US dollars"
+            hint={termsHint}
+            readOnly={termsLocked}
+            type="number"
+            inputMode="numeric"
+            min={limits.minRewardUsd}
+            max={limits.maxRewardUsd}
+            step={1}
+            defaultValue={values?.rewardUsd ?? undefined}
+            errors={errorsFor("rewardUsd")}
+            required
+          />
+        )}
         <SelectField
           name="category"
           label="Category"

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Card, RewardBadge, StatusBadge } from "../../shared/ui";
-import { categoryNames, formatDate, formatReward } from "./format";
+import { formatDate, formatReward, ticketLabel } from "./format";
 import type { Problem } from "./problems";
+import { TicketFields } from "./ticket-fields";
 
 export function ProblemDetails({ problem }: { readonly problem: Problem }) {
   return (
@@ -20,20 +21,18 @@ export function ProblemDetails({ problem }: { readonly problem: Problem }) {
         />
       </p>
       <p className="meta">
-        Posted by{" "}
+        {ticketLabel(problem.ticketNumber)} · Posted by{" "}
         <Link href={`/profiles/${problem.businessId.value}`}>
           {problem.businessName}
         </Link>{" "}
         on {formatDate(problem.postedAt)}
       </p>
-      <dl className="details">
-        <dt>Category</dt>
-        <dd>{categoryNames[problem.category]}</dd>
-        <dt>Description</dt>
-        <dd>{problem.description}</dd>
-        <dt>Done when</dt>
-        <dd>{problem.doneWhen}</dd>
-      </dl>
+      <TicketFields
+        category={problem.category}
+        description={problem.description}
+        doneWhen={problem.doneWhen}
+        ticket={problem.ticket}
+      />
     </Card>
   );
 }

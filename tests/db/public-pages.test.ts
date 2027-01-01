@@ -83,7 +83,16 @@ describe("a page that is off", () => {
     ]);
     const jobs = await visitor().rpc("list_public_jobs", { page: pageId });
     expect(Object.keys(jobs.data?.[0] ?? {}).sort()).toEqual(
-      ["category", "id", "reward_usd", "summary", "title"],
+      [
+        "category",
+        "id",
+        "priority",
+        "reward_usd",
+        "summary",
+        "ticket_number",
+        "title",
+        "type",
+      ],
     );
     const job = await visitor().rpc("read_public_job", { job: problem });
     expect(Object.keys(job.data?.[0] ?? {}).sort()).toEqual([
@@ -91,10 +100,17 @@ describe("a page that is off", () => {
       "description",
       "display_name",
       "done_when",
+      "expected_result",
       "id",
+      "link_url",
       "page_id",
+      "priority",
       "reward_usd",
+      "steps_to_reproduce",
+      "technology",
+      "ticket_number",
       "title",
+      "type",
     ]);
     expect(await setPageVisibilityWith(business.client, false)).toEqual(done);
     expect(await readPublicPageWith(visitor(), pageId)).toEqual(

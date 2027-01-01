@@ -12,6 +12,16 @@ import { Constants } from "../../shared/database.types";
 import type { Client } from "../../shared/supabase/client";
 import { pageSize } from "../../shared/page";
 import {
+  ticketRow,
+  toTicket,
+  type Ticket,
+  type TicketHeading,
+} from "../03-problems/problems";
+import {
+  ticketPriorities,
+  ticketTypes,
+} from "../03-problems/schemas";
+import {
   jobCursorInput,
   publicIdInput,
   tradeInput,
@@ -43,9 +53,11 @@ export type PublicPage = PageContent & { readonly displayName: string };
 
 export interface PublicJobSummary {
   readonly id: Id<"problem">;
+  readonly ticketNumber: number;
+  readonly heading: TicketHeading | null;
   readonly title: string;
   readonly summary: string;
-  readonly rewardUsd: number;
+  readonly rewardUsd: number | null;
   readonly category: (typeof Constants.public.Enums.problem_category)[number];
 }
 
@@ -53,10 +65,12 @@ export interface PublicJob {
   readonly id: Id<"problem">;
   readonly pageId: Id<"public-page">;
   readonly displayName: string;
+  readonly ticketNumber: number;
+  readonly ticket: Ticket | null;
   readonly title: string;
   readonly description: string;
   readonly doneWhen: string;
-  readonly rewardUsd: number;
+  readonly rewardUsd: number | null;
   readonly category: PublicJobSummary["category"];
 }
 
@@ -111,22 +125,28 @@ const nameRow = z.looseObject({ display_name: z.string() });
 
 const summaryRow = z.object({
   id: z.uuid(),
+  ticket_number: z.int(),
+  type: z.enum(ticketTypes).nullable(),
+  priority: z.enum(ticketPriorities).nullable(),
   title: z.string(),
   summary: z.string(),
-  reward_usd: z.number(),
+  reward_usd: z.number().nullable(),
   category,
 });
 
-const jobRow = z.object({
+const jobRow = z
+  .object({
   id: z.uuid(),
   page_id: z.uuid(),
   display_name: z.string(),
   title: z.string(),
   description: z.string(),
   done_when: z.string(),
-  reward_usd: z.number(),
-  category,
-});
+  reward_usd: z.number().nullable(),
+    category,
+    ticket_number: z.int(),
+  })
+  .and(ticketRow);
 
 export async function readPublicPageWith(
   client: Client,
@@ -179,6 +199,11 @@ export async function listPublicJobsWith(
   return succeed({
     items: shown.map((row) => ({
       id: { kind: "problem", value: row.id },
+      ticketNumber: row.ticket_number,
+      heading:
+        row.type === null || row.priority === null
+          ? null
+          : { type: row.type, priority: row.priority },
       title: row.title,
       summary: row.summary,
       rewardUsd: row.reward_usd,
@@ -209,6 +234,8 @@ export async function readPublicJobWith(
         id: { kind: "problem", value: row.id },
         pageId: { kind: "public-page", value: row.page_id },
         displayName: row.display_name,
+        ticketNumber: row.ticket_number,
+        ticket: toTicket(row),
         title: row.title,
         description: row.description,
         doneWhen: row.done_when,

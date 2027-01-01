@@ -15,11 +15,23 @@ const sections: readonly PolicySection[] = [
   {
     heading: "Problems and jobs",
     items: [
-      "A vendor posts a problem with a reward and a \"done when\" statement. Developers apply. The vendor picks one developer.",
-      "After a developer applies, the vendor cannot change the reward or the \"done when\" statement. The vendor can change the title, description and category while the problem is open.",
+      "A vendor posts a problem with a reward, or with no pay for an approved professor, and a \"done when\" statement. Developers apply. The vendor picks one developer.",
+      "A problem is a work ticket. It has a number, a type, a priority, the current result, the expected result and \"done when\". A bug also has steps to reproduce it.",
+      "After a developer applies, the vendor cannot change the reward, the \"done when\" statement or the expected result. The vendor can change the other fields while the problem is open.",
       "You cannot edit or remove an application.",
       "The developer sends a link and notes. The vendor accepts the work or asks for changes.",
       "The site does not check the work.",
+    ],
+  },
+  {
+    heading: "Unpaid projects",
+    items: [
+      "Unpaid projects are for learning. They show as \"Unpaid, for experience\".",
+      "Developers must be 18 or older.",
+      "A vendor can ask to be a professor. Only the site owner can approve or remove a professor. The site owner does this by hand.",
+      "Only an approved professor can post a job with no pay. It has no payment step. The job completes when the professor accepts the work.",
+      "If the professor does not review submitted work in 14 days, the job completes.",
+      "If the site owner removes a professor, the open unpaid jobs of that account close. Jobs that already have a developer continue.",
     ],
   },
   {
@@ -36,6 +48,7 @@ const sections: readonly PolicySection[] = [
   {
     heading: "Payment",
     items: [
+      "These rules apply to jobs with a reward.",
       "The site does not receive, hold or send money.",
       "The vendor pays the developer outside this site.",
       "The vendor and the developer each confirm the payment on the site. The site does not check that money moved.",

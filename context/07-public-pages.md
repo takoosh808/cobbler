@@ -13,8 +13,8 @@ An open job is an open problem of a vendor whose page is on. It includes problem
 | Function | Columns |
 |---|---|
 | `read_public_page` | page id, display name, kind, trade, story, goods, address, opening hours, about, start price |
-| `list_public_jobs` (21 rows at most) | problem id, title, first 201 characters of the description, reward, category |
-| `read_public_job` | problem id, page id, display name, title, description, "done when", reward, category |
+| `list_public_jobs` (21 rows at most) | problem id, ticket number, title, first 201 characters of the description, reward, category, type, priority |
+| `read_public_job` | problem id, page id, display name, ticket number, title, description, "done when", reward, category, type, priority, expected result, steps to reproduce, technology, link |
 
 The page id is random and is not the account id. No function lists pages. The cursor of the job list is a problem id, so it does not show how many problems the site has. Do not give `anon` a new grant without a change to the privacy page and to `tests/db/public-pages.test.ts`.
 
