@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "applications": {
+            "account_trades": {
+                  Row: {
+                    "account_id": string,"trade": Database["public"]['Enums']["trade"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id"?: string,"trade": Database["public"]['Enums']["trade"]
+                  }
+                  Update: {
+                    "account_id"?: string,"trade"?: Database["public"]['Enums']["trade"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_trades_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"applications": {
                   Row: {
                     "created_at": string,"developer_id": string,"message": string,"ordinal": number,"problem_id": string,"terms_version": number
                   }

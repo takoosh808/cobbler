@@ -45,7 +45,9 @@ test("public pages open to visitors only while their owner has them on", { tag: 
   healthy(visitor);
   const vendor = newPerson("business");
   const title = `Fix till ${crypto.randomUUID().slice(0, 8)}`;
-  await register(page, vendor);
+  await register(page, vendor, "food");
+  await page.goto("/profile/public-page");
+  await expect(page.getByLabel("Trade")).toHaveValue("food");
   await page.goto("/problems/new");
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Description").fill("The total is wrong.");

@@ -15,6 +15,7 @@ const sections: readonly PolicySection[] = [
     heading: "Data that you add",
     items: [
       "Your account type, display name, bio and website.",
+      "The business type or type of work that you select at account setup. Only you can read it.",
       "Public page of a vendor: trade, story, goods, address and opening hours.",
       "Public page of a developer: trade, about text and start price.",
       "If your public page is on or off.",

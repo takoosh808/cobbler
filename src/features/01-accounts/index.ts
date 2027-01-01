@@ -19,6 +19,7 @@ export {
   completeAccount,
   completePasswordReset,
   getCurrentAccount,
+  readTrade,
   requestPasswordReset,
   resendConfirmation,
   signIn,

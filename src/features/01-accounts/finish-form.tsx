@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { tradeNames, tradesByRole } from "../../shared/trades";
 import {
   Button,
   Card,
@@ -39,6 +41,7 @@ export function FinishAccountForm() {
     status: "idle",
   });
   const error = state.status === "failed" ? state.error : undefined;
+  const [role, setRole] = useState<Role>();
   const errorsFor = (field: keyof typeof fieldMessages) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
@@ -56,6 +59,13 @@ export function FinishAccountForm() {
         <SelectField
           name="role"
           label="My account type"
+          hint="You cannot change this later."
+          onChange={(event) => {
+            const { value } = event.target;
+            setRole(
+              value === "business" || value === "developer" ? value : undefined,
+            );
+          }}
           placeholder="Select one"
           options={[
             { value: "business", label: roleLabels.business },
@@ -64,6 +74,19 @@ export function FinishAccountForm() {
           errors={errorsFor("role")}
           required
         />
+        {role === undefined ? null : (
+          <SelectField
+            key={role}
+            name="trade"
+            label={role === "business" ? "Business type" : "What you do"}
+            hint="You can skip this. Only you can see it."
+            placeholder="Skip for now"
+            options={tradesByRole[role].map((value) => ({
+              value,
+              label: tradeNames[value],
+            }))}
+          />
+        )}
         <TextField
           name="displayName"
           label="Display name"

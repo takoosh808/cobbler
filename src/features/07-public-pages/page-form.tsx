@@ -30,11 +30,13 @@ export function PageForm({
   page,
   trades,
   limits,
+  defaultTrade,
 }: {
   readonly role: "business" | "developer";
   readonly page: OwnPage | null;
   readonly trades: readonly SelectOption[];
   readonly limits: typeof pageLimits;
+  readonly defaultTrade?: string | undefined;
 }) {
   const { state, pending, form } = useFormAction(savePageAction, {
     status: "idle",
@@ -76,7 +78,7 @@ export function PageForm({
           label="Trade"
           options={trades}
           placeholder="Select a trade"
-          defaultValue={page?.trade ?? ""}
+          defaultValue={page?.trade ?? defaultTrade ?? ""}
           errors={failed("trade") ? ["Select a trade."] : undefined}
           required
         />
