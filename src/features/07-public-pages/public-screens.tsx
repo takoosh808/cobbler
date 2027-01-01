@@ -11,7 +11,13 @@ import {
   RewardBadge,
 } from "../../shared/ui";
 import { getViewer, SiteShell } from "../01-accounts";
-import { categoryNames, formatReward } from "../03-problems/format";
+import {
+  categoryNames,
+  formatReward,
+  headingNames,
+  ticketLabel,
+} from "../03-problems/format";
+import { TicketFields } from "../03-problems/ticket-fields";
 import { PageNotice } from "../03-problems/page-notice";
 import { ReportSection } from "../06-moderation";
 import {
@@ -81,7 +87,7 @@ export async function publicJobMetadata({
   return {
     title: `${job.title} | vend/r`,
     description: metaDescription(
-      `${formatReward(job.rewardUsd)} job from ${job.displayName}. ${job.description}`,
+      `Job from ${job.displayName}. ${formatReward(job.rewardUsd)}. ${job.description}`,
     ),
   };
 }
@@ -185,7 +191,11 @@ async function OpenJobs({
               reward={formatReward(job.rewardUsd)}
               status={{ tone: "open", label: "Open" }}
               summary={job.summary}
-              meta={categoryNames[job.category]}
+              meta={[
+                ticketLabel(job.ticketNumber),
+                ...headingNames(job.heading),
+                categoryNames[job.category],
+              ].join(" · ")}
             />
           ))}
         </ProblemList>
@@ -292,17 +302,15 @@ export async function PublicJobScreen({
           <RewardBadge reward={formatReward(job.rewardUsd)} />
         </p>
         <p className="meta">
-          Posted by{" "}
+          {ticketLabel(job.ticketNumber)} · Posted by{" "}
           <Link href={`/neighbors/${job.pageId.value}`}>{job.displayName}</Link>
         </p>
-        <dl className="details">
-          <dt>Category</dt>
-          <dd>{categoryNames[job.category]}</dd>
-          <dt>Description</dt>
-          <dd>{job.description}</dd>
-          <dt>Done when</dt>
-          <dd>{job.doneWhen}</dd>
-        </dl>
+        <TicketFields
+          category={job.category}
+          description={job.description}
+          doneWhen={job.doneWhen}
+          ticket={job.ticket}
+        />
         <NextStep job={job} />
       </Card>
       {reportable ? (

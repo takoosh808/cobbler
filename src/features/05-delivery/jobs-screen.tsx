@@ -9,7 +9,12 @@ import {
   ProblemList,
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
-import { formatDate, formatReward, PageNotice } from "../03-problems";
+import {
+  formatDate,
+  formatReward,
+  PageNotice,
+  ticketLabel,
+} from "../03-problems";
 import type { ListJobsError } from "./jobs";
 import { listOwnJobs } from "./server";
 import { jobBadges } from "./status-badge";
@@ -92,11 +97,12 @@ export async function JobsScreen({
               title={job.title}
               reward={formatReward(job.rewardUsd)}
               status={jobBadges[job.status.state]}
-              meta={`${business ? job.developerName : job.businessName} · Picked ${formatDate(job.pickedAt)}`}
+              meta={`${ticketLabel(job.ticketNumber)} · ${business ? job.developerName : job.businessName} · Picked ${formatDate(job.pickedAt)}`}
               progress={
                 job.status.state === "cancelled" ? undefined : (
                   <JobProgress
                     state={job.status.state}
+                    unpaid={job.rewardUsd === null}
                     paymentConfirmed={
                       job.status.state === "completed" &&
                       job.status.paymentConfirmedBy === "both"

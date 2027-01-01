@@ -13,7 +13,7 @@ const formMessages: Readonly<Record<ApplyError["code"], string>> = {
   "not-found": "This problem does not exist now.",
   "problem-closed": "This problem accepts no new applications.",
   "terms-changed":
-    "The reward or \"Done when\" changed while you wrote. Read them above, then send again.",
+    "The reward, \"Expected result\" or \"Done when\" changed while you wrote. Read them above, then send again.",
   "already-applied":
     "You applied to this problem before. Reload the page to see your application.",
   "rate-limited":

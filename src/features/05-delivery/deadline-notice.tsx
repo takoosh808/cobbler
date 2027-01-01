@@ -10,6 +10,7 @@ const moment = new Intl.DateTimeFormat("en-US", {
 function describeDeadline({
   status,
   businessName,
+  rewardUsd,
 }: Job): string | null {
   switch (status.state) {
     case "picked":
@@ -27,7 +28,7 @@ function describeDeadline({
         return `The deadline was ${at}. The system updates this job in a few minutes. Reload the page.`;
       }
       return status.state === "submitted"
-        ? `${businessName} must review the work before ${at}. After that, the system accepts the work automatically.`
+        ? `${businessName} must review the work before ${at}. After that, the system ${rewardUsd === null ? "completes the job" : "accepts the work"} automatically.`
         : `The vendor and the developer must confirm payment before ${at}. After that, the job completes as delivered, payment unconfirmed.`;
     }
     case "completed":

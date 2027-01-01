@@ -28,7 +28,7 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 
 `AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width.
 
-`JobProgress` shows the steps as ink marks on a brush line, with a lantern at the current step. Each step names an action that comes next, so a current step is not done. The payment step of a completed job is done only if both persons confirmed. The job list and the job page use it. A cancelled job has no steps.
+`JobProgress` shows the steps as ink marks on a brush line, with a lantern at the current step. Each step names an action that comes next, so a current step is not done. The payment step of a completed job is done only if both persons confirmed. The job list and the job page use it. A cancelled job has no steps. A job with no pay has no payment step (`unpaid`).
 
 `ConfirmButton` is a disclosure that needs no script. It shows a destructive submit button. Put it inside the form that it submits.
 

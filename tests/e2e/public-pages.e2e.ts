@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import {
+  fillTicket,
   fitsViewport,
   heading,
   newPerson,
@@ -50,7 +51,7 @@ test("public pages open to visitors only while their owner has them on", { tag: 
   await expect(page.getByLabel("Trade")).toHaveValue("food");
   await page.goto("/problems/new");
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Description").fill("The total is wrong.");
+  await fillTicket(page, "The total is wrong.");
   await page.getByLabel("Done when").fill("The total is right.");
   await page.getByLabel("Reward in US dollars").fill("75");
   await page.getByLabel("Category").selectOption("other");

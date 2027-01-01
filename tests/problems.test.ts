@@ -6,6 +6,11 @@ import {
 import { joinedText, strayJoiners } from "./fixtures";
 
 const input = {
+  type: "task",
+  priority: "normal",
+  expectedResult: "It works.",
+  technology: " ",
+  link: "",
   title: " Fix checkout ",
   description: "One.\r\nTwo.",
   doneWhen: "Works.",
@@ -19,6 +24,8 @@ describe("problem input", () => {
       title: "Fix checkout",
       description: "One.\nTwo.",
       rewardUsd: 100_000,
+      technology: null,
+      link: null,
     });
   });
 
@@ -28,6 +35,10 @@ describe("problem input", () => {
     { doneWhen: "a\u202eb" },
     { rewardUsd: "1.5" },
     { rewardUsd: 0 },
+    { type: "bug" },
+    { priority: "" },
+    { expectedResult: "" },
+    { link: "http://example.com" },
     { category: "" },
   ])("is refused with %o", (change) => {
     expect(problemInput.safeParse({ ...input, ...change }).success).toBe(false);

@@ -19,13 +19,35 @@ import { signedInId } from "../../shared/supabase/signed-in";
 import type { FindUserId } from "../../shared/supabase/user";
 import {
   browseInput,
+  legacyProblemInput,
   ownProblemsInput,
   problemCategories,
   problemIdInput,
   problemInput,
+  ticketPriorities,
+  ticketTypes,
 } from "./schemas";
 
 export type ProblemCategory = Database["public"]["Enums"]["problem_category"];
+
+export type TicketType = Database["public"]["Enums"]["ticket_type"];
+
+export type TicketPriority = Database["public"]["Enums"]["ticket_priority"];
+
+export interface TicketHeading {
+  readonly type: TicketType;
+  readonly priority: TicketPriority;
+}
+
+export type Ticket = {
+  readonly priority: TicketPriority;
+  readonly expectedResult: string;
+  readonly technology: string | null;
+  readonly link: string | null;
+} & (
+  | { readonly type: "bug"; readonly stepsToReproduce: string }
+  | { readonly type: Exclude<TicketType, "bug"> }
+);
 
 export type ProblemState =
   | { readonly status: "open" }
@@ -39,9 +61,11 @@ export interface ProblemSummary {
   readonly id: Id<"problem">;
   readonly businessId: Id<"account">;
   readonly businessName: string;
+  readonly ticketNumber: number;
+  readonly heading: TicketHeading | null;
   readonly title: string;
   readonly summary: string;
-  readonly rewardUsd: number;
+  readonly rewardUsd: number | null;
   readonly category: ProblemCategory;
   readonly postedAt: string;
   readonly state: ProblemState;
@@ -51,9 +75,12 @@ export interface Problem extends ProblemSummary {
   readonly description: string;
   readonly doneWhen: string;
   readonly termsVersion: number;
+  readonly ticket: Ticket | null;
 }
 
-export type ProblemField = keyof z.infer<typeof problemInput>;
+export type ProblemField =
+  | keyof z.infer<typeof problemInput>
+  | "stepsToReproduce";
 export type BrowseField = keyof z.infer<typeof browseInput>;
 export type OwnProblemsField = keyof z.infer<typeof ownProblemsInput>;
 
@@ -63,6 +90,10 @@ export interface ProblemClosed {
 
 export interface TermsLocked {
   readonly code: "terms-locked";
+}
+
+export interface NotProfessor {
+  readonly code: "not-professor";
 }
 
 export type GetProblemError = Unauthenticated | NotFound | Unavailable;
@@ -81,6 +112,7 @@ export type CreateProblemError =
   | InvalidInput<ProblemField>
   | Unauthenticated
   | Forbidden
+  | NotProfessor
   | RateLimited
   | Unavailable;
 
@@ -93,14 +125,16 @@ export type CloseProblemError =
 export type UpdateProblemError =
   | InvalidInput<ProblemField>
   | TermsLocked
+  | NotProfessor
   | CloseProblemError;
 
 const sharedColumns =
-  "id, ordinal, business_id, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name)";
+  "id, ordinal, business_id, ticket_number, type, priority, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name)";
 
 const listColumns = `${sharedColumns}, summary` as const;
 
-const columns = `${sharedColumns}, summary, description, done_when, terms_version` as const;
+const columns =
+  `${sharedColumns}, summary, description, done_when, terms_version, expected_result, steps_to_reproduce, technology, link_url` as const;
 
 const summaryLength = 200;
 
@@ -108,9 +142,12 @@ const summaryRow = z.object({
   id: z.uuid(),
   ordinal: z.int(),
   business_id: z.uuid(),
+  ticket_number: z.int(),
+  type: z.enum(ticketTypes).nullable(),
+  priority: z.enum(ticketPriorities).nullable(),
   title: z.string(),
   summary: z.string(),
-  reward_usd: z.int(),
+  reward_usd: z.int().nullable(),
   category: z.enum(problemCategories),
   created_at: z.string(),
   closed_at: z.string().nullable(),
@@ -118,11 +155,46 @@ const summaryRow = z.object({
   business: z.object({ display_name: z.string() }),
 });
 
-const problemRow = summaryRow.extend({
-  description: z.string(),
-  done_when: z.string(),
-  terms_version: z.int(),
-});
+const extras = {
+  priority: z.enum(ticketPriorities),
+  expected_result: z.string(),
+  technology: z.string().nullable(),
+  link_url: z.string().nullable(),
+};
+
+export const ticketRow = z.union([
+  z.object({ type: z.null() }),
+  z.object({
+    ...extras,
+    type: z.literal("bug"),
+    steps_to_reproduce: z.string(),
+  }),
+  z.object({ ...extras, type: z.enum(ticketTypes).exclude(["bug"]) }),
+]);
+
+export function toTicket(row: z.infer<typeof ticketRow>): Ticket | null {
+  if (row.type === null) {
+    return null;
+  }
+  const shared = {
+    priority: row.priority,
+    expectedResult: row.expected_result,
+    technology: row.technology,
+    link: row.link_url,
+  };
+  return row.type === "bug"
+    ? { ...shared, type: row.type, stepsToReproduce: row.steps_to_reproduce }
+    : { ...shared, type: row.type };
+}
+
+const problemRow = summaryRow
+  .omit({ type: true, priority: true })
+  .extend({
+    description: z.string(),
+    done_when: z.string(),
+    terms_version: z.int(),
+  })
+  .and(ticketRow);
 
 function shortened(summary: string): string {
   const characters = Array.from(summary);
@@ -136,6 +208,11 @@ function toSummary(row: z.infer<typeof summaryRow>): ProblemSummary {
     id: { kind: "problem", value: row.id },
     businessId: { kind: "account", value: row.business_id },
     businessName: row.business.display_name,
+    ticketNumber: row.ticket_number,
+    heading:
+      row.type === null || row.priority === null
+        ? null
+        : { type: row.type, priority: row.priority },
     title: row.title,
     summary: shortened(row.summary),
     rewardUsd: row.reward_usd,
@@ -149,8 +226,14 @@ function toSummary(row: z.infer<typeof summaryRow>): ProblemSummary {
 }
 
 function toProblem(row: z.infer<typeof problemRow>): Problem {
+  const ticket = toTicket(row);
   return {
-    ...toSummary(row),
+    ...toSummary({
+      ...row,
+      type: ticket?.type ?? null,
+      priority: ticket?.priority ?? null,
+    }),
+    ticket,
     description: row.description,
     doneWhen: row.done_when,
     termsVersion: row.terms_version,
@@ -233,11 +316,15 @@ export async function browseProblemsWith(
       fields: z.flattenError(parsed.error).fieldErrors,
     });
   }
-  const { category, after } = parsed.data;
-  const open = newest(client, after).is("closed_at", null);
-  return manyProblems(
-    await (category ? open.eq("category_filter", category) : open),
-  );
+  const { category, type, after } = parsed.data;
+  let open = newest(client, after).is("closed_at", null);
+  if (category) {
+    open = open.eq("category_filter", category);
+  }
+  if (type) {
+    open = open.eq("type_filter", type);
+  }
+  return manyProblems(await open);
 }
 
 export async function listOwnProblemsWith(
@@ -261,13 +348,43 @@ export async function listOwnProblemsWith(
   );
 }
 
-function parseProblem(input: unknown) {
+function invalidProblem(error: z.ZodError<object>) {
+  return fail({
+    code: "invalid-input" as const,
+    fields: z.flattenError(error).fieldErrors,
+  });
+}
+
+function parseTicket(input: unknown) {
   const parsed = problemInput.safeParse(input);
   if (!parsed.success) {
-    return fail({
-      code: "invalid-input" as const,
-      fields: z.flattenError(parsed.error).fieldErrors,
-    });
+    return invalidProblem(parsed.error);
+  }
+  const { doneWhen, rewardUsd, expectedResult, link, ...rest } = parsed.data;
+  const { stepsToReproduce, type, ...fields } = {
+    stepsToReproduce: null,
+    ...rest,
+  };
+  return succeed({
+    ...fields,
+    type,
+    done_when: doneWhen,
+    reward_usd: rewardUsd,
+    expected_result: expectedResult,
+    steps_to_reproduce: stepsToReproduce,
+    link_url: link,
+  });
+}
+
+const untyped = z.object({ type: z.undefined() });
+
+function parseChange(input: unknown) {
+  if (!untyped.safeParse(input).success) {
+    return parseTicket(input);
+  }
+  const parsed = legacyProblemInput.safeParse(input);
+  if (!parsed.success) {
+    return invalidProblem(parsed.error);
   }
   const { doneWhen, rewardUsd, ...rest } = parsed.data;
   return succeed({ ...rest, done_when: doneWhen, reward_usd: rewardUsd });
@@ -277,7 +394,7 @@ export async function createProblemWith(
   client: Client,
   input: unknown,
 ): Promise<Result<Problem, CreateProblemError>> {
-  const parsed = parseProblem(input);
+  const parsed = parseTicket(input);
   if (!parsed.ok) {
     return parsed;
   }
@@ -291,7 +408,7 @@ export async function createProblemWith(
     .select(columns)
     .single();
   if (response.error?.code === "42501") {
-    return fail({ code: "forbidden" });
+    return fail(refusedInsert(parsed.value.reward_usd));
   }
   if (response.error?.code === "PT429") {
     return fail({ code: "rate-limited" });
@@ -305,11 +422,17 @@ export async function createProblemWith(
     : fail({ code: "unavailable" });
 }
 
+function refusedInsert(rewardUsd: number | null) {
+  return { code: rewardUsd === null ? "not-professor" : "forbidden" } as const;
+}
+
 async function changeOpenProblem(
   client: Client,
   problemId: unknown,
   change: Database["public"]["Tables"]["problems"]["Update"],
-): Promise<Result<Problem, CloseProblemError | TermsLocked>> {
+): Promise<
+  Result<Problem, CloseProblemError | TermsLocked | NotProfessor>
+> {
   const own = await signedInId(client);
   if (!own.ok) {
     return own;
@@ -328,6 +451,9 @@ async function changeOpenProblem(
     .maybeSingle();
   if (response.error?.code === "PT423") {
     return fail({ code: "terms-locked" });
+  }
+  if (response.error?.code === "42501" && change.reward_usd === null) {
+    return fail({ code: "not-professor" });
   }
   const changed = oneProblem(response);
   if (!changed.ok) {
@@ -351,7 +477,7 @@ export async function updateProblemWith(
   problemId: unknown,
   input: unknown,
 ): Promise<Result<Problem, UpdateProblemError>> {
-  const parsed = parseProblem(input);
+  const parsed = parseChange(input);
   return parsed.ok
     ? changeOpenProblem(client, problemId, parsed.value)
     : parsed;
@@ -368,5 +494,9 @@ export async function closeProblemWith(
     return closed;
   }
   const { error } = closed;
-  return fail(error.code === "terms-locked" ? { code: "unavailable" } : error);
+  return fail(
+    error.code === "terms-locked" || error.code === "not-professor"
+      ? { code: "unavailable" }
+      : error,
+  );
 }

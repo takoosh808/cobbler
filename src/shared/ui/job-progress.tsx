@@ -10,6 +10,7 @@ export type JobProgressState =
 export interface JobProgressProps {
   readonly state: JobProgressState;
   readonly paymentConfirmed?: boolean;
+  readonly unpaid?: boolean;
 }
 
 type Step = "pick" | "submit" | "rework" | "review" | "payment" | "finish";
@@ -59,8 +60,12 @@ const positionNames: Readonly<Record<StepPosition, string>> = {
 export function JobProgress({
   state,
   paymentConfirmed = false,
+  unpaid = false,
 }: JobProgressProps) {
-  const steps = state === "changes-requested" ? reworkSteps : usualSteps;
+  const allSteps = state === "changes-requested" ? reworkSteps : usualSteps;
+  const steps = unpaid
+    ? allSteps.filter((step) => step !== "payment")
+    : allSteps;
   const currentIndex = steps.indexOf(currentSteps[state]);
   const positionOf = (step: Step, index: number): StepPosition => {
     if (state === "completed") {

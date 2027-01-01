@@ -39,7 +39,7 @@ export type JobStatus =
       readonly state: "completed";
       readonly submission: Submission;
       readonly completedAt: string;
-      readonly paymentConfirmedBy: ConfirmedByBoth;
+      readonly paymentConfirmedBy: ConfirmedByBoth | "not-applicable";
     }
   | {
       readonly state: "cancelled";
@@ -57,8 +57,9 @@ export interface Job {
   readonly businessName: string;
   readonly developerId: Id<"account">;
   readonly developerName: string;
+  readonly ticketNumber: number;
   readonly title: string;
-  readonly rewardUsd: number;
+  readonly rewardUsd: number | null;
   readonly doneWhen: string;
   readonly pickedAt: string;
   readonly status: JobStatus;
@@ -70,9 +71,9 @@ export interface CompletedJob {
   readonly businessId: Id<"account"> | null;
   readonly businessName: string;
   readonly title: string;
-  readonly rewardUsd: number;
+  readonly rewardUsd: number | null;
   readonly completedAt: string;
-  readonly payment: "confirmed" | "unconfirmed";
+  readonly payment: "confirmed" | "unconfirmed" | "none";
 }
 
 export interface CancelledJob {
@@ -82,7 +83,7 @@ export interface CancelledJob {
 }
 
 export const jobColumns =
-  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
+  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(ticket_number, reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
   "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name, business:profiles!completed_jobs_business_id_fkey(display_name)";
@@ -100,7 +101,8 @@ const shared = z.object({
   picked_at: z.string(),
   title: z.string(),
   problem: z.object({
-    reward_usd: z.int(),
+    ticket_number: z.int(),
+    reward_usd: z.int().nullable(),
     done_when: z.string(),
   }),
   business: name,
@@ -154,7 +156,7 @@ export const completedRow = z.object({
   completed_at: z.string(),
   payment_confirmed: z.boolean(),
   title: z.string(),
-  reward_usd: z.int(),
+  reward_usd: z.int().nullable(),
   business_name: z.string(),
   business: name.nullable(),
 });
@@ -221,10 +223,12 @@ function toStatus(row: Row): JobStatus {
         submission: toSubmission(row),
         completedAt: row.completed_at,
         paymentConfirmedBy:
-          row.business_confirmed_at !== null &&
-          row.developer_confirmed_at !== null
-            ? "both"
-            : confirmedBy(row),
+          row.problem.reward_usd === null
+            ? "not-applicable"
+            : row.business_confirmed_at !== null &&
+                row.developer_confirmed_at !== null
+              ? "both"
+              : confirmedBy(row),
       };
     case "cancelled":
       return {
@@ -246,6 +250,7 @@ export function toJob(row: z.infer<typeof jobRow>): Job {
     businessName: row.business.display_name,
     developerId: { kind: "account", value: row.developer_id },
     developerName: row.developer.display_name,
+    ticketNumber: row.problem.ticket_number,
     title: row.title,
     rewardUsd: row.problem.reward_usd,
     doneWhen: row.problem.done_when,
@@ -271,7 +276,12 @@ export function toCompletedJob(
     title: row.title,
     rewardUsd: row.reward_usd,
     completedAt: row.completed_at,
-    payment: row.payment_confirmed ? "confirmed" : "unconfirmed",
+    payment:
+      row.reward_usd === null
+        ? "none"
+        : row.payment_confirmed
+          ? "confirmed"
+          : "unconfirmed",
   };
 }
 

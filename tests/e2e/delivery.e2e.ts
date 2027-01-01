@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import {
+  fillTicket,
   fitsViewport,
   heading,
   newPerson,
@@ -62,7 +63,7 @@ test("a vendor cancels a job and picks again", { tag: "@desktop" }, async ({
 
   await business.goto("/problems/new");
   await business.getByLabel("Title").fill(title);
-  await business.getByLabel("Description").fill("Bookings fail.");
+  await fillTicket(business, "Bookings fail.");
   await business.getByLabel("Done when").fill("Bookings work.");
   await business.getByLabel("Reward in US dollars").fill("150");
   await business.getByLabel("Category").selectOption("website");

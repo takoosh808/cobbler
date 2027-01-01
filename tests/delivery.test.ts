@@ -26,7 +26,7 @@ const row = {
   developer_id: "9f8d0c1e-6a53-4f1b-9d6e-0a9a4c3b2d14",
   picked_at: "2027-01-01T00:00:00Z",
   title: "Fix",
-  problem: { reward_usd: 5, done_when: "Works." },
+  problem: { ticket_number: 100001, reward_usd: 5, done_when: "Works." },
   business: person,
   developer: person,
   revision: 2,

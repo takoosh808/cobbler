@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import {
+  fillTicket,
   fitsViewport,
   heading,
   newPerson,
@@ -21,7 +22,7 @@ test("a member reports a problem and a person", { tag: "@desktop" }, async ({ pa
   await register(page, newPerson("business"));
   await page.goto("/problems/new");
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Description").fill("The total is wrong.");
+  await fillTicket(page, "The total is wrong.");
   await page.getByLabel("Done when").fill("The total is right.");
   await page.getByLabel("Reward in US dollars").fill("50");
   await page.getByLabel("Category").selectOption("other");

@@ -103,6 +103,13 @@ export function heading(page: Page, name: string) {
   return page.getByRole("heading", { level: 1, name, exact: true });
 }
 
+export async function fillTicket(page: Page, current: string): Promise<void> {
+  await page.getByLabel("Type", { exact: true }).selectOption("task");
+  await page.getByLabel("Priority").selectOption("normal");
+  await page.getByLabel("Current result").fill(current);
+  await page.getByLabel("Expected result").fill("It works.");
+}
+
 export async function fitsViewport(page: Page): Promise<void> {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
