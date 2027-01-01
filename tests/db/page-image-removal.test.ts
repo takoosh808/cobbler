@@ -78,4 +78,19 @@ describe("removing page images", () => {
       .in("path", ids.map((id) => `${id}.jpg`));
     expect(queued.data).toEqual([]);
   });
+
+  it("stops a loop of add and remove", async () => {
+    const owner = await vendorWithPage();
+    const codes: (string | undefined)[] = [];
+    for (let turn = 0; turn < 41; turn += 1) {
+      const result = await owner.add("logo");
+      codes.push(result.ok ? undefined : result.error.code);
+      const [logo] = await owner.images();
+      if (logo) {
+        await owner.client.from("page_images").delete().eq("id", logo.id);
+      }
+    }
+    expect(codes.filter((code) => code === undefined)).toHaveLength(40);
+    expect(codes.at(-1)).toBe("rate-limited");
+  });
 });

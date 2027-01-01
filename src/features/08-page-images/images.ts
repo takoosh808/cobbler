@@ -20,6 +20,7 @@ import {
 
 const bucket = "page-images";
 const duplicate = "23505";
+const tooMany = "PT429";
 
 export interface PageImage {
   readonly id: string;
@@ -38,6 +39,7 @@ export type AddImageError =
   | { readonly code: "too-large" }
   | { readonly code: "full" }
   | { readonly code: "no-page" }
+  | { readonly code: "rate-limited" }
   | Unauthenticated
   | Unavailable;
 
@@ -91,6 +93,9 @@ async function insertInFreeSlot(
     const made = newRow.safeParse(data);
     if (!error && made.success) {
       return succeed(made.data);
+    }
+    if (error?.code === tooMany) {
+      return fail({ code: "rate-limited" });
     }
     if (error?.code !== duplicate) {
       return fail({ code: "unavailable" });

@@ -72,6 +72,7 @@ const sections: readonly PolicySection[] = [
       "A developer can send 30 applications.",
       "A vendor can pick 3 times for one problem and 30 times in total.",
       "An account can send 10 reports.",
+      "A page owner can add 40 images.",
     ],
   },
   {

@@ -137,6 +137,26 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"image_uploads": {
+                  Row: {
+                    "account_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "image_uploads_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"jobs": {
                   Row: {
                     "business_confirmed_at": string | null,"business_id": string,"cancelled_at": string | null,"completed_at": string | null,"deadline_at": string | null,"developer_confirmed_at": string | null,"developer_id": string,"feedback": string | null,"id": string,"ordinal": number,"picked_at": string,"problem_id": string,"revision": number,"state": Database["public"]['Enums']["job_state"],"submission_link": string | null,"submission_notes": string | null,"title": string,"is_overdue": boolean | null

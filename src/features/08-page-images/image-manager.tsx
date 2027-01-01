@@ -27,6 +27,8 @@ const messages: Readonly<
   "too-large": "This image is too large. Select a smaller image.",
   full: "You have the maximum number of images. Remove one first.",
   "no-page": "Save your page before you add images.",
+  "rate-limited":
+    "You added too many images today. Wait until tomorrow, then try again.",
   unauthenticated: "You are signed out. Sign in, then try again.",
   unavailable: "We could not add the image. Wait a moment, then try again.",
 };
@@ -159,9 +161,18 @@ export function ImageManager({
         return (
           <section key={kind} className="images">
             <h3>{kind === "logo" ? "Logo" : "Photos"}</h3>
-            {shown.length === 0 ? (
-              <p>{kind === "logo" ? "No logo." : "No photos."}</p>
-            ) : (
+            <div role="status">
+              <p>
+                {shown.length === 0
+                  ? kind === "logo"
+                    ? "No logo."
+                    : "No photos."
+                  : kind === "logo"
+                    ? "1 logo."
+                    : `Photos: ${String(shown.length)}.`}
+              </p>
+            </div>
+            {shown.length === 0 ? null : (
               <ul className="photos">
                 {shown.map((image, index) => {
                   const label =

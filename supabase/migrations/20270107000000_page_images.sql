@@ -51,6 +51,48 @@ create policy page_images_delete_own on public.page_images
     and (select public.has_account())
   );
 
+create table public.image_uploads (
+  account_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.image_uploads enable row level security;
+
+revoke all on table public.image_uploads from public, anon, authenticated;
+
+create index image_uploads_recent_idx on public.image_uploads (account_id, created_at);
+
+create function public.limit_image_uploads()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  owner uuid;
+begin
+  select account_id into owner from public.public_pages where id = new.page_id;
+  perform public.lock_rate_limit(owner, 'image');
+
+  delete from public.image_uploads
+  where account_id = owner and created_at <= now() - interval '24 hours';
+
+  insert into public.image_uploads (account_id) values (owner);
+
+  if (select count(*) from public.image_uploads where account_id = owner) > 40 then
+    raise sqlstate 'PT429' using message = 'you can add 40 images in 24 hours';
+  end if;
+
+  return null;
+end;
+$$;
+
+revoke execute on function public.limit_image_uploads() from public, anon, authenticated;
+
+create trigger page_images_within_rate_limit
+  after insert on public.page_images
+  for each row execute function public.limit_image_uploads();
+
 create table public.image_removals (
   path text primary key,
   queued_at timestamptz not null default now()

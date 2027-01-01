@@ -8,6 +8,7 @@ The owner of a public page can add and remove one logo and at most 6 photos.
 - The server reads the bytes, not the name. It accepts JPEG and PNG of 900000 bytes or less and 2000 pixels or less on each side (`bytes.ts`, `schemas.ts`).
 - The server keeps only the parts of the file that draw the picture. EXIF, XMP, comments, text and all data after the end of the image are removed. Colour profiles are also removed.
 - `public.page_images` has one row for each image. The unique slot and its check limit the count in the database.
+- An owner can add 40 images in 24 hours, also after removals. `public.image_uploads` counts them. This stops a loop of add and remove, which fills the removal list.
 - The bucket `page-images` is private. It has the same size and type limits. A restrictive storage policy refuses all requests of visitors and members, also of the owner. Only the server writes and reads files, with `SUPABASE_SECRET_KEY`.
 - The owner is checked with the session of the user before the server uses that key. Members cannot insert or change rows. The owner can delete a row.
 - `/images/[imageId]` checks access on each request (`read_page_image`). An image of a page that is off goes only to its owner. The browser must ask again each time (`private, no-cache`).
