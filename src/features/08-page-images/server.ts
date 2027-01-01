@@ -24,11 +24,21 @@ export async function listImages(
   return withDeadline(listImagesWith(await requestClient(), pageId));
 }
 
-export async function addImage(kind: unknown, upload: Uint8Array) {
+export async function addImage(
+  kind: unknown,
+  upload: Uint8Array,
+  description: unknown,
+) {
   const service = createServiceClient();
   return service
     ? withDeadline(
-        addImageWith(await createSessionClient(), service, kind, upload),
+        addImageWith(
+          await createSessionClient(),
+          service,
+          kind,
+          upload,
+          description,
+        ),
       )
     : fail({ code: "unavailable" as const });
 }

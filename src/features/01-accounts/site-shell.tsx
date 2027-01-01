@@ -15,11 +15,13 @@ const jobs: NavigationItem = { href: "/jobs", label: "Jobs" };
 const memberNavigation: Readonly<Record<Role, readonly NavigationItem[]>> = {
   business: [
     { href: "/my-problems", label: "My problems" },
+    { href: "/developers", label: "Developers" },
     jobs,
     profile,
   ],
   developer: [
     { href: "/problems", label: "Problems" },
+    { href: "/vendors", label: "Vendors" },
     { href: "/applications", label: "My applications" },
     jobs,
     profile,

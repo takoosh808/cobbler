@@ -30,7 +30,7 @@ export const problemLimits = {
 
 const blank = "Include at least one visible character.";
 
-const singleLine = (max: number) =>
+export const singleLine = (max: number) =>
   z
     .string()
     .trim()

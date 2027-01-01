@@ -38,6 +38,11 @@ function Visibility({
           </Link>
         </p>
       ) : null}
+      <p>
+        {role === "business"
+          ? "When the page is on, signed-in developers also see it in the list of vendors."
+          : "When the page is on, signed-in vendors also see it in the list of developers."}
+      </p>
       {role === "business" ? (
         <p>
           When the page is on, anyone can also read your open problems. This
@@ -85,7 +90,10 @@ export async function EditPublicPageScreen() {
         }))}
         limits={pageLimits}
       />
-      <EditImages pageId={page?.id.value ?? null} />
+      <EditImages
+        pageId={page?.id.value ?? null}
+        describePhotos={member.role === "developer"}
+      />
       <Visibility role={member.role} page={page} />
     </SiteShell>
   );

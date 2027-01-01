@@ -8,6 +8,7 @@ import {
   type Unauthenticated,
   type Unavailable,
 } from "../../shared";
+import { Constants } from "../../shared/database.types";
 import type { Client } from "../../shared/supabase/client";
 import { signedInId } from "../../shared/supabase/signed-in";
 import { cleanImage, type ImageType } from "./bytes";
@@ -16,6 +17,7 @@ import {
   imageKindInput,
   imageKinds,
   imageLimits,
+  photoDescriptionInput,
   type ImageKind,
 } from "./schemas";
 
@@ -27,6 +29,7 @@ export interface PageImage {
   readonly kind: ImageKind;
   readonly width: number;
   readonly height: number;
+  readonly description: string | null;
 }
 
 export interface ImageFile {
@@ -39,6 +42,7 @@ export type AddImageError =
   | { readonly code: "too-large" }
   | { readonly code: "full" }
   | { readonly code: "no-page" }
+  | { readonly code: "no-description" }
   | { readonly code: "rate-limited" }
   | Unauthenticated
   | Unavailable;
@@ -50,9 +54,15 @@ const imageRow = z.object({
   kind: z.enum(imageKinds),
   width: z.number(),
   height: z.number(),
+  description: z.string().nullable(),
 });
 
-const pageRow = z.object({ id: z.uuid() }).nullable();
+const pageRow = z
+  .object({
+    id: z.uuid(),
+    kind: z.enum(Constants.public.Enums.account_role),
+  })
+  .nullable();
 
 const newRow = z.object({ id: z.uuid(), path: z.string() });
 
@@ -82,6 +92,7 @@ async function insertInFreeSlot(
     readonly content_type: ImageType;
     readonly width: number;
     readonly height: number;
+    readonly description: string | undefined;
   },
 ): Promise<Result<z.infer<typeof newRow>, AddImageError>> {
   const { data, error } = await service.rpc("reserve_page_image", {
@@ -90,6 +101,7 @@ async function insertInFreeSlot(
     mime: row.content_type,
     pixels_wide: row.width,
     pixels_high: row.height,
+    ...(row.description !== undefined && { caption: row.description }),
   });
   if (error?.code === tooMany) {
     return fail({ code: "rate-limited" });
@@ -107,6 +119,7 @@ export async function addImageWith(
   service: Client,
   kind: unknown,
   upload: Uint8Array,
+  description?: unknown,
 ): Promise<Result<null, AddImageError>> {
   const own = await signedInId(session);
   if (!own.ok) {
@@ -140,7 +153,7 @@ export async function addImageWith(
   }
   const page = await session
     .from("public_pages")
-    .select("id")
+    .select("id, kind")
     .eq("account_id", own.value)
     .maybeSingle();
   const found = pageRow.safeParse(page.data);
@@ -150,12 +163,19 @@ export async function addImageWith(
   if (!found.data) {
     return fail({ code: "no-page" });
   }
+  const described =
+    found.data.kind === "developer" && wanted.data === "photo";
+  const caption = photoDescriptionInput.safeParse(description);
+  if (described && !caption.success) {
+    return fail({ code: "no-description" });
+  }
   const made = await insertInFreeSlot(service, {
     page_id: found.data.id,
     kind: wanted.data,
     content_type: contentType,
     width,
     height,
+    description: described ? caption.data : undefined,
   });
   if (!made.ok) {
     return made;

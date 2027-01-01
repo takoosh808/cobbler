@@ -1,6 +1,6 @@
 # 08-page-images
 
-The owner of a public page can add and remove one logo and at most 6 photos.
+The owner of a public page can add and remove one logo and at most 6 photos. Each new photo of a developer needs a description of 1 to 150 characters (one line). A trigger refuses a photo without it. Screen readers read the description as the text of the image. Photos from before this rule have no description.
 
 ## Rules
 

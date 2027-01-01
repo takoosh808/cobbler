@@ -49,6 +49,12 @@ export {
   type ProblemListProps,
 } from "./problem-list";
 export {
+  ProfileCard,
+  ProfileList,
+  type ProfileCardProps,
+  type ProfileImage,
+} from "./profile-list";
+export {
   SelectField,
   type SelectFieldProps,
   type SelectOption,

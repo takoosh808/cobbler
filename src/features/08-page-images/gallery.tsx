@@ -21,7 +21,7 @@ function Shown({
         src={`/images/${image.id}`}
         width={image.width}
         height={image.height}
-        alt={`${label} of ${name}`}
+        alt={image.description ?? `${label} of ${name}`}
         className={image.kind}
       />
       {reportable ? (

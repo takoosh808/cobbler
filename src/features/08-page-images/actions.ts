@@ -32,7 +32,11 @@ export async function addImageAction(
   if (file.size > imageLimits.bytes) {
     return { status: "failed", error: "too-large" };
   }
-  const result = await addImage(kind, new Uint8Array(await file.arrayBuffer()));
+  const result = await addImage(
+    kind,
+    new Uint8Array(await file.arrayBuffer()),
+    formData.get("description") ?? undefined,
+  );
   if (!result.ok && result.error.code === "unauthenticated") {
     redirect("/sign-in");
   }

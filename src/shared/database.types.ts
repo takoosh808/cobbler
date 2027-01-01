@@ -197,14 +197,14 @@ isOneToOne: false
                   ]
                 },"page_images": {
                   Row: {
-                    "content_type": string,"created_at": string,"height": number,"id": string,"kind": Database["public"]['Enums']["image_kind"],"page_id": string,"path": string,"slot": number,"width": number
+                    "content_type": string,"created_at": string,"description": string | null,"height": number,"id": string,"kind": Database["public"]['Enums']["image_kind"],"page_id": string,"path": string,"slot": number,"width": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "content_type": string,"created_at"?: string,"height": number,"id"?: string,"kind": Database["public"]['Enums']["image_kind"],"page_id": string,"path"?: never,"slot": number,"width": number
+                    "content_type": string,"created_at"?: string,"description"?: string | null,"height": number,"id"?: string,"kind": Database["public"]['Enums']["image_kind"],"page_id": string,"path"?: never,"slot": number,"width": number
                   }
                   Update: {
-                    "content_type"?: string,"created_at"?: string,"height"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["image_kind"],"page_id"?: string,"path"?: never,"slot"?: number,"width"?: number
+                    "content_type"?: string,"created_at"?: string,"description"?: string | null,"height"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["image_kind"],"page_id"?: string,"path"?: never,"slot"?: number,"width"?: number
                   }
                   Relationships: [
                     {
@@ -429,9 +429,14 @@ isOneToOne: false
 "is_unpaid":
 { Args: { "problem": string }; Returns: boolean
                            },
+"list_directory":
+{ Args: { "after_page"?: string,"trade_filter"?: Database["public"]['Enums']["trade"] }; Returns: {
+              "display_name": string,"id": string,"image_description": string,"image_height": number,"image_id": string,"image_kind": Database["public"]['Enums']["image_kind"],"image_width": number,"professor": boolean,"summary": string,"trade": Database["public"]['Enums']["trade"]
+            }[]
+                           },
 "list_page_images":
 { Args: { "page": string }; Returns: {
-              "height": number,"id": string,"kind": Database["public"]['Enums']["image_kind"],"width": number
+              "description": string,"height": number,"id": string,"kind": Database["public"]['Enums']["image_kind"],"width": number
             }[]
                            },
 "list_public_jobs":
@@ -522,7 +527,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "reserve_page_image":
-{ Args: { "image_type": Database["public"]['Enums']["image_kind"],"mime": string,"pixels_high": number,"pixels_wide": number,"target_page": string }; Returns: {
+{ Args: { "caption"?: string,"image_type": Database["public"]['Enums']["image_kind"],"mime": string,"pixels_high": number,"pixels_wide": number,"target_page": string }; Returns: {
               "id": string,"path": string
             }[]
                            },

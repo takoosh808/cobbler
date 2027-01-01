@@ -16,5 +16,6 @@ Start with [context/architecture.md](../../../context/architecture.md). Match a 
 - [Report content or read policies](06-moderation/context.md)
 - [Publish or hide a neighbor page](07-public-pages/context.md)
 - [Upload, serve or remove images](08-page-images/context.md)
+- [List vendors or developers](10-directories/context.md)
 
 [Task index](../../context.md)
