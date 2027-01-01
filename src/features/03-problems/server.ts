@@ -13,6 +13,7 @@ import {
   createProblemWith,
   getProblemWith,
   listOwnProblemsWith,
+  listSentProblemsWith,
   updateProblemWith,
   type BrowseProblemsError,
   type CloseProblemError,
@@ -47,10 +48,21 @@ export async function listOwnProblems(
   );
 }
 
+export async function listSentProblems(
+  input: unknown,
+): Promise<Result<Page<ProblemSummary>, ListOwnProblemsError>> {
+  return withDeadline(
+    listSentProblemsWith(await requestClient(), input, requestUserId),
+  );
+}
+
 export async function createProblem(
   input: unknown,
+  sentTo?: string,
 ): Promise<Result<Problem, CreateProblemError>> {
-  return withDeadline(createProblemWith(await createSessionClient(), input));
+  return withDeadline(
+    createProblemWith(await createSessionClient(), input, sentTo),
+  );
 }
 
 export async function updateProblem(

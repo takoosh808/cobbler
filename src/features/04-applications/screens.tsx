@@ -27,6 +27,7 @@ import {
   PickDeveloperForm,
 } from "../05-delivery";
 import { ReportSection } from "../06-moderation";
+import { SentJobSection } from "../11-direct-jobs";
 import type { ListApplicantsError, OwnApplication } from "./applications";
 import { ApplyForm } from "./apply-form";
 import { applicationLimits } from "./schemas";
@@ -62,7 +63,10 @@ function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
     if (job.cancelled) {
       return { tone: "closed", label: "Job cancelled" };
     }
-    return { tone: "open", label: "The vendor picked you" };
+    return {
+      tone: "open",
+      label: problem.direct ? "You accepted this job" : "The vendor picked you",
+    };
   }
   if (problem.state.status === "open") {
     return { tone: "pending", label: "No decision yet" };
@@ -73,7 +77,13 @@ function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
   };
 }
 
-async function PickedCard({ problemId }: { readonly problemId: string }) {
+async function PickedCard({
+  problemId,
+  accepted = false,
+}: {
+  readonly problemId: string;
+  readonly accepted?: boolean;
+}) {
   const result = await getJobForProblem(problemId);
   if (!result.ok) {
     switch (result.error.code) {
@@ -93,7 +103,9 @@ async function PickedCard({ problemId }: { readonly problemId: string }) {
   return job ? (
     <Card title="Job">
       <p>
-        {job.businessName} picked {job.developerName} for this problem.
+        {accepted
+          ? `${job.developerName} accepted this job from ${job.businessName}.`
+          : `${job.businessName} picked ${job.developerName} for this problem.`}
       </p>
       <p>
         <Link className="text-link" href={`/jobs/${job.id.value}`}>
@@ -302,12 +314,41 @@ export async function ProblemScreen({
   return (
     <SiteShell>
       <ProblemDetails problem={problem} />
-      {problem.businessId.value === member.id.value ? (
-        <OwnerSection problem={problem} after={after} />
-      ) : null}
-      {member.role === "developer" ? (
-        <DeveloperSection problem={problem} />
-      ) : null}
+      {problem.sentTo ? (
+        <SentJobSection
+          problemId={problem.id.value}
+          state={problem.state}
+          recipient={problem.sentTo}
+          businessName={problem.businessName}
+          viewer={
+            problem.businessId.value === member.id.value
+              ? "business"
+              : "developer"
+          }
+          jobCard={
+            isTaken(problem) ? (
+              <PickedCard problemId={problem.id.value} accepted />
+            ) : null
+          }
+          record={
+            problem.businessId.value === member.id.value ? null : (
+              <CancellationRecord
+                problemId={problem.id.value}
+                businessId={problem.businessId.value}
+              />
+            )
+          }
+        />
+      ) : (
+        <>
+          {problem.businessId.value === member.id.value ? (
+            <OwnerSection problem={problem} after={after} />
+          ) : null}
+          {member.role === "developer" ? (
+            <DeveloperSection problem={problem} />
+          ) : null}
+        </>
+      )}
       {problem.businessId.value === member.id.value ? null : (
         <ReportSection
           key={problem.id.value}

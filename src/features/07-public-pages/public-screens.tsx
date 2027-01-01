@@ -92,6 +92,11 @@ export async function publicJobMetadata({
   };
 }
 
+async function isVendor(): Promise<boolean> {
+  const viewer = await getViewer();
+  return viewer.state === "member" && viewer.account.role === "business";
+}
+
 async function otherMember(pageId: string) {
   const viewer = await getViewer();
   if (viewer.state !== "member") {
@@ -226,9 +231,10 @@ export async function PublicPageScreen({
     );
   }
   const page = result.value;
-  const [reportable, listed] = await Promise.all([
+  const [reportable, listed, vendor] = await Promise.all([
     otherMember(page.id.value),
     listImages(page.id.value),
+    isVendor(),
   ]);
   const images = listed.ok ? listed.value : [];
   return (
@@ -238,6 +244,16 @@ export async function PublicPageScreen({
         images={images}
         reportable={reportable !== null}
       />
+      {vendor && page.kind === "developer" ? (
+        <p>
+          <Link
+            className="button button--primary"
+            href={`/neighbors/${page.id.value}/send-job`}
+          >
+            Send a job
+          </Link>
+        </p>
+      ) : null}
       <PagePhotos
         images={images}
         name={page.displayName}

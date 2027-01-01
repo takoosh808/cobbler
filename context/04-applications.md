@@ -1,6 +1,6 @@
 # 04-applications
 
-A developer applies to an open problem only one time, with a message. Nobody can edit or withdraw an application. Only the applicant and the business that posted the problem can see it.
+A developer applies to an open problem only one time, with a message. Nobody can edit or withdraw an application. A job that was sent to one developer takes no applications (`11-direct-jobs`). Only the applicant and the business that posted the problem can see it.
 
 The database lets only developers insert an application, and only for themselves. A trigger runs after the access check. It locks the problem row and refuses a closed problem (error `PT409`, HTTP 409). Thus a close and an application cannot cross.
 

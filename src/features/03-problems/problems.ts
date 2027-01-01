@@ -57,10 +57,23 @@ export type ProblemState =
       readonly taken: boolean;
     };
 
+export interface Recipient {
+  readonly id: Id<"account">;
+  readonly name: string;
+  readonly refused: boolean;
+}
+
+export interface Recipient {
+  readonly id: Id<"account">;
+  readonly name: string;
+  readonly refused: boolean;
+}
+
 export interface ProblemSummary {
   readonly id: Id<"problem">;
   readonly businessId: Id<"account">;
   readonly businessName: string;
+  readonly sentTo: Recipient | null;
   readonly ticketNumber: number;
   readonly heading: TicketHeading | null;
   readonly title: string;
@@ -113,6 +126,7 @@ export type CreateProblemError =
   | Unauthenticated
   | Forbidden
   | NotProfessor
+  | NotFound
   | RateLimited
   | Unavailable;
 
@@ -129,7 +143,7 @@ export type UpdateProblemError =
   | CloseProblemError;
 
 const sharedColumns =
-  "id, ordinal, business_id, ticket_number, type, priority, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name)";
+  "id, ordinal, business_id, ticket_number, type, priority, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name), sent_to, refused_at, recipient:profiles!problems_sent_to_fkey(display_name)";
 
 const listColumns = `${sharedColumns}, summary` as const;
 
@@ -153,6 +167,9 @@ const summaryRow = z.object({
   closed_at: z.string().nullable(),
   taken: z.boolean(),
   business: z.object({ display_name: z.string() }),
+  sent_to: z.uuid().nullable(),
+  refused_at: z.string().nullable(),
+  recipient: z.object({ display_name: z.string() }).nullable(),
 });
 
 const extras = {
@@ -203,11 +220,22 @@ function shortened(summary: string): string {
     : summary;
 }
 
+function toRecipient(row: z.infer<typeof summaryRow>): Recipient | null {
+  return row.sent_to === null || row.recipient === null
+    ? null
+    : {
+        id: { kind: "account", value: row.sent_to },
+        name: row.recipient.display_name,
+        refused: row.refused_at !== null,
+      };
+}
+
 function toSummary(row: z.infer<typeof summaryRow>): ProblemSummary {
   return {
     id: { kind: "problem", value: row.id },
     businessId: { kind: "account", value: row.business_id },
     businessName: row.business.display_name,
+    sentTo: toRecipient(row),
     ticketNumber: row.ticket_number,
     heading:
       row.type === null || row.priority === null
@@ -317,7 +345,9 @@ export async function browseProblemsWith(
     });
   }
   const { category, type, after } = parsed.data;
-  let open = newest(client, after).is("closed_at", null);
+  let open = newest(client, after)
+    .is("closed_at", null)
+    .eq("is_direct", false);
   if (category) {
     open = open.eq("category_filter", category);
   }
@@ -345,6 +375,29 @@ export async function listOwnProblemsWith(
   }
   return manyProblems(
     await newest(client, parsed.data.after).eq("business_id", own.value),
+  );
+}
+
+export async function listSentProblemsWith(
+  client: Client,
+  input: unknown,
+  findUser?: FindUserId,
+): Promise<Result<Page<ProblemSummary>, ListOwnProblemsError>> {
+  const own = await signedInId(client, findUser);
+  if (!own.ok) {
+    return own;
+  }
+  const parsed = ownProblemsInput.safeParse(input);
+  if (!parsed.success) {
+    return fail({
+      code: "invalid-input",
+      fields: z.flattenError(parsed.error).fieldErrors,
+    });
+  }
+  return manyProblems(
+    await newest(client, parsed.data.after)
+      .eq("sent_to", own.value)
+      .is("closed_at", null),
   );
 }
 
@@ -393,6 +446,7 @@ function parseChange(input: unknown) {
 export async function createProblemWith(
   client: Client,
   input: unknown,
+  sentTo?: string,
 ): Promise<Result<Problem, CreateProblemError>> {
   const parsed = parseTicket(input);
   if (!parsed.ok) {
@@ -404,7 +458,7 @@ export async function createProblemWith(
   }
   const response = await client
     .from("problems")
-    .insert(parsed.value)
+    .insert({ ...parsed.value, ...(sentTo !== undefined && { sent_to: sentTo }) })
     .select(columns)
     .single();
   if (response.error?.code === "42501") {
@@ -412,6 +466,9 @@ export async function createProblemWith(
   }
   if (response.error?.code === "PT429") {
     return fail({ code: "rate-limited" });
+  }
+  if (response.error?.code === "PT404") {
+    return fail({ code: "not-found" });
   }
   const created = oneProblem(response);
   if (!created.ok) {
