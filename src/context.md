@@ -1,5 +1,7 @@
 # Source guide
 
+For project status and next steps, read the [current handoff](../context/current.md).
+
 Use the [repository index](../context/context.md) for all folders. Start with the
 [source overview](../context/src/context.md) for module boundaries or follow the
 task directly to its owning feature.

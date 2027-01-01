@@ -16,8 +16,8 @@ Cobbler connects small businesses that have a real problem with developers who w
 
 The first version does not have built-in payments, chat, mobile apps or automatic matching.
 
-## Status
-Stages 1 to 4 are merged. The steps above work on a local stack. Stage 5 (security, quality and launch) is in progress. The terms and privacy pages are drafts that the owner must review. This repository does not record a launch.
+## Project plan
+Start with the [current handoff](context/current.md) for outstanding work. [VISION.md](VISION.md#stages-and-acceptance-criteria) defines the acceptance criteria for each stage.
 
 | Stage | Goal |
 |---|---|
@@ -26,6 +26,13 @@ Stages 1 to 4 are merged. The steps above work on a local stack. Stage 5 (securi
 | 3 | Problems and applications |
 | 4 | Delivery and reputation |
 | 5 | Security, quality and launch |
+| 6 | Site design, accessibility and role menus |
+| 7 | Public pages and open job listings |
+| 8 | Logos and photos |
+| 9 | Work tickets and approved professors |
+| 10 | Directories with profile cards |
+| 11 | Send a job to one developer |
+| 12 | Pilot in one neighborhood |
 
 ## How we build it
 We use TypeScript and React, with strict types. Numbered feature folders make the code clear without comments.
