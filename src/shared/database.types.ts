@@ -175,6 +175,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"public_pages": {
+                  Row: {
+                    "about": string | null,"account_id": string,"address": string | null,"created_at": string,"goods": string | null,"id": string,"is_public": boolean,"kind": Database["public"]['Enums']["account_role"],"opening_hours": string | null,"start_price_usd": number | null,"story": string | null,"trade": Database["public"]['Enums']["trade"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about"?: string | null,"account_id"?: string,"address"?: string | null,"created_at"?: string,"goods"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: Database["public"]['Enums']["account_role"],"opening_hours"?: string | null,"start_price_usd"?: number | null,"story"?: string | null,"trade": Database["public"]['Enums']["trade"],"updated_at"?: string
+                  }
+                  Update: {
+                    "about"?: string | null,"account_id"?: string,"address"?: string | null,"created_at"?: string,"goods"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: Database["public"]['Enums']["account_role"],"opening_hours"?: string | null,"start_price_usd"?: number | null,"story"?: string | null,"trade"?: Database["public"]['Enums']["trade"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "public_pages_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reports": {
                   Row: {
                     "account_id": string | null,"created_at": string,"details": string,"id": string,"problem_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string | null,"reporter_name": string | null,"resolved_at": string | null,"target_kind": string | null,"target_name": string | null,"target_text": string | null,"target_title": string | null
@@ -303,6 +323,11 @@ isOneToOne: false
 "is_overdue":
 { Args: { "job": Omit<Database["public"]['Tables']["jobs"]['Row'], Database["public"]['Tables']["jobs"]['ComputedFields']> }; Returns: boolean
                            },
+"list_public_jobs":
+{ Args: { "after_job"?: string,"page": string }; Returns: {
+              "category": Database["public"]['Enums']["problem_category"],"id": string,"reward_usd": number,"summary": string,"title": string
+            }[]
+                           },
 "lock_rate_limit":
 { Args: { "account": string,"action": string }; Returns: undefined
                            },
@@ -332,6 +357,16 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"read_public_job":
+{ Args: { "job": string }; Returns: {
+              "category": Database["public"]['Enums']["problem_category"],"description": string,"display_name": string,"done_when": string,"id": string,"page_id": string,"reward_usd": number,"title": string
+            }[]
+                           },
+"read_public_page":
+{ Args: { "page": string }; Returns: {
+              "about": string,"address": string,"display_name": string,"goods": string,"id": string,"kind": Database["public"]['Enums']["account_role"],"opening_hours": string,"start_price_usd": number,"story": string,"trade": Database["public"]['Enums']["trade"]
+            }[]
+                           },
 "refuse_job_change":
 { Args: { "actor"?: Database["public"]['Enums']["account_role"],"target_job": string }; Returns: undefined
                            },
@@ -398,7 +433,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "account_role": "business"|"developer","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other"
+            "account_role": "business"|"developer","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other","trade": "food"|"shop"|"beauty"|"repair"|"home-services"|"health"|"education"|"events"|"websites"|"automation"|"data"|"mobile-apps"|"integrations"|"design"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -514,7 +549,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["business", "developer"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"]
+            "account_role": ["business", "developer"],"job_state": ["picked", "submitted", "changes-requested", "accepted", "completed", "cancelled"],"problem_category": ["website", "automation", "data", "mobile", "integration", "other"],"report_reason": ["spam", "scam", "payment", "offensive", "other"],"trade": ["food", "shop", "beauty", "repair", "home-services", "health", "education", "events", "websites", "automation", "data", "mobile-apps", "integrations", "design", "other"]
           }
         }
 } as const

@@ -15,6 +15,7 @@ import {
 import { getMember } from "../01-accounts";
 import { formatDate, formatReward } from "../03-problems";
 import { ReportSection } from "../06-moderation";
+import { PublicPageLink } from "../07-public-pages";
 import type { ListCompletedJobsError } from "./jobs";
 import { listCancelledJobs, listCompletedJobs } from "./server";
 
@@ -192,7 +193,18 @@ export function OwnWorkProfileScreen({
   readonly searchParams: SearchParams;
 }) {
   return (
-    <OwnProfileScreen history={historyFor(searchParams, () => "/profile")} />
+    <OwnProfileScreen
+      history={(profile) => (
+        <>
+          <p>
+            <Link className="text-link" href="/profile/public-page">
+              Set up my public page
+            </Link>
+          </p>
+          {historyFor(searchParams, () => "/profile")(profile)}
+        </>
+      )}
+    />
   );
 }
 
@@ -208,6 +220,7 @@ export function PublicProfileScreen({
       params={params}
       history={(profile) => (
         <>
+          <PublicPageLink accountId={profile.accountId.value} />
           <ReportPerson accountId={profile.accountId.value} />
           {historyFor(searchParams, (id) => `/profiles/${id}`)(profile)}
         </>
