@@ -542,6 +542,8 @@ select.field__control {
   grid-template-columns: 6rem minmax(0, 1fr);
   align-items: start;
   column-gap: var(--space-4);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 13rem;
 }
 
 .stack-list > .profile-card {
@@ -599,7 +601,7 @@ select.field__control {
 
 .profile-card__link:focus-visible::after {
   outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+  outline-offset: -4px;
 }
 
 .profile-card__summary {
