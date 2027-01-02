@@ -54,6 +54,7 @@ A spec in `tests/e2e` calls `expectFocus` for each of these cards. A pending `Bu
 ## Forms and data
 
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). A form must work before the page hydrates and without JavaScript. Thus a field that depends on another field is always in the server HTML, and a `when-` class in `app/globals.css` hides it with `:has()`. Do not render it from client state. `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits
 

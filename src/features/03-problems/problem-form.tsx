@@ -106,7 +106,8 @@ export function ProblemForm<Path extends string>({
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
   const [type, setType] = useState(ticket?.type ?? "");
-  const [unpaid, setUnpaid] = useState(values?.rewardUsd === null);
+  const unpaid = values?.rewardUsd === null;
+  const unpaidChoice = canBeUnpaid && ticketForm && !termsLocked;
   const fieldMessages: Readonly<Record<ProblemField, string>> = {
     title: `Enter a title of ${String(limits.title)} visible characters or less, on one line. ${hiddenCharacterRule}`,
     type: "Select a type.",
@@ -185,16 +186,18 @@ export function ProblemForm<Path extends string>({
           errors={errorsFor("description")}
           required
         />
-        {type === "bug" ? (
-          <TextAreaField
-            name="stepsToReproduce"
-            label="Steps to reproduce"
-            hint="Tell the steps that show the bug."
-            defaultValue={ticket?.stepsToReproduce}
-            maxLength={limits.stepsToReproduce}
-            errors={errorsFor("stepsToReproduce")}
-            required
-          />
+        {ticketForm ? (
+          <div className="when-bug">
+            <TextAreaField
+              name="stepsToReproduce"
+              label="Steps to reproduce"
+              hint="Tell the steps that show the bug."
+              defaultValue={ticket?.stepsToReproduce}
+              maxLength={limits.stepsToReproduce}
+              errors={errorsFor("stepsToReproduce")}
+              required={type === "bug"}
+            />
+          </div>
         ) : null}
         {ticketForm ? (
           <TextAreaField
@@ -238,38 +241,35 @@ export function ProblemForm<Path extends string>({
             />
           </>
         ) : null}
-        {canBeUnpaid && ticketForm && !termsLocked ? (
+        {unpaidChoice ? (
           <CheckboxField
             name="unpaid"
             label="No pay: unpaid, for experience"
             defaultChecked={unpaid}
-            onChange={(event) => {
-              setUnpaid(event.target.checked);
-            }}
           />
         ) : null}
-        {unpaid ? (
-          termsLocked ? (
-            <>
-              <input type="hidden" name="unpaid" value="on" />
-              <p>Unpaid, for experience. Locked, because a developer applied.</p>
-            </>
-          ) : null
+        {unpaid && termsLocked ? (
+          <>
+            <input type="hidden" name="unpaid" value="on" />
+            <p>Unpaid, for experience. Locked, because a developer applied.</p>
+          </>
         ) : (
-          <TextField
-            name="rewardUsd"
-            label="Reward in US dollars"
-            hint={termsHint}
-            readOnly={termsLocked}
-            type="number"
-            inputMode="numeric"
-            min={limits.minRewardUsd}
-            max={limits.maxRewardUsd}
-            step={1}
-            defaultValue={values?.rewardUsd ?? undefined}
-            errors={errorsFor("rewardUsd")}
-            required
-          />
+          <div className="when-paid">
+            <TextField
+              name="rewardUsd"
+              label="Reward in US dollars"
+              hint={termsHint}
+              readOnly={termsLocked}
+              type="number"
+              inputMode="numeric"
+              min={unpaidChoice ? undefined : limits.minRewardUsd}
+              max={unpaidChoice ? undefined : limits.maxRewardUsd}
+              step={unpaidChoice ? "any" : 1}
+              defaultValue={values?.rewardUsd ?? undefined}
+              errors={errorsFor("rewardUsd")}
+              required={!unpaidChoice}
+            />
+          </div>
         )}
         <SelectField
           name="category"

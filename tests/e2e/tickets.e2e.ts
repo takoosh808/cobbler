@@ -122,7 +122,7 @@ test("an approved professor gets work done with no pay", { tag: "@desktop" }, as
   await fillTicket(vendor, "There is no page.");
   await vendor.getByLabel("Done when").fill("The page is on.");
   await vendor.getByLabel("No pay: unpaid, for experience").check();
-  await expect(vendor.getByLabel("Reward in US dollars")).toHaveCount(0);
+  await expect(vendor.getByLabel("Reward in US dollars")).toBeHidden();
   await vendor.getByLabel("Category").selectOption("website");
   await vendor.getByRole("button", { name: "Post problem" }).click();
   await expect(heading(vendor, title)).toBeVisible();
