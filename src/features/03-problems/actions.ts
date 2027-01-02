@@ -47,7 +47,6 @@ function problemValues(formData: FormData) {
 }
 
 export async function saveProblemAction(
-  problemId: string | null,
   _previous: ProblemFormState,
   formData: FormData,
 ): Promise<ProblemFormState> {
@@ -55,6 +54,9 @@ export async function saveProblemAction(
     return { status: "failed", error: { code: "unavailable" } };
   }
   const values = problemValues(formData);
+  const problemId = formData.has("problemId")
+    ? formText(formData, "problemId")
+    : null;
   const result =
     problemId === null
       ? await createProblem(values)
@@ -72,12 +74,13 @@ export async function saveProblemAction(
 }
 
 export async function closeProblemAction(
-  problemId: string,
+  _previous: CloseProblemState,
+  formData: FormData,
 ): Promise<CloseProblemState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await closeProblem(problemId);
+  const result = await closeProblem(formText(formData, "problemId"));
   if (result.ok) {
     refresh();
     return { status: "idle" };

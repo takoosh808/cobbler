@@ -5,12 +5,12 @@ import { useFormAction } from "../../shared/use-form-action";
 import { setVisibilityAction } from "./actions";
 
 export function VisibilityForm({ isPublic }: { readonly isPublic: boolean }) {
-  const { state, pending, form } = useFormAction(
-    setVisibilityAction.bind(null, !isPublic),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(setVisibilityAction, {
+    status: "idle",
+  });
   return (
     <form {...form} className="form">
+      <input type="hidden" name="isPublic" value={String(!isPublic)} />
       <FormError
         message={
           state.status === "failed"

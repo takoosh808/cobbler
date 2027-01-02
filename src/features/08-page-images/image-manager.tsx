@@ -40,12 +40,12 @@ function RemoveForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(
-    removeImageAction.bind(null, image.id),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(removeImageAction, {
+    status: "idle",
+  });
   return (
     <form {...form}>
+      <input type="hidden" name="imageId" value={image.id} />
       <FormError
         message={
           state.status === "failed"

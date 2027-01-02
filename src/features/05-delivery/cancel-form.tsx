@@ -22,11 +22,12 @@ export function CancelJobForm({
     : "This reopens the problem.";
   const next = unpaid ? "" : " Then you can pick an applicant again.";
   const [state, action, pending] = useActionState(
-    cancelJobAction.bind(null, jobId),
+    cancelJobAction,
     initial,
   );
   return (
     <form action={action} className="form">
+      <input type="hidden" name="jobId" value={jobId} />
       <FormError
         message={
           state.status === "failed"

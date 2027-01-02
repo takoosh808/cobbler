@@ -81,10 +81,9 @@ export function ProblemForm<Path extends string>({
   readonly backHref: Route<Path>;
   readonly backLabel: string;
 }) {
-  const { state, pending, form } = useFormAction(
-    saveProblemAction.bind(null, problemId),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(saveProblemAction, {
+    status: "idle",
+  });
   const error = state.status === "failed" ? state.error : undefined;
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
@@ -115,6 +114,9 @@ export function ProblemForm<Path extends string>({
     <Card title={heading} titleAs="h1">
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
+        {problemId === null ? null : (
+          <input type="hidden" name="problemId" value={problemId} />
+        )}
         <TextField
           name="title"
           label="Title"

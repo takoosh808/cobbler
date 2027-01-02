@@ -46,9 +46,10 @@ export async function savePageAction(
 }
 
 export async function setVisibilityAction(
-  isPublic: unknown,
+  _previous: VisibilityState,
+  formData: FormData,
 ): Promise<VisibilityState> {
-  const wanted = z.boolean().safeParse(isPublic);
+  const wanted = z.stringbool().safeParse(formText(formData, "isPublic"));
   if (!readSupabaseConfig() || !wanted.success) {
     return { status: "failed" };
   }

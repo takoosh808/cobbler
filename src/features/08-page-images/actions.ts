@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type { AddImageError } from "./images";
 import { imageLimits } from "./schemas";
@@ -43,12 +44,13 @@ export async function addImageAction(
 }
 
 export async function removeImageAction(
-  imageId: unknown,
+  _previous: RemoveImageState,
+  formData: FormData,
 ): Promise<RemoveImageState> {
   if (!readSupabaseConfig()) {
     return { status: "failed" };
   }
-  const result = await removeImage(imageId);
+  const result = await removeImage(formText(formData, "imageId"));
   if (!result.ok && result.error.code === "unauthenticated") {
     redirect("/sign-in");
   }

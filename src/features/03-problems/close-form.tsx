@@ -20,11 +20,12 @@ export function CloseProblemForm({
   readonly problemId: string;
 }) {
   const [state, action, pending] = useActionState(
-    closeProblemAction.bind(null, problemId),
+    closeProblemAction,
     initial,
   );
   return (
     <form action={action} className="form">
+      <input type="hidden" name="problemId" value={problemId} />
       <FormError
         message={
           state.status === "failed" ? messages[state.error.code] : undefined
