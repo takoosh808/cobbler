@@ -12,6 +12,7 @@ export function Button({
   variant = "primary",
   pending = false,
   disabled = false,
+  onClick,
   children,
   ...attributes
 }: ButtonProps) {
@@ -19,8 +20,16 @@ export function Button({
     <button
       {...attributes}
       className={`button button--${variant}`}
-      disabled={disabled || pending}
+      disabled={disabled}
+      aria-disabled={pending || undefined}
       aria-busy={pending}
+      onClick={
+        pending
+          ? (event) => {
+              event.preventDefault();
+            }
+          : onClick
+      }
     >
       {pending ? "Please wait…" : children}
     </button>

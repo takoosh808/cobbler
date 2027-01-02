@@ -3,28 +3,50 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { formText } from "../../shared/form-data";
+import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { SavePageError } from "./owning";
 import { savePage, setPageVisibility } from "./server";
 
 export type SavePageState =
   | { readonly status: "idle" }
-  | { readonly status: "saved" }
-  | { readonly status: "failed"; readonly error: SavePageError };
+  | { readonly status: "saved"; readonly typed: Typed }
+  | {
+      readonly status: "failed";
+      readonly error: SavePageError;
+      readonly typed?: Typed;
+    };
 
 export type VisibilityState =
   | { readonly status: "idle" }
-  | { readonly status: "failed" };
+  | { readonly status: "failed"; readonly signedOut?: boolean };
 
 const editPath = "/profile/public-page";
+
+const pageFieldNames = [
+  "trade",
+  "story",
+  "goods",
+  "address",
+  "openingHours",
+  "about",
+  "startPriceUsd",
+];
 
 export async function savePageAction(
   _previous: SavePageState,
   formData: FormData,
 ): Promise<SavePageState> {
+  const typed = typedText(formData, pageFieldNames);
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, typed };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, typed };
   }
   const result = await savePage({
     trade: formText(formData, "trade"),
@@ -37,20 +59,24 @@ export async function savePageAction(
   });
   if (result.ok) {
     revalidatePath(editPath);
-    return { status: "saved" };
+    return { status: "saved", typed };
   }
   if (result.error.code === "unauthenticated") {
-    redirect("/sign-in");
+    await redirectScriptlessPost();
   }
-  return { status: "failed", error: result.error };
+  return { status: "failed", error: result.error, typed };
 }
 
 export async function setVisibilityAction(
-  isPublic: unknown,
+  _previous: VisibilityState,
+  formData: FormData,
 ): Promise<VisibilityState> {
-  const wanted = z.boolean().safeParse(isPublic);
+  const wanted = z.stringbool().safeParse(formText(formData, "isPublic"));
   if (!readSupabaseConfig() || !wanted.success) {
     return { status: "failed" };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", signedOut: true };
   }
   const result = await setPageVisibility(wanted.data);
   if (result.ok) {

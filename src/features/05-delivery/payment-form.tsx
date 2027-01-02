@@ -16,16 +16,20 @@ export function ConfirmPaymentForm({
   readonly label: string;
 }) {
   const [state, action, pending] = useActionState(
-    confirmPaymentAction.bind(null, jobId),
+    confirmPaymentAction,
     initial,
   );
   return (
     <form action={action} className="form">
+      <input type="hidden" name="jobId" value={jobId} />
       <FormError
         message={
           state.status === "failed"
             ? stepMessages[state.error.code]
             : undefined
+        }
+        signedOut={
+          state.status === "failed" && state.error.code === "unauthenticated"
         }
       />
       <ConfirmButton

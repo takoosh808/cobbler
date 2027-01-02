@@ -55,5 +55,5 @@ export function formatReward(rewardUsd: number | null): string {
 }
 
 export function formatDate(timestamp: string): string {
-  return day.format(new Date(timestamp));
+  return `${day.format(new Date(timestamp))} UTC`;
 }

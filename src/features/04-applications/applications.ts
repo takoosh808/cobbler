@@ -37,9 +37,11 @@ export interface OwnApplication extends Application {
   readonly job: {
     readonly id: Id<"job">;
     readonly cancelled: boolean;
+    readonly completed: boolean;
   } | null;
   readonly problem: {
     readonly title: string;
+    readonly direct: boolean;
     readonly ticketNumber: number;
     readonly rewardUsd: number | null;
     readonly state: ProblemState;
@@ -93,12 +95,13 @@ const ownRow = applicationRow.extend({
     reward_usd: z.int().nullable(),
     closed_at: z.string().nullable(),
     taken: z.boolean(),
+    is_direct: z.boolean(),
   }),
   jobs: z.array(z.object({ id: z.uuid(), state: z.string() })),
 });
 
 const ownColumns =
-  `${columns}, problem:problems(title, ticket_number, reward_usd, closed_at, taken), jobs(id, state)` as const;
+  `${columns}, problem:problems(title, ticket_number, reward_usd, closed_at, taken, is_direct), jobs(id, state)` as const;
 
 const applicantRow = applicationRow.extend({
   developer: z.object({ display_name: z.string() }),
@@ -114,7 +117,8 @@ function toApplication(row: z.infer<typeof applicationRow>): Application {
 }
 
 function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
-  const { title, ticket_number, reward_usd, closed_at, taken } = row.problem;
+  const { title, ticket_number, reward_usd, closed_at, taken, is_direct } =
+    row.problem;
   const [job] = row.jobs;
   return {
     ...toApplication(row),
@@ -122,10 +126,12 @@ function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
       ? {
           id: { kind: "job", value: job.id },
           cancelled: job.state === "cancelled",
+          completed: job.state === "completed",
         }
       : null,
     problem: {
       title,
+      direct: is_direct,
       ticketNumber: ticket_number,
       rewardUsd: reward_usd,
       state:

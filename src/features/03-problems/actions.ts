@@ -2,8 +2,13 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { formText } from "../../shared/form-data";
+import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
+import { problemFieldNames, readProblemValues } from "./form-values";
 import type {
   CloseProblemError,
   CreateProblemError,
@@ -16,68 +21,55 @@ export type ProblemFormState =
   | {
       readonly status: "failed";
       readonly error: CreateProblemError | UpdateProblemError;
+      readonly typed?: Typed;
     };
 
 export type CloseProblemState =
   | { readonly status: "idle" }
   | { readonly status: "failed"; readonly error: CloseProblemError };
 
-function ticketValues(formData: FormData) {
-  return {
-    type: formText(formData, "type"),
-    priority: formText(formData, "priority"),
-    expectedResult: formText(formData, "expectedResult"),
-    stepsToReproduce: formText(formData, "stepsToReproduce"),
-    technology: formText(formData, "technology"),
-    link: formText(formData, "link"),
-  };
-}
-
-function problemValues(formData: FormData) {
-  return {
-    title: formText(formData, "title"),
-    description: formText(formData, "description"),
-    doneWhen: formText(formData, "doneWhen"),
-    rewardUsd: formData.has("unpaid")
-      ? null
-      : formText(formData, "rewardUsd"),
-    category: formText(formData, "category"),
-    ...(formData.has("type") && ticketValues(formData)),
-  };
-}
-
 export async function saveProblemAction(
-  problemId: string | null,
   _previous: ProblemFormState,
   formData: FormData,
 ): Promise<ProblemFormState> {
+  const typed = typedText(formData, [...problemFieldNames, "seenAt"]);
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, typed };
   }
-  const values = problemValues(formData);
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, typed };
+  }
+  const values = readProblemValues(formData);
+  const problemId = formData.has("problemId")
+    ? formText(formData, "problemId")
+    : null;
   const result =
     problemId === null
       ? await createProblem(values)
-      : await updateProblem(problemId, values);
+      : await updateProblem(problemId, formText(formData, "seenAt"), values);
   if (result.ok) {
     redirect(`/problems/${result.value.id.value}`);
-  }
-  if (result.error.code === "unauthenticated") {
-    redirect("/sign-in");
   }
   if (result.error.code === "problem-closed") {
     refresh();
   }
-  return { status: "failed", error: result.error };
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
+  }
+  return { status: "failed", error: result.error, typed };
 }
 
 export async function closeProblemAction(
-  problemId: string,
+  _previous: CloseProblemState,
+  formData: FormData,
 ): Promise<CloseProblemState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await closeProblem(problemId);
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" } };
+  }
+  const result = await closeProblem(formText(formData, "problemId"));
   if (result.ok) {
     refresh();
     return { status: "idle" };

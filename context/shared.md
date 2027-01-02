@@ -4,6 +4,8 @@ This folder has the types that more than one feature uses, such as `Id`, `Result
 
 `trades.ts` has the trade lists and their names. The database type `trade` and `public.check_account_trade` must agree with it.
 
+The pages show each date and time in UTC and say "UTC" (`formatDate` in `03-problems`, `DeadlineNotice` in `05-delivery`).
+
 `page.ts` has the page size and cursor for lists. `supabase/signed-in.ts` changes the current user into an id or an `unauthenticated` failure.
 
 `npm run db:types` generates `database.types.ts`. Never edit it. CI fails when it is out of date.
@@ -27,7 +29,7 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ProfileList`, `ProfileCard` (only for the lists of `10-directories`)
 - `ConfirmButton`
 
-`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width.
+`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width. At widths of 48rem or less, the header links and the Sign out button flow as one line of text that wraps between items. Thus large text does not squeeze the links into a narrow column.
 
 `JobProgress` shows the steps as ink marks on a brush line, with a lantern at the current step. Each step names an action that comes next, so a current step is not done. The payment step of a completed job is done only if both persons confirmed. The job list and the job page use it. A cancelled job has no steps. A job with no pay has no payment step (`unpaid`).
 
@@ -37,7 +39,32 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
-`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. `app/error.tsx` uses `error-screen.tsx`.
+## Focus after an action
+
+A keyboard or screen reader user must not lose their place. `FocusKeeper` (`app/layout.tsx`) does this for all forms:
+
+- If the server refused a field, focus moves to the first field with `aria-invalid`.
+- If the sent form is gone, focus moves to the closest element around it with `data-focus-target`. If there is none, it moves to the first element on the page with `data-focus-target="result"`, then to the `h1`.
+
+`Card` with `focusTarget` is such an element. A screen reader reads its title and text, which tell the new state. Each form that can go away needs one of these values:
+
+- `"result"`: the card shows a new state, also on a page that the action opens.
+- `"around"`: the card stays around its form. A visit to its page must not move focus to it.
+
+A spec in `tests/e2e` calls `expectFocus` for each of these cards. A pending `Button` uses `aria-disabled`, not `disabled`, so it keeps focus.
+
+## Forms and data
+
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. Each form gives it the failed state to show when the request does not reach the server or gets no usable answer. `form-data.ts` reads form fields.
+
+A failed send must not lose typed text:
+
+- An action with typed fields returns them in `typed`, and the form uses them as default values. Thus a post without JavaScript keeps them. The sign up, sign in and finish account actions do not return them. Never return a password. Keep typed text only in this action state, never in storage or a cookie.
+- Before it saves, an action of a signed-in form calls `isSignedOut` and returns `unauthenticated`. The form offers sign in in a new tab.
+- A post without JavaScript has no `next-action` header. `isSignedOut` and `redirectScriptlessPost` then redirect in the action (303). Never return a failed state for an ended session to such a post: the page redirect answers 307, which posts to `/sign-in` and shows "Server Action unavailable".
+- A failed request can have saved. Its message says to check before a second send. An action that the server does not know (a new deployment) goes to the error screen.
+- A form with a select that has a returned value gives it a `key` from `posted`. React resets a form that was sent before hydration, and does not change the default of a mounted select.
+- For a server action request, `proxy.ts` and `isSignedOut` do not delete the cookies of an ended session, because a cookie change renders the page again and the redirect loses the text. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). A form must work before the page hydrates and without JavaScript. Thus a field that depends on another field is always in the server HTML, and a `when-` class in `app/globals.css` hides it with `:has()`. Do not render it from client state. `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits
 
@@ -46,6 +73,7 @@ The database applies these limits to each account, for each period of 24 hours b
 | Action | Limit |
 |---|---|
 | Post a problem | 30 |
+| Send a job to one developer (`11-direct-jobs`) | 10, and 3 to one developer |
 | Apply | 30 |
 | Pick a developer, one problem | 3 |
 | Pick a developer, all problems | 30 |

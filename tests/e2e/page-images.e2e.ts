@@ -62,6 +62,22 @@ test("an owner adds and removes images that follow the page, and a member report
     await page.getByLabel(label).fill("Bread.");
   }
   await page.getByRole("button", { name: "Save page" }).click();
+  await expect(page.getByLabel("Logo file")).toBeVisible();
+
+  const plain = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+  const without = await plain.newPage();
+  healthy(without);
+  await without.goto("/profile/public-page");
+  await expect(without.locator("noscript p").first()).toContainText(
+    "Turn on JavaScript.",
+  );
+  await without.getByLabel("Logo file").setInputFiles(await photo(page));
+  await without.getByRole("button", { name: "Add logo" }).click();
+  await expect(without).toHaveURL(/\/profile\/public-page$/);
+  await plain.close();
 
   await page.getByLabel("Logo file").setInputFiles({
     name: "notes.png",
@@ -73,6 +89,7 @@ test("an owner adds and removes images that follow the page, and a member report
   await page.getByLabel("Logo file").setInputFiles(await photo(page));
   await page.getByRole("button", { name: "Add logo" }).click();
   await expect(page.getByText("To use a different logo, remove this one first.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Logo" })).toBeFocused();
   await page.getByLabel("Photo file").setInputFiles(await photo(page));
   await page.getByRole("button", { name: "Add photo" }).click();
   await expect(page.getByText("We added your photo.")).toBeVisible();
@@ -112,11 +129,12 @@ test("an owner adds and removes images that follow the page, and a member report
 
   await signOut(page);
   await signIn(page, vendor.email);
-  await expect(heading(page, vendor.name)).toBeVisible();
+  await expect(heading(page, vendor.name)).toBeFocused();
   await page.goto("/profile/public-page");
   await page.getByText("Remove photo 1").click();
   await page.getByRole("button", { name: "Delete image" }).filter({ visible: true }).click();
   await expect(page.getByText("No photos.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Photos" })).toBeFocused();
   expect((await visitor.request.get(shown)).status()).toBe(404);
   expect((await cached()).status()).toBe(404);
   await visitor.context().close();

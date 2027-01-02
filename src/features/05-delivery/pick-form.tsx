@@ -17,17 +17,19 @@ export function PickDeveloperForm({
   readonly developerId: string;
   readonly developerName: string;
 }) {
-  const [state, action, pending] = useActionState(
-    pickAction.bind(null, problemId, developerId),
-    initial,
-  );
+  const [state, action, pending] = useActionState(pickAction, initial);
   return (
     <form action={action} className="form">
+      <input type="hidden" name="problemId" value={problemId} />
+      <input type="hidden" name="developerId" value={developerId} />
       <FormError
         message={
           state.status === "failed"
             ? pickMessages[state.error.code]
             : undefined
+        }
+        signedOut={
+          state.status === "failed" && state.error.code === "unauthenticated"
         }
       />
       <ConfirmButton

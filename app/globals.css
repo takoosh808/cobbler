@@ -265,6 +265,10 @@ main:focus {
   gap: var(--space-4);
 }
 
+.card__body {
+  display: contents;
+}
+
 .page > .card + .card,
 .page > .steps + .card {
   padding-top: var(--space-8);
@@ -275,6 +279,15 @@ main:focus {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+
+.form:not(:has([name="role"] option[value="business"]:checked)) .when-business,
+.form:not(:has([name="role"] option[value="developer"]:checked))
+  .when-developer,
+.form:not(:has([name="type"] option[value="bug"]:checked))
+  .when-bug:not(:has([aria-invalid="true"])),
+.form:has([name="unpaid"]:checked) .when-paid {
+  display: none;
 }
 
 .field {
@@ -368,7 +381,7 @@ select.field__control {
   cursor: pointer;
 }
 
-.button:active:not(:disabled) {
+.button:active:not(:disabled):not([aria-disabled="true"]) {
   box-shadow: 0 1px 0 var(--color-ink-soft);
   translate: 0 3px;
 }
@@ -378,7 +391,7 @@ select.field__control {
   color: var(--color-field);
 }
 
-.button--primary:hover:not(:disabled) {
+.button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--color-ink-hover);
   color: var(--color-field);
 }
@@ -388,7 +401,7 @@ select.field__control {
   color: var(--color-ink);
 }
 
-.button--secondary:hover:not(:disabled) {
+.button--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--color-ink);
   color: var(--color-field);
 }
@@ -399,11 +412,12 @@ select.field__control {
   color: var(--color-field);
 }
 
-.button--danger:hover:not(:disabled) {
+.button--danger:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--color-danger-strong);
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   box-shadow: none;
   cursor: not-allowed;
   border-style: dashed;
@@ -538,10 +552,9 @@ select.field__control {
 
 .profile-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  align-items: start;
-  column-gap: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   content-visibility: auto;
   contain-intrinsic-block-size: auto 7.5rem;
 }
@@ -551,6 +564,7 @@ select.field__control {
 }
 
 .profile-card__image {
+  flex: none;
   width: 6rem;
   height: 6rem;
   border-radius: var(--radius);
@@ -576,6 +590,7 @@ select.field__control {
 
 .profile-card__text {
   display: flex;
+  flex: 1 1 10rem;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
@@ -872,18 +887,40 @@ select.field__control {
     padding-block: var(--space-2);
   }
 
-  .shell-nav ul {
-    gap: 0 var(--space-4);
+  .shell-brand {
+    white-space: nowrap;
   }
 
   .shell-menu {
-    gap: 0 var(--space-4);
+    display: block;
+    width: 100%;
     font-size: 1rem;
   }
 
+  .shell-nav,
+  .shell-nav ul {
+    display: inline;
+  }
+
+  .shell-nav li {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .shell-menu .shell-link {
+    min-height: 44px;
+    padding-inline: var(--space-2);
+  }
+
+  .shell-menu form {
+    display: inline-block;
+    margin-inline-start: var(--space-2);
+    vertical-align: middle;
+  }
+
   .shell-menu .button {
-    min-height: var(--target-size);
-    padding-inline: var(--space-4);
+    min-height: 44px;
+    padding: 0 var(--space-4);
   }
 
   .porch {
@@ -913,21 +950,6 @@ select.field__control {
 }
 
 @media (max-width: 48rem) {
-  .shell-menu {
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    width: 100%;
-  }
-
-  .shell-nav {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .shell-menu .button {
-    white-space: nowrap;
-  }
-
   .problem-card .steps {
     position: relative;
     display: grid;
