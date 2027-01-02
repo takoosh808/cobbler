@@ -2,9 +2,10 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { formText } from "../../shared/form-data";
+import { formText, typedText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { readProblemValues } from "../03-problems/form-values";
+import { isSignedOut } from "../../shared/supabase/server";
+import { problemFieldNames, readProblemValues } from "../03-problems/form-values";
 import type { ProblemFormState } from "../03-problems/actions";
 import { createProblem } from "../03-problems/server";
 import { pageOwner } from "../07-public-pages/server";
@@ -20,12 +21,16 @@ export async function sendJobAction(
   _previous: ProblemFormState,
   formData: FormData,
 ): Promise<ProblemFormState> {
+  const typed = typedText(formData, problemFieldNames);
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, typed };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, typed };
   }
   const developer = await pageOwner(pageId);
   if (!developer) {
-    return { status: "failed", error: { code: "not-found" } };
+    return { status: "failed", error: { code: "not-found" }, typed };
   }
   const result = await createProblem(
     readProblemValues(formData),
@@ -34,10 +39,7 @@ export async function sendJobAction(
   if (result.ok) {
     redirect(`/problems/${result.value.id.value}`);
   }
-  if (result.error.code === "unauthenticated") {
-    redirect("/sign-in");
-  }
-  return { status: "failed", error: result.error };
+  return { status: "failed", error: result.error, typed };
 }
 
 export async function acceptOfferAction(

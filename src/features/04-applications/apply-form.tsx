@@ -30,13 +30,14 @@ export function ApplyForm({
   readonly termsVersion: number;
   readonly maxLength: number;
 }) {
-  const { state, pending, form } = useFormAction(applyAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(applyAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
   return (
     <Card title="Apply">
-      <FormError message={error && formMessages[error.code]} />
+      <FormError message={error && formMessages[error.code]} signedOut={error?.code === "unauthenticated"} />
       <form {...form} className="form">
         <input type="hidden" name="problemId" value={problemId} />
         <input type="hidden" name="termsVersion" value={termsVersion} />
@@ -44,6 +45,9 @@ export function ApplyForm({
           name="message"
           label="Message to the vendor"
           hint={`Tell how you will solve it. Use ${String(maxLength)} characters or less. You can apply only one time. You cannot edit it later.`}
+          defaultValue={
+            state.status === "failed" ? state.typed?.["message"] : undefined
+          }
           maxLength={maxLength}
           errors={
             error?.code === "invalid-input" && error.fields.message

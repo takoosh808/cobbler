@@ -14,18 +14,22 @@ const messages: Readonly<Record<RequestProfessorError["code"], string>> = {
 };
 
 export function ProfessorForm({ maxLength }: { readonly maxLength: number }) {
-  const { state, pending, form } = useFormAction(requestProfessorAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(requestProfessorAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
   return (
     <>
-      <FormError message={error && messages[error.code]} />
+      <FormError message={error && messages[error.code]} signedOut={error?.code === "unauthenticated"} />
       <form {...form} className="form">
         <TextAreaField
           name="details"
           label="Where you teach"
           hint={`Tell the school, the course and how the site owner can check this. Use ${String(maxLength)} characters or less. Only you and the site owner can read it.`}
+          defaultValue={
+            state.status === "failed" ? state.typed?.["details"] : undefined
+          }
           maxLength={maxLength}
           errors={
             error?.code === "invalid-input" && error.fields.details

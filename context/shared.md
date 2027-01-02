@@ -37,7 +37,13 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
-`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. Each form gives it the failed state to show when the request does not reach the server or gets no usable answer. `form-data.ts` reads form fields.
+
+A failed send must not lose typed text:
+
+- An action with typed fields returns them in `typed`, and the form uses them as default values. Thus a post without JavaScript keeps them. Never return a password. Keep typed text only in this action state, never in storage or a cookie.
+- Before it saves, such an action calls `isSignedOut` and returns `unauthenticated`. It does not redirect. The form offers sign in in a new tab.
+- For a server action request, `proxy.ts` and `isSignedOut` do not delete the cookies of an ended session, because a cookie change renders the page again and the redirect loses the text. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits
 

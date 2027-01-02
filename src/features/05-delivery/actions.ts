@@ -2,9 +2,10 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Result } from "../../shared";
-import { formText } from "../../shared/form-data";
+import type { Result, Unauthenticated } from "../../shared";
+import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
+import { isSignedOut } from "../../shared/supabase/server";
 import type {
   AcceptWorkError,
   CancelJobError,
@@ -25,7 +26,31 @@ import {
 
 export type ActionState<Failure> =
   | { readonly status: "idle" }
-  | { readonly status: "failed"; readonly error: Failure };
+  | {
+      readonly status: "failed";
+      readonly error: Failure;
+      readonly typed?: Typed;
+    };
+
+async function textStep<Failure extends { readonly code: string }>(
+  formData: FormData,
+  name: string,
+  run: () => Promise<Result<Job, Failure>>,
+): Promise<ActionState<Failure | Unreachable | Unauthenticated>> {
+  const typed = typedText(formData, [name, "link"]);
+  if (!readSupabaseConfig()) {
+    return { status: "failed", error: { code: "unavailable" }, typed };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, typed };
+  }
+  const result = await run();
+  if (result.ok) {
+    refresh();
+    return { status: "idle" };
+  }
+  return { status: "failed", error: result.error, typed };
+}
 
 interface Unreachable {
   readonly code: "unavailable";
@@ -72,7 +97,7 @@ export async function submitWorkAction(
   _previous: ActionState<SubmitWorkError>,
   formData: FormData,
 ): Promise<ActionState<SubmitWorkError>> {
-  return step(() =>
+  return textStep(formData, "notes", () =>
     submitWork(formText(formData, "jobId"), {
       revision: formText(formData, "revision"),
       link: formText(formData, "link"),
@@ -85,7 +110,7 @@ export async function requestChangesAction(
   _previous: ActionState<RequestChangesError>,
   formData: FormData,
 ): Promise<ActionState<RequestChangesError>> {
-  return step(() =>
+  return textStep(formData, "note", () =>
     requestChanges(formText(formData, "jobId"), {
       revision: formText(formData, "revision"),
       note: formText(formData, "note"),

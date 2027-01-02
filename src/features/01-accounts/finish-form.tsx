@@ -37,9 +37,10 @@ const roleLabels: Readonly<Record<Role, string>> = {
 };
 
 export function FinishAccountForm() {
-  const { state, pending, form } = useFormAction(completeAccountAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(completeAccountAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
   const [role, setRole] = useState<Role>();
   const errorsFor = (field: keyof typeof fieldMessages) =>

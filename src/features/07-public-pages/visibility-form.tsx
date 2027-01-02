@@ -5,9 +5,10 @@ import { useFormAction } from "../../shared/use-form-action";
 import { setVisibilityAction } from "./actions";
 
 export function VisibilityForm({ isPublic }: { readonly isPublic: boolean }) {
-  const { state, pending, form } = useFormAction(setVisibilityAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(setVisibilityAction,
+    { status: "idle" },
+    { status: "failed" },
+  );
   return (
     <form {...form} className="form">
       <input type="hidden" name="isPublic" value={String(!isPublic)} />

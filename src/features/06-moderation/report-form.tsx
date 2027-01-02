@@ -42,10 +42,12 @@ export function ReportForm({
   readonly detailsLimit: number;
   readonly title?: string | undefined;
 }) {
-  const { state, pending, form } = useFormAction(reportAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(reportAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
+  const typed = state.status === "failed" ? state.typed : undefined;
   const fields = error?.code === "invalid-input" ? error.fields : undefined;
   return (
     <details className="report">
@@ -64,12 +66,13 @@ export function ReportForm({
           <form {...form} className="form">
             <input type="hidden" name="kind" value={kind} />
             <input type="hidden" name="targetId" value={targetId} />
-            <FormError message={error && formMessages[error.code]} />
+            <FormError message={error && formMessages[error.code]} signedOut={error?.code === "unauthenticated"} />
             <SelectField
               id={`report-reason-${targetId}`}
               name="reason"
               label="Reason"
               options={reasons}
+              defaultValue={typed?.["reason"]}
               placeholder="Select a reason"
               errors={fields?.reason ? ["Select a reason."] : undefined}
               required
@@ -79,6 +82,7 @@ export function ReportForm({
               name="details"
               label="What happened?"
               hint={`Use ${String(detailsLimit)} characters or less.`}
+              defaultValue={typed?.["details"]}
               maxLength={detailsLimit}
               errors={
                 fields?.details

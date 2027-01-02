@@ -2,9 +2,10 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { formText } from "../../shared/form-data";
+import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { readProblemValues } from "./form-values";
+import { isSignedOut } from "../../shared/supabase/server";
+import { problemFieldNames, readProblemValues } from "./form-values";
 import type {
   CloseProblemError,
   CreateProblemError,
@@ -17,6 +18,7 @@ export type ProblemFormState =
   | {
       readonly status: "failed";
       readonly error: CreateProblemError | UpdateProblemError;
+      readonly typed?: Typed;
     };
 
 export type CloseProblemState =
@@ -27,8 +29,12 @@ export async function saveProblemAction(
   _previous: ProblemFormState,
   formData: FormData,
 ): Promise<ProblemFormState> {
+  const typed = typedText(formData, problemFieldNames);
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, typed };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, typed };
   }
   const values = readProblemValues(formData);
   const problemId = formData.has("problemId")
@@ -41,13 +47,10 @@ export async function saveProblemAction(
   if (result.ok) {
     redirect(`/problems/${result.value.id.value}`);
   }
-  if (result.error.code === "unauthenticated") {
-    redirect("/sign-in");
-  }
   if (result.error.code === "problem-closed") {
     refresh();
   }
-  return { status: "failed", error: result.error };
+  return { status: "failed", error: result.error, typed };
 }
 
 export async function closeProblemAction(

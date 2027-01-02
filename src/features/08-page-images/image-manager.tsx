@@ -43,9 +43,10 @@ function RemoveForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(removeImageAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(removeImageAction,
+    { status: "idle" },
+    { status: "failed" },
+  );
   return (
     <form {...form}>
       <input type="hidden" name="imageId" value={image.id} />
@@ -73,12 +74,21 @@ function DescribeForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(describeImageAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(describeImageAction,
+    { status: "idle" },
+    { status: "failed", error: "unavailable" },
+  );
   return (
     <form {...form} className="form">
       <input type="hidden" name="imageId" value={image.id} />
+      <FormError
+        message={
+          state.status === "failed" && state.error === "unauthenticated"
+            ? messages.unauthenticated
+            : undefined
+        }
+        signedOut
+      />
       <FormStatus
         message={
           state.status === "saved" && !pending
@@ -96,7 +106,7 @@ function DescribeForm({
             : "Screen readers read this."
         }
         errors={
-          state.status === "failed"
+          state.status === "failed" && state.error !== "unauthenticated"
             ? [
                 state.error === "no-description"
                   ? messages["no-description"]
@@ -104,7 +114,13 @@ function DescribeForm({
               ]
             : undefined
         }
-        defaultValue={image.description ?? ""}
+        defaultValue={
+          (state.status === "idle"
+            ? undefined
+            : state.typed?.["description"]) ??
+          image.description ??
+          ""
+        }
         maxLength={imageLimits.description}
         required
       />
@@ -162,6 +178,9 @@ function AddForm({
       <FormError
         message={
           state.status === "failed" ? messages[state.error] : undefined
+        }
+        signedOut={
+          state.status === "failed" && state.error === "unauthenticated"
         }
       />
       <FormStatus

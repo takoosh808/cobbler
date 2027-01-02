@@ -42,7 +42,11 @@ export function EmailRequestForm({
 }) {
   const [blocked, setBlocked] = useState(false);
   const { action, fieldId, label } = requests[kind];
-  const { state, pending, form } = useFormAction(action, { status: "idle" });
+  const { state, pending, form } = useFormAction(
+    action,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
 
   return (

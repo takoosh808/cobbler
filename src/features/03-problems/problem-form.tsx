@@ -99,14 +99,21 @@ export function ProblemForm<Path extends string>({
   readonly backLabel: string;
   readonly send?: SendProblem | undefined;
 }) {
-  const { state, pending, form } = useFormAction(send ?? saveProblemAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(send ?? saveProblemAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
-  const [type, setType] = useState(ticket?.type ?? "");
-  const [unpaid, setUnpaid] = useState(values?.rewardUsd === null);
+  const typed = state.status === "failed" ? state.typed : undefined;
+  const locked = termsLocked ? undefined : typed;
+  const [chosenType, setType] = useState<string>();
+  const [chosenUnpaid, setUnpaid] = useState<boolean>();
+  const type = chosenType ?? typed?.["type"] ?? ticket?.type ?? "";
+  const unpaid =
+    chosenUnpaid ??
+    (locked ? locked["unpaid"] !== undefined : values?.rewardUsd === null);
   const fieldMessages: Readonly<Record<ProblemField, string>> = {
     title: `Enter a title of ${String(limits.title)} visible characters or less, on one line. ${hiddenCharacterRule}`,
     type: "Select a type.",
@@ -134,6 +141,7 @@ export function ProblemForm<Path extends string>({
         message={
           error && ((send && sendMessages[error.code]) ?? formMessages[error.code])
         }
+        signedOut={error?.code === "unauthenticated"}
       />
       <form {...form} className="form">
         {problemId === null ? null : (
@@ -142,7 +150,7 @@ export function ProblemForm<Path extends string>({
         <TextField
           name="title"
           label="Title"
-          defaultValue={values?.title}
+          defaultValue={typed?.["title"] ?? values?.title}
           maxLength={limits.title}
           errors={errorsFor("title")}
           required
@@ -154,7 +162,7 @@ export function ProblemForm<Path extends string>({
               label="Type"
               options={types}
               placeholder="Select a type"
-              defaultValue={ticket?.type}
+              defaultValue={typed?.["type"] ?? ticket?.type}
               onChange={(event) => {
                 setType(event.target.value);
               }}
@@ -166,7 +174,7 @@ export function ProblemForm<Path extends string>({
               label="Priority"
               options={priorities}
               placeholder="Select a priority"
-              defaultValue={ticket?.priority}
+              defaultValue={typed?.["priority"] ?? ticket?.priority}
               errors={errorsFor("priority")}
               required
             />
@@ -180,7 +188,7 @@ export function ProblemForm<Path extends string>({
               ? "Tell what happens now and what a developer must know."
               : "Tell what is wrong and what a developer must know."
           }
-          defaultValue={values?.description}
+          defaultValue={typed?.["description"] ?? values?.description}
           maxLength={limits.description}
           errors={errorsFor("description")}
           required
@@ -190,7 +198,7 @@ export function ProblemForm<Path extends string>({
             name="stepsToReproduce"
             label="Steps to reproduce"
             hint="Tell the steps that show the bug."
-            defaultValue={ticket?.stepsToReproduce}
+            defaultValue={typed?.["stepsToReproduce"] ?? ticket?.stepsToReproduce}
             maxLength={limits.stepsToReproduce}
             errors={errorsFor("stepsToReproduce")}
             required
@@ -202,7 +210,7 @@ export function ProblemForm<Path extends string>({
             label="Expected result"
             hint={`Tell what must happen instead. ${termsHint}`}
             readOnly={termsLocked}
-            defaultValue={ticket?.expectedResult}
+            defaultValue={locked?.["expectedResult"] ?? ticket?.expectedResult}
             maxLength={limits.expectedResult}
             errors={errorsFor("expectedResult")}
             required
@@ -213,7 +221,7 @@ export function ProblemForm<Path extends string>({
           label="Done when"
           hint={`Tell how you will know that the problem is solved. ${termsHint}`}
           readOnly={termsLocked}
-          defaultValue={values?.doneWhen}
+          defaultValue={locked?.["doneWhen"] ?? values?.doneWhen}
           maxLength={limits.doneWhen}
           errors={errorsFor("doneWhen")}
           required
@@ -223,7 +231,7 @@ export function ProblemForm<Path extends string>({
             <TextField
               name="technology"
               label="Technology used (optional)"
-              defaultValue={ticket?.technology ?? ""}
+              defaultValue={typed?.["technology"] ?? ticket?.technology ?? ""}
               maxLength={limits.technology}
               errors={errorsFor("technology")}
             />
@@ -232,7 +240,7 @@ export function ProblemForm<Path extends string>({
               label="Link (optional)"
               hint="One link that starts with https://"
               type="url"
-              defaultValue={ticket?.link ?? ""}
+              defaultValue={typed?.["link"] ?? ticket?.link ?? ""}
               maxLength={limits.link}
               errors={errorsFor("link")}
             />
@@ -266,7 +274,7 @@ export function ProblemForm<Path extends string>({
             min={limits.minRewardUsd}
             max={limits.maxRewardUsd}
             step={1}
-            defaultValue={values?.rewardUsd ?? undefined}
+            defaultValue={locked?.["rewardUsd"] ?? values?.rewardUsd ?? undefined}
             errors={errorsFor("rewardUsd")}
             required
           />
@@ -276,7 +284,7 @@ export function ProblemForm<Path extends string>({
           label="Category"
           options={categories}
           placeholder="Select a category"
-          defaultValue={values?.category}
+          defaultValue={typed?.["category"] ?? values?.category}
           errors={errorsFor("category")}
           required
         />

@@ -27,10 +27,12 @@ const fieldMessages: Readonly<Record<Exclude<ProfileField, "websiteUrl">, string
 };
 
 export function EditProfileForm({ profile }: { readonly profile: Profile }) {
-  const { state, pending, form } = useFormAction(updateProfileAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(updateProfileAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
+  const typed = state.status === "idle" ? undefined : state.typed;
   const errorsFor = (field: keyof typeof fieldMessages) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
@@ -38,13 +40,13 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
 
   return (
     <Card title="Edit profile" titleAs="h1">
-      <FormError message={error && formMessages[error.code]} />
+      <FormError message={error && formMessages[error.code]} signedOut={error?.code === "unauthenticated"} />
       <form {...form} className="form">
         <TextField
           name="displayName"
           label="Display name"
           autoComplete="name"
-          defaultValue={profile.displayName}
+          defaultValue={typed?.["displayName"] ?? profile.displayName}
           maxLength={80}
           errors={errorsFor("displayName")}
           required
@@ -53,7 +55,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
           name="bio"
           label="Bio"
           hint="Optional. Use 1000 characters or less."
-          defaultValue={profile.bio}
+          defaultValue={typed?.["bio"] ?? profile.bio}
           maxLength={1000}
           errors={errorsFor("bio")}
         />
@@ -64,7 +66,7 @@ export function EditProfileForm({ profile }: { readonly profile: Profile }) {
           inputMode="url"
           autoComplete="url"
           hint="Optional. Must start with https://"
-          defaultValue={profile.websiteUrl ?? ""}
+          defaultValue={typed?.["websiteUrl"] ?? profile.websiteUrl ?? ""}
           maxLength={200}
           errors={
             error?.code === "invalid-input"

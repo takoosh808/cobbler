@@ -34,12 +34,14 @@ export function ReviewForms({
   readonly noteLimit: number;
   readonly unpaid: boolean;
 }) {
-  const accept = useFormAction(acceptWorkAction, {
-    status: "idle",
-  });
-  const changes = useFormAction(requestChangesAction, {
-    status: "idle",
-  });
+  const accept = useFormAction(acceptWorkAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
+  const changes = useFormAction(requestChangesAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const acceptError =
     accept.state.status === "failed" ? accept.state.error : undefined;
   const changeError =
@@ -60,13 +62,18 @@ export function ReviewForms({
         </form>
       </Card>
       <Card title="Ask for changes">
-        <FormError message={changeError && changeMessages[changeError.code]} />
+        <FormError message={changeError && changeMessages[changeError.code]} signedOut={changeError?.code === "unauthenticated"} />
         <form {...changes.form} className="form">
           <input type="hidden" name="jobId" value={jobId} />
           <input type="hidden" name="revision" value={revision} />
           <TextAreaField
             name="note"
             label="What must change"
+            defaultValue={
+              changes.state.status === "failed"
+                ? changes.state.typed?.["note"]
+                : undefined
+            }
             maxLength={noteLimit}
             errors={
               changeError?.code === "invalid-input" && changeError.fields.note

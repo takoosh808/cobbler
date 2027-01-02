@@ -18,9 +18,10 @@ export function ConfirmLinkForm({
   readonly type: string;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(confirmEmailLinkAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(confirmEmailLinkAction,
+    { status: "idle" },
+    { status: "failed", error: "unavailable" },
+  );
   return (
     <form {...form} className="form">
       <FormError

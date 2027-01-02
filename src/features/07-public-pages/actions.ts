@@ -3,15 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { formText } from "../../shared/form-data";
+import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
+import { isSignedOut } from "../../shared/supabase/server";
 import type { SavePageError } from "./owning";
 import { savePage, setPageVisibility } from "./server";
 
 export type SavePageState =
   | { readonly status: "idle" }
-  | { readonly status: "saved" }
-  | { readonly status: "failed"; readonly error: SavePageError };
+  | { readonly status: "saved"; readonly typed: Typed }
+  | {
+      readonly status: "failed";
+      readonly error: SavePageError;
+      readonly typed?: Typed;
+    };
 
 export type VisibilityState =
   | { readonly status: "idle" }
@@ -19,12 +24,26 @@ export type VisibilityState =
 
 const editPath = "/profile/public-page";
 
+const pageFieldNames = [
+  "trade",
+  "story",
+  "goods",
+  "address",
+  "openingHours",
+  "about",
+  "startPriceUsd",
+];
+
 export async function savePageAction(
   _previous: SavePageState,
   formData: FormData,
 ): Promise<SavePageState> {
+  const typed = typedText(formData, pageFieldNames);
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, typed };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, typed };
   }
   const result = await savePage({
     trade: formText(formData, "trade"),
@@ -37,12 +56,9 @@ export async function savePageAction(
   });
   if (result.ok) {
     revalidatePath(editPath);
-    return { status: "saved" };
+    return { status: "saved", typed };
   }
-  if (result.error.code === "unauthenticated") {
-    redirect("/sign-in");
-  }
-  return { status: "failed", error: result.error };
+  return { status: "failed", error: result.error, typed };
 }
 
 export async function setVisibilityAction(

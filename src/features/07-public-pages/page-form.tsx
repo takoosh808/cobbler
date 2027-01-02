@@ -38,10 +38,12 @@ export function PageForm({
   readonly limits: typeof pageLimits;
   readonly defaultTrade?: string | undefined;
 }) {
-  const { state, pending, form } = useFormAction(savePageAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(savePageAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
+  const typed = state.status === "idle" ? undefined : state.typed;
   const failed = (field: PageField) =>
     error?.code === "invalid-input" && error.fields[field] !== undefined;
   const vendor = page?.kind === "business" ? page : undefined;
@@ -56,7 +58,7 @@ export function PageForm({
       name={name}
       label={label}
       hint={`${hint} Use ${String(limits[name])} characters or less.`}
-      defaultValue={value}
+      defaultValue={typed?.[name] ?? value}
       maxLength={limits[name]}
       errors={
         failed(name)
@@ -71,14 +73,14 @@ export function PageForm({
 
   return (
     <Card title="My public page" titleAs="h1">
-      <FormError message={error && formMessages[error.code]} />
+      <FormError message={error && formMessages[error.code]} signedOut={error?.code === "unauthenticated"} />
       <form {...form} className="form">
         <SelectField
           name="trade"
           label="Trade"
           options={trades}
           placeholder="Select a trade"
-          defaultValue={page?.trade ?? defaultTrade ?? ""}
+          defaultValue={typed?.["trade"] ?? page?.trade ?? defaultTrade ?? ""}
           errors={failed("trade") ? ["Select a trade."] : undefined}
           required
         />
@@ -111,7 +113,7 @@ export function PageForm({
               min={limits.minStartPriceUsd}
               max={limits.maxStartPriceUsd}
               step={1}
-              defaultValue={developer?.startPriceUsd}
+              defaultValue={typed?.["startPriceUsd"] ?? developer?.startPriceUsd}
               errors={
                 failed("startPriceUsd")
                   ? [
