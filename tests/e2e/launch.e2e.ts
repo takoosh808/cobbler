@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { z } from "zod";
 import {
   fillTicket,
+  expectFocus,
   fitsViewport,
   heading,
   newPerson,
@@ -87,15 +88,20 @@ launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
   await expect(heading(page, title)).toBeVisible();
 
   await developer.goto(page.url());
-  await developer.getByLabel("Message to the vendor").fill("Test.");
+  const message = developer.getByLabel("Message to the vendor");
+  await message.fill("   ");
   await developer.getByRole("button", { name: "Send application" }).click();
-  await expect(developer.getByText(/^You applied /)).toBeVisible();
+  await expect(message).toBeFocused();
+  await message.fill("Test.");
+  await developer.getByRole("button", { name: "Send application" }).click();
+  await expectFocus(developer, "Your application", "You applied");
 
   await page.reload();
   await page.getByText(`Pick ${developerName}`).click();
   await fitsViewport(page);
   await page.getByRole("button", { name: "Confirm pick" }).click();
   await expect(page).toHaveURL(/\/jobs\//);
+  await expectFocus(page, "Next step", "must submit the work");
   const job = page.url();
   const step = page.locator('[aria-current="step"]');
   await expect(step).toContainText("Send the work");
@@ -103,6 +109,7 @@ launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
 
   await developer.goto(job);
   await submit(developer, "Submit work");
+  await expectFocus(developer, "Next step", "must review your work");
   const deadline = /must review the work before .+ UTC/;
   await expect(developer.getByText(deadline)).toBeVisible();
   await fitsViewport(developer);
@@ -118,6 +125,7 @@ launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
     page.getByRole("heading", { name: "Changes requested", level: 2, exact: true }),
   ).toBeVisible();
   await fitsViewport(page);
+  await expectFocus(page, "Next step", "must resubmit the work");
   await developer.reload();
   await expect(developer.getByText("Send it again.")).toBeVisible();
   await submit(developer, "Resubmit work");
@@ -125,9 +133,9 @@ launch("the full v1 path works on the site", { tag: "@desktop" }, async ({
   await page.reload();
   await page.getByText("Accept work").click();
   await page.getByRole("button", { name: "Confirm acceptance" }).click();
-  await expect(page.getByText("Payment not confirmed")).toBeVisible();
+  await expectFocus(page, "Payment", "Payment occurs outside this site");
   await confirmPayment(page, "I sent the payment");
-  await expect(page.getByText("You confirmed.")).toBeVisible();
+  await expectFocus(page, "Payment", "You confirmed.");
   await fitsViewport(page);
   await developer.goto(job);
   await confirmPayment(developer, "I received the payment");

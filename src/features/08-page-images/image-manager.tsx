@@ -230,8 +230,13 @@ export function ImageManager({
       {(["logo", "photo"] as const).map((kind) => {
         const shown = images.filter((image) => image.kind === kind);
         return (
-          <section key={kind} className="images">
-            <h3>{kind === "logo" ? "Logo" : "Photos"}</h3>
+          <section
+            key={kind}
+            className="images"
+            aria-labelledby={`images-${kind}`}
+            data-focus-target="around"
+          >
+            <h3 id={`images-${kind}`}>{kind === "logo" ? "Logo" : "Photos"}</h3>
             <div role="status">
               <p>
                 {shown.length === 0

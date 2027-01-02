@@ -37,6 +37,23 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
+## Focus after an action
+
+A keyboard or screen reader user must not lose their place. `FocusKeeper` (`app/layout.tsx`) does this for all forms:
+
+- If the server refused a field, focus moves to the first field with `aria-invalid`.
+- If the sent form is gone, focus moves to the closest element around it with `data-focus-target`. If there is none, it moves to the first element on the page with `data-focus-target="result"`, then to the `h1`.
+
+`Card` with `focusTarget` is such an element. A screen reader reads its title and text, which tell the new state. Each form that can go away needs one of these values:
+
+- `"result"`: the card shows a new state, also on a page that the action opens.
+- `"around"`: the card stays around its form. A visit to its page must not move focus to it.
+
+A spec in `tests/e2e` calls `expectFocus` for each of these cards. A pending `Button` uses `aria-disabled`, not `disabled`, so it keeps focus.
+
+## Forms and data
+
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). A form must work before the page hydrates and without JavaScript. Thus a field that depends on another field is always in the server HTML, and a `when-` class in `app/globals.css` hides it with `:has()`. Do not render it from client state. `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits

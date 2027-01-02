@@ -13,7 +13,7 @@ export {
   type StatusTone,
 } from "./badge";
 export { Button, type ButtonProps } from "./button";
-export { Card, type CardProps } from "./card";
+export { Card, type CardProps, type FocusTarget } from "./card";
 export { CheckboxField, type CheckboxFieldProps } from "./checkbox-field";
 export {
   CompletedJobItem,
@@ -35,6 +35,7 @@ export {
   type JobProgressProps,
   type JobProgressState,
 } from "./job-progress";
+export { FocusKeeper } from "./focus-keeper";
 export { FormError, FormStatus, type NoticeProps } from "./notice";
 export { Pagination, type PaginationProps } from "./pagination";
 export {
