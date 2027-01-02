@@ -277,6 +277,15 @@ main:focus {
   gap: var(--space-6);
 }
 
+.form:not(:has([name="role"] option[value="business"]:checked)) .when-business,
+.form:not(:has([name="role"] option[value="developer"]:checked))
+  .when-developer,
+.form:not(:has([name="type"] option[value="bug"]:checked))
+  .when-bug:not(:has([aria-invalid="true"])),
+.form:has([name="unpaid"]:checked) .when-paid {
+  display: none;
+}
+
 .field {
   display: flex;
   flex-direction: column;
