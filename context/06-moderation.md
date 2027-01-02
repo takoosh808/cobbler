@@ -6,7 +6,7 @@ A signed-in account with a profile can report a problem, an account or a page im
 - a reason: `spam`, `scam`, `payment`, `offensive` or `other`
 - details (1 to 1000 characters, `paragraph_text` rules)
 
-An account cannot report itself, its own problem or its own image. For an image, `target_text` is the file name. To remove a reported image, see `context/08-page-images.md`. It can have only one open report for each target. A report is open until the owner sets `resolved_at`. An account can send 10 reports in 24 hours.
+An account cannot report itself, its own problem or its own image. For an image, `target_text` is the file name, and on the next line the description, if there is one. To remove a reported image, see `context/08-page-images.md`. It can have only one open report for each target. A report is open until the owner sets `resolved_at`. An account can send 10 reports in 24 hours.
 
 When a report is made, the database keeps a copy of the names, and of the reported problem, profile or public page text (`reporter_name`, `target_kind`, `target_name`, `target_title`, `target_text`). If an account is deleted, its reports and the reports about it stay. Only the references become empty.
 

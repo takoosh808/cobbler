@@ -24,6 +24,7 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ProblemList`, `ProblemCard`, `RewardBadge`, `StatusBadge`
 - `FilterBar` (a GET form)
 - `ApplicationList`, `ApplicationItem`
+- `ProfileList`, `ProfileCard` (only for the lists of `10-directories`)
 - `ConfirmButton`
 
 `AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width.

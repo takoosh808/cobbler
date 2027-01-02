@@ -18,6 +18,7 @@ For scope, read [stage criteria](../VISION.md). For security reports, see [secur
 - [Report content or read policies](src/features/06-moderation/context.md) - `src/features/06-moderation`
 - [Publish or hide a neighbor page](src/features/07-public-pages/context.md) - `src/features/07-public-pages`
 - [Upload, serve or remove images](src/features/08-page-images/context.md) - `src/features/08-page-images`
+- [List vendors or developers](src/features/10-directories/context.md) - `src/features/10-directories`
 
 ## Routes and browser behavior
 
@@ -28,8 +29,11 @@ For scope, read [stage criteria](../VISION.md). For security reports, see [secur
 - [Request password recovery](app/forgot-password/context.md) - `app/forgot-password`
 - [Serve page images](app/images/context.md) - `app/images`
 - [Fetch an image by ID](app/images/%5BimageId%5D/context.md) - `app/images/[imageId]`
+- [Serve a smaller card image](app/images/%5BimageId%5D/card/context.md) - `app/images/[imageId]/card`
 - [List my jobs](app/jobs/context.md) - `app/jobs`
 - [Review a specific job](app/jobs/%5BjobId%5D/context.md) - `app/jobs/[jobId]`
+- [Find a vendor](app/vendors/context.md) - `app/vendors`
+- [Find a developer](app/developers/context.md) - `app/developers`
 - [Handle invalid links](app/link-error/context.md) - `app/link-error`
 - [List my postings](app/my-problems/context.md) - `app/my-problems`
 - [Find a neighbor page](app/neighbors/context.md) - `app/neighbors`

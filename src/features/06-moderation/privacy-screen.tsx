@@ -18,6 +18,7 @@ const sections: readonly PolicySection[] = [
       "The business type or type of work that you select at account setup. Only you can read it.",
       "Public page of a vendor: trade, story, goods, address and opening hours.",
       "Public page of a developer: trade, about text and start price.",
+      "The descriptions that you give to photos. A developer gives each new photo a description.",
       "Logo and photos of your public page: one logo and at most 6 photos. Your browser makes them smaller. The site removes location data and other camera data from the files before it keeps them. The site cannot remove what you can see in a picture.",
       "If your public page is on or off.",
       "Problems with their ticket fields, applications and messages in applications.",
@@ -32,6 +33,7 @@ const sections: readonly PolicySection[] = [
     items: [
       "Signed-in users with a finished account can see profiles, problems, completed jobs and cancellation records.",
       "A public page is off until its owner turns it on. When it is on, anyone can see it, also without an account. It shows your display name, vendor or developer, and the data of the page. Signed-in users can also connect it to your profile.",
+      "When the page is on, signed-in users of the other account type also see it in a list: your display name, trade, the first line of your story or about text, your logo or first photo with its description, and for a vendor, whether you are an approved professor.",
       "The logo and photos follow the page. When the page is on, anyone can see and copy them. When it is off, only you and the site owner can see them.",
       "When the page of a vendor is on, anyone can also see the open problems of that vendor: ticket number, title, type, priority, current result or description, steps to reproduce, expected result, \"done when\" statement, technology, link, reward or no pay, and category. This includes problems posted before the page was on.",
       "Only you and the site owner can see your professor request. Anyone who can see an unpaid job can tell that its vendor was an approved professor.",
@@ -82,7 +84,7 @@ const sections: readonly PolicySection[] = [
       "The site has no button to delete your account or your reports.",
       "If the site owner deletes an account, the site deletes its sign-in data, profile, public page, images, problems, applications and jobs.",
       "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a vendor accepted also stays on record when the vendor account is deleted.",
-      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text. A report about an image keeps the file name, not the image.",
+      "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text. A report about an image keeps the file name and the description, not the image.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
       "You can ask the site owner to remove your name from the records that stay.",
       <>

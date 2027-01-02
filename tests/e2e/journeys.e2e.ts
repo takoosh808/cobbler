@@ -70,7 +70,7 @@ test("business and developer sign up, sign in and sign out", { tag: "@desktop" }
   const role = page.locator('dt:text-is("Role") + dd');
   const menu = page.getByRole("navigation", { name: "Main" }).getByRole("link");
   await expect(role).toHaveText("Vendor");
-  await expect(menu).toHaveText(["My problems", "Jobs", "My profile"]);
+  await expect(menu).toHaveText(["My problems", "Developers", "Jobs", "My profile"]);
 
   const cookies = await sessionCookies(page.context());
   expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
@@ -88,6 +88,7 @@ test("business and developer sign up, sign in and sign out", { tag: "@desktop" }
   await expect(role).toHaveText("Developer");
   await expect(menu).toHaveText([
     "Problems",
+    "Vendors",
     "My applications",
     "Jobs",
     "My profile",

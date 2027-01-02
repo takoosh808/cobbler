@@ -7,10 +7,12 @@ import {
   ConfirmButton,
   FormError,
   FormStatus,
+  TextField,
 } from "../../shared/ui";
 import { useFormAction } from "../../shared/use-form-action";
 import {
   addImageAction,
+  describeImageAction,
   removeImageAction,
   type AddImageState,
 } from "./actions";
@@ -27,6 +29,7 @@ const messages: Readonly<
   "too-large": "This image is too large. Select a smaller image.",
   full: "No space is available. Remove an image or try again in five minutes if an upload failed.",
   "no-page": "Save your page before you add images.",
+  "no-description": `Describe the photo in one line of ${String(imageLimits.description)} characters or less.`,
   "rate-limited":
     "You added too many images today. Wait until tomorrow, then try again.",
   unauthenticated: "You are signed out. Sign in, then try again.",
@@ -63,12 +66,63 @@ function RemoveForm({
   );
 }
 
+function DescribeForm({
+  image,
+  label,
+}: {
+  readonly image: PageImage;
+  readonly label: string;
+}) {
+  const { state, pending, form } = useFormAction(
+    describeImageAction.bind(null, image.id),
+    { status: "idle" },
+  );
+  return (
+    <form {...form} className="form">
+      <FormStatus
+        message={
+          state.status === "saved" && !pending
+            ? "We saved the description."
+            : undefined
+        }
+      />
+      <TextField
+        id={`description-${image.id}`}
+        name="description"
+        label={`Description of ${label}`}
+        hint={
+          image.description === null
+            ? "This photo has no description. Add one so that screen readers can read it."
+            : "Screen readers read this."
+        }
+        errors={
+          state.status === "failed"
+            ? [
+                state.error === "no-description"
+                  ? messages["no-description"]
+                  : "We could not save the description. Wait a moment, then try again.",
+              ]
+            : undefined
+        }
+        defaultValue={image.description ?? ""}
+        maxLength={imageLimits.description}
+        required
+      />
+      <Button type="submit" variant="secondary" pending={pending}>
+        Save description
+      </Button>
+    </form>
+  );
+}
+
 function AddForm({
   kind,
   count,
+  describe,
 }: {
   readonly kind: ImageKind;
   readonly count: number;
+  readonly describe: boolean;
 }) {
   const [state, setState] = useState<AddImageState>({ status: "idle" });
   const [pending, startTransition] = useTransition();
@@ -77,7 +131,9 @@ function AddForm({
 
   function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const file = new FormData(event.currentTarget).get("image");
+    const fields = new FormData(event.currentTarget);
+    const file = fields.get("image");
+    const description = fields.get("description");
     if (!(file instanceof File) || file.size === 0) {
       setState({ status: "failed", error: "wrong-type" });
       return;
@@ -90,6 +146,9 @@ function AddForm({
       }
       const upload = new FormData();
       upload.set("image", resized, "image");
+      if (typeof description === "string") {
+        upload.set("description", description);
+      }
       setState(
         await addImageAction(kind, upload).catch(
           (): AddImageState => ({ status: "failed", error: "unavailable" }),
@@ -140,6 +199,16 @@ function AddForm({
               required
             />
           </div>
+          {describe ? (
+            <TextField
+              key={count}
+              name="description"
+              label="Description of the photo"
+              hint="Say what the photo shows. Screen readers read this."
+              maxLength={imageLimits.description}
+              required
+            />
+          ) : null}
           <Button type="submit" pending={pending}>
             {kind === "logo" ? "Add logo" : "Add photo"}
           </Button>
@@ -151,8 +220,10 @@ function AddForm({
 
 export function ImageManager({
   images,
+  describePhotos,
 }: {
   readonly images: readonly PageImage[];
+  readonly describePhotos: boolean;
 }) {
   return (
     <>
@@ -184,16 +255,27 @@ export function ImageManager({
                         src={`/images/${image.id}`}
                         width={image.width}
                         height={image.height}
-                        alt={`Your ${label}`}
+                        alt={
+                          image.description === null
+                            ? `Your ${label}`
+                            : `Your ${label}: ${image.description}`
+                        }
                         className={kind === "logo" ? "logo" : "photo"}
                       />
+                      {describePhotos && kind === "photo" ? (
+                        <DescribeForm image={image} label={label} />
+                      ) : null}
                       <RemoveForm image={image} label={label} />
                     </li>
                   );
                 })}
               </ul>
             )}
-            <AddForm kind={kind} count={shown.length} />
+            <AddForm
+              kind={kind}
+              count={shown.length}
+              describe={describePhotos && kind === "photo"}
+            />
           </section>
         );
       })}

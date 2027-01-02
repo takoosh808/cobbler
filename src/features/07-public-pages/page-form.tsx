@@ -84,7 +84,7 @@ export function PageForm({
         />
         {role === "business" ? (
           <>
-            {text("story", "Story", "Tell who you are.", vendor?.story)}
+            {text("story", "Story", "Tell who you are. The start of the first line shows on your card in the list.", vendor?.story)}
             {text("goods", "Goods", "Tell what you sell or do.", vendor?.goods)}
             {text(
               "address",
@@ -101,7 +101,7 @@ export function PageForm({
           </>
         ) : (
           <>
-            {text("about", "About", "Tell what work you do.", developer?.about)}
+            {text("about", "About", "Tell what work you do. The start of the first line shows on your card in the list.", developer?.about)}
             <TextField
               name="startPriceUsd"
               label="Start price in US dollars"

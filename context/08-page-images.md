@@ -1,6 +1,6 @@
 # 08-page-images
 
-The owner of a public page can add and remove one logo and at most 6 photos.
+The owner of a public page can add and remove one logo and at most 6 photos. Each new photo of a developer needs a description of 1 to 150 characters (one line). A trigger refuses a photo without it. Screen readers read the description as the text of the image. The owner can change a description and cannot empty it. Photos from before this rule have no description until the owner adds one on the edit page.
 
 ## Rules
 
@@ -13,8 +13,9 @@ The owner of a public page can add and remove one logo and at most 6 photos.
 - A matching ETag returns 304 without downloading bytes after the database verifies visibility and file presence. Hidden or removed images still return 404 to visitors.
 - An owner can add 40 images in 24 hours, also after removals. `public.image_uploads` counts them. This stops a loop of add and remove, which fills the removal list.
 - The bucket `page-images` is private. It has the same size and type limits. A restrictive storage policy refuses all requests of visitors and members, also of the owner. Only the server writes and reads files, with `SUPABASE_SECRET_KEY`.
-- The owner is checked with the session of the user before the server uses that key. Members cannot insert or change rows. The owner can delete a row.
+- The owner is checked with the session of the user before the server uses that key. Members cannot insert rows. The owner can delete a row. A developer can change only the description of a photo.
 - `/images/[imageId]` checks access on each request (`read_page_image`). An image of a page that is off goes only to its owner. The browser must ask again each time (`private, no-cache`).
+- `/images/[imageId]/card` gives a smaller WebP copy for the directory cards, with the same access check. It makes the copy on each request.
 - `anon` can run `list_page_images` and `read_page_image` only.
 
 Without the secret key or the migration, public pages show no images and the edit page says that images are not available.
@@ -38,7 +39,7 @@ select vault.create_secret('<secret key>', 'storage_key');
 
 ## Remove a reported image
 
-Read the open reports (`context/06-moderation.md`). The report has the image id and the file name. To see the image, open `/images/<image id>` while the page is on, or open the bucket `page-images` in the dashboard. To remove it, run this in the SQL editor.
+Read the open reports (`context/06-moderation.md`). The report has the image id, the file name and the description, if there is one. To see the image, open `/images/<image id>` while the page is on, or open the bucket `page-images` in the dashboard. To remove it, run this in the SQL editor.
 
 ```sql
 delete from public.page_images where id = '<image id>';
