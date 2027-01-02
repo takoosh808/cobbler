@@ -47,6 +47,8 @@ The pages are these:
 - `/problems` shows open problems (`?category=`, `?type=` and `?after=`). The type filter uses `type_filter`, for the same reason as `category_filter`.
 - `/problems/new`, `/problems/[problemId]/edit` and `/my-problems` are in `screens.tsx`. Client forms and server actions are in `actions.ts`.
 
+The ticket form shows the steps to reproduce only for a bug, and hides the reward when "No pay" is checked (`context/shared.md`). The browser does not require these hidden fields. The server checks them.
+
 The app redirects signed-out visitors to `/sign-in` and unfinished accounts to `/finish-account`. Only a business can post a problem and use `/my-problems`. On the edit page, anyone but the owner gets the not found page. `04-applications` builds `/problems/[problemId]`. It can import this feature, but this feature cannot import it.
 
 The journeys for this stage are in `tests/e2e/problems.e2e.ts`.

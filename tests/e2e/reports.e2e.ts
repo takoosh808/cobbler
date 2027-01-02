@@ -15,6 +15,11 @@ async function send(page: Page, button: string) {
   await page.getByLabel("What happened?").fill("Asks for free work.");
   await fitsViewport(page);
   await page.getByRole("button", { name: "Send report" }).click();
+  await expect(
+    page
+      .locator("[data-focus-target]")
+      .filter({ hasText: "We received your report." }),
+  ).toBeFocused();
 }
 
 test("a member reports a problem and a person", { tag: "@desktop" }, async ({ page }) => {

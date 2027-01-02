@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import {
   fillTicket,
+  expectFocus,
   fitsViewport,
   heading,
   newPerson,
@@ -20,6 +21,9 @@ async function send(vendor: Page, developerPage: string, title: string) {
   await vendor.getByRole("button", { name: "Send job" }).click();
   await expect(heading(vendor, title)).toBeVisible();
   await expect(vendor.getByText("has not answered")).toBeVisible();
+  await expect(
+    vendor.getByRole("group", { name: /^Sent to / }),
+  ).toBeFocused();
 }
 
 async function openSent(developer: Page, title: string) {
@@ -58,7 +62,11 @@ test("a vendor sends a job to one developer", { tag: "@desktop" }, async ({
   await openSent(developer, refused);
   await developer.getByText("Refuse job").click();
   await developer.getByRole("button", { name: "Confirm refusal" }).click();
-  await expect(developer.getByText("You refused this job.")).toBeVisible();
+  await expectFocus(
+    developer,
+    `${owner.name} sent this job to you`,
+    "You refused this job.",
+  );
 
   const title = `Orders ${crypto.randomUUID().slice(0, 8)}`;
   await send(vendor, developerPage, title);
@@ -68,8 +76,15 @@ test("a vendor sends a job to one developer", { tag: "@desktop" }, async ({
   await developer.getByRole("button", { name: "Confirm acceptance" }).click();
   await expect(developer).toHaveURL(/\/jobs\//);
   await expect(developer.getByLabel("Link to your work")).toBeVisible();
+  await expectFocus(developer, "Submit your work", "Link to your work");
   await expect(developer.getByText("Send the job")).toBeVisible();
   await vendor.goto(developer.url());
   await expect(vendor.getByText("must submit the work")).toBeVisible();
+
+  const withdrawn = `Withdrawn ${crypto.randomUUID().slice(0, 8)}`;
+  await send(vendor, developerPage, withdrawn);
+  await vendor.getByText("Withdraw job").click();
+  await vendor.getByRole("button", { name: "Withdraw permanently" }).click();
+  await expectFocus(vendor, `Sent to ${worker.name}`, "This job is closed.");
   await context.close();
 });
