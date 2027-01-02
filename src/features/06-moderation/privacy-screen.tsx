@@ -88,7 +88,8 @@ const sections: readonly PolicySection[] = [
       "Completed job records stay, with both display names, the job title, the reward, the date and the payment state. Work that a vendor accepted also stays on record when the vendor account is deleted.",
       "Cancellation records stay, with the vendor name and the job title. Reports stay, with the display names, the reason, your text and a copy of the reported text. A report about an image keeps the file name and the description, not the image.",
       "Logs and backups of the services can also keep data after the deletion, for example your email address and IP address. Each service sets how long it keeps them.",
-      "You can ask the site owner to remove your name from the records that stay.",
+      "A completed job record keeps both display names from the time of completion. A cancellation record keeps the vendor name from the time of cancellation. A new display name does not change these records.",
+      "You can ask the site owner to remove your name from completed job records, cancellation records and reports.",
       <>
         For questions, or to see or delete your data, write to Travis Takushi at{" "}
         <a href="mailto:travistakushi@gmail.com">travistakushi@gmail.com</a>.
