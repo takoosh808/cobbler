@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import {
   fillTicket,
+  expectFocus,
   fitsViewport,
   heading,
   newPerson,
@@ -76,6 +77,7 @@ test("a vendor posts, edits and closes its own problem", { tag: "@desktop" }, as
   await fitsViewport(page);
   await page.getByRole("button", { name: "Close permanently" }).click();
   await expect(page.getByText(/^Closed /)).toBeVisible();
+  await expectFocus(page, "Problem closed", "no new applications");
   await expect(page.getByRole("link", { name: "Edit problem" })).toHaveCount(
     0,
   );

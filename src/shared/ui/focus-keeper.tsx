@@ -8,12 +8,13 @@ interface SentForm {
   busy: boolean;
 }
 
-const targetSelector = "[data-focus-target]";
+const aroundSelector = "[data-focus-target]";
+const resultSelector = '[data-focus-target="result"]';
 
 function targetsAround(form: HTMLFormElement): readonly HTMLElement[] {
   const found: HTMLElement[] = [];
   for (let node = form.parentElement; node; node = node.parentElement) {
-    if (node.matches(targetSelector)) {
+    if (node.matches(aroundSelector)) {
       found.push(node);
     }
   }
@@ -23,7 +24,7 @@ function targetsAround(form: HTMLFormElement): readonly HTMLElement[] {
 function replacement(around: readonly HTMLElement[]): HTMLElement | null {
   return (
     around.find((element) => element.isConnected) ??
-    document.querySelector<HTMLElement>(`main ${targetSelector}`) ??
+    document.querySelector<HTMLElement>(`main ${resultSelector}`) ??
     document.querySelector<HTMLElement>("main h1") ??
     document.querySelector<HTMLElement>("main")
   );

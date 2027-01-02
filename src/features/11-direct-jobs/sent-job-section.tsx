@@ -76,7 +76,7 @@ export function SentJobSection({
       {jobCard}
       {record}
       <Card
-        focusTarget
+        focusTarget="result"
         title={
           sender
             ? `Sent to ${recipient.name}`

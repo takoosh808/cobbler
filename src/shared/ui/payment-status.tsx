@@ -61,7 +61,7 @@ export function PaymentStatus({
   children,
 }: PaymentStatusProps) {
   return (
-    <Card title="Payment" titleAs={titleAs} focusTarget>
+    <Card title="Payment" titleAs={titleAs} focusTarget="result">
       <p>{summary(viewer, confirmedBy, window)}</p>
       <ul className="payment">
         {parties.map((party) => (

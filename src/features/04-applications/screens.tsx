@@ -139,6 +139,11 @@ async function OwnerSection({
           <CloseProblemForm problemId={id} />
         </Card>
       ) : null}
+      {problem.state.status === "closed" && !problem.state.taken ? (
+        <Card title="Problem closed" focusTarget="result">
+          <p>This problem is closed. It accepts no new applications.</p>
+        </Card>
+      ) : null}
       <h2>Applicants</h2>
       {after ? (
         <p>
@@ -221,7 +226,7 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
           problemId={problem.id.value}
           businessId={problem.businessId.value}
         />
-        <Card title="Your application" focusTarget>
+        <Card title="Your application" focusTarget="result">
           {job?.ok === true && job.value === null ? (
             <p>The vendor picked another developer.</p>
           ) : null}
@@ -251,7 +256,7 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
       />
     </>
   ) : (
-    <Card title="Apply" focusTarget>
+    <Card title="Apply" focusTarget="result">
       <p>
         {taken
           ? "This problem is taken. It accepts no new applications."

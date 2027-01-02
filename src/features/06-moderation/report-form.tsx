@@ -52,7 +52,7 @@ export function ReportForm({
       <summary className="button button--secondary report__toggle">
         {title ?? titles[kind]}
       </summary>
-      <div className="card report__panel" data-focus-target="">
+      <div className="card report__panel" data-focus-target="around">
         <FormStatus
           message={
             state.status === "sent"

@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { z } from "zod";
 import {
   fillTicket,
+  expectFocus,
   fitsViewport,
   heading,
   newPerson,
@@ -52,12 +53,6 @@ async function enter(page: Page, role: Role): Promise<string> {
 }
 
 const link = "https://example.com/work";
-
-async function expectFocus(page: Page, card: string, text: string) {
-  const group = page.getByRole("group", { name: card, exact: true });
-  await expect(group).toBeFocused();
-  await expect(group).toContainText(text);
-}
 
 async function submit(page: Page, button: string) {
   await page.getByLabel("Link to your work").fill(link);

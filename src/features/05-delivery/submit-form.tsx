@@ -35,7 +35,10 @@ export function SubmitWorkForm({
   const error = state.status === "failed" ? state.error : undefined;
   const fields = error?.code === "invalid-input" ? error.fields : undefined;
   return (
-    <Card title={previous ? "Resubmit your work" : "Submit your work"}>
+    <Card
+      title={previous ? "Resubmit your work" : "Submit your work"}
+      focusTarget="result"
+    >
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
         <input type="hidden" name="jobId" value={jobId} />

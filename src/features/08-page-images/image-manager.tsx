@@ -234,7 +234,7 @@ export function ImageManager({
             key={kind}
             className="images"
             aria-labelledby={`images-${kind}`}
-            data-focus-target=""
+            data-focus-target="around"
           >
             <h3 id={`images-${kind}`}>{kind === "logo" ? "Logo" : "Photos"}</h3>
             <div role="status">
