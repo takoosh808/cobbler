@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { FocusKeeper } from "../src/shared/ui";
 import "./globals.css";
 
 const newsreader = localFont({
@@ -23,7 +24,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={newsreader.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <FocusKeeper />
+      </body>
     </html>
   );
 }

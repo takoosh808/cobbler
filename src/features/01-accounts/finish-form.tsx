@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { tradeNames, tradesByRole } from "../../shared/trades";
 import {
   Button,
@@ -36,12 +35,17 @@ const roleLabels: Readonly<Record<Role, string>> = {
   developer: "Developer, I can help",
 };
 
+const tradeLabels: Readonly<Record<Role, string>> = {
+  business: "Business type",
+  developer: "What you do",
+};
+
 export function FinishAccountForm() {
-  const { state, pending, form } = useFormAction(completeAccountAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(completeAccountAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
-  const [role, setRole] = useState<Role>();
   const errorsFor = (field: keyof typeof fieldMessages) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]
@@ -60,12 +64,6 @@ export function FinishAccountForm() {
           name="role"
           label="My account type"
           hint="You cannot change this later."
-          onChange={(event) => {
-            const { value } = event.target;
-            setRole(
-              value === "business" || value === "developer" ? value : undefined,
-            );
-          }}
           placeholder="Select one"
           options={[
             { value: "business", label: roleLabels.business },
@@ -74,19 +72,20 @@ export function FinishAccountForm() {
           errors={errorsFor("role")}
           required
         />
-        {role === undefined ? null : (
-          <SelectField
-            key={role}
-            name="trade"
-            label={role === "business" ? "Business type" : "What you do"}
-            hint="You can skip this. Only you can see it."
-            placeholder="Skip for now"
-            options={tradesByRole[role].map((value) => ({
-              value,
-              label: tradeNames[value],
-            }))}
-          />
-        )}
+        {(["business", "developer"] as const).map((role) => (
+          <div key={role} className={`when-${role}`}>
+            <SelectField
+              name={`${role}Trade`}
+              label={tradeLabels[role]}
+              hint="You can skip this. Only you can see it."
+              placeholder="Skip for now"
+              options={tradesByRole[role].map((value) => ({
+                value,
+                label: tradeNames[value],
+              }))}
+            />
+          </div>
+        ))}
         <TextField
           name="displayName"
           label="Display name"

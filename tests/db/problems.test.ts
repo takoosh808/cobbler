@@ -2,9 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   closeProblemWith,
   createProblemWith,
+  getProblemWith,
   updateProblemWith,
 } from "../../src/features/03-problems/problems";
-import { member } from "./stack";
+import { saveLatest } from "./delivery-setup";
+import { member, raceAgainst } from "./stack";
 
 type Account = Awaited<ReturnType<typeof member>>;
 
@@ -65,7 +67,7 @@ describe("a business", () => {
       state: { status: "open" },
     });
     expect(
-      await updateProblemWith(business.client, id, {
+      await saveLatest(business, id, {
         ...input,
         title: "Fix payments",
       }),
@@ -85,12 +87,40 @@ describe("a business", () => {
         .select("id");
       expect(attempt.data).toEqual([]);
     }
-    expect(await updateProblemWith(business.client, id, input)).toEqual(
+    expect(await saveLatest(business, id, input)).toEqual(
       failed("problem-closed"),
     );
     expect(await closeProblemWith(business.client, id)).toEqual(
       failed("problem-closed"),
     );
+  });
+
+  it("cannot save over a change made after the page was opened", async () => {
+    const opened = await post();
+    const id = opened.id.value;
+    const save = (change: object) =>
+      updateProblemWith(business.client, id, opened.updatedAt, {
+        ...input,
+        ...change,
+      });
+    expect(await save({ title: "Newer title" })).toMatchObject({ ok: true });
+    expect(await save({ rewardUsd: "75" })).toEqual(failed("problem-changed"));
+    expect(
+      await updateProblemWith(business.client, id, undefined, input),
+    ).toEqual(failed("problem-changed"));
+    expect(await getProblemWith(business.client, id)).toMatchObject({
+      value: { title: "Newer title", rewardUsd: 50 },
+    });
+  });
+
+  it("cannot save over a change that is not committed yet", async () => {
+    const opened = await post();
+    const id = opened.id.value;
+    const saved = await raceAgainst(
+      `update public.problems set title = 'Newer title' where id = '${id}';`,
+      () => updateProblemWith(business.client, id, opened.updatedAt, input),
+    );
+    expect(saved).toEqual(failed("problem-changed"));
   });
 
   it("cannot change another business's problem", async () => {

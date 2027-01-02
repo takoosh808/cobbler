@@ -17,7 +17,7 @@ export async function ProfessorSection() {
     );
   }
   return (
-    <Card title="Professor">
+    <Card title="Professor" focusTarget="around">
       {result.value === "approved" ? (
         <p>
           You are an approved professor. You can post a job with no pay, for

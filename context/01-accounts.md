@@ -9,7 +9,7 @@ Sign up takes only an email address and the age confirmation. It stores a random
 - It deletes all other sessions.
 - It creates the profile.
 
-The same form has an optional trade (`trade.ts`). The app saves it in `public.account_trades` after the account is complete. Only the owner can read it. The public page form uses it as the first value. If the save fails, account setup still succeeds.
+The same form has an optional trade (`trade.ts`), with one list for each role (`businessTrade` and `developerTrade`). The app reads the list of the selected role. The app saves it in `public.account_trades` after the account is complete. Only the owner can read it. The public page form uses it as the first value. If the save fails, account setup still succeeds.
 
 A signed-in account without a profile is `unfinished` and has no access to data. Row level security also requires that the session still exists (`public.has_account`). Thus a revoked session loses access immediately. The database refuses all phone numbers. It also refuses an email change until the account is complete.
 

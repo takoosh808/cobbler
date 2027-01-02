@@ -39,7 +39,34 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. Each form gives it the failed state to show when the request does not reach the server or gets no usable answer. `form-data.ts` reads form fields.
+
+A failed send must not lose typed text:
+
+- An action with typed fields returns them in `typed`, and the form uses them as default values. Thus a post without JavaScript keeps them. Never return a password. Keep typed text only in this action state, never in storage or a cookie.
+- Before it saves, an action of a signed-in form calls `isSignedOut` and returns `unauthenticated`. The form offers sign in in a new tab.
+- A post without JavaScript has no `next-action` header. `isSignedOut` and `redirectScriptlessPost` then redirect in the action (303). Never return a failed state for an ended session to such a post: the page redirect answers 307, which posts to `/sign-in` and shows "Server Action unavailable".
+- A failed request can have saved. Its message says to check before a second send. An action that the server does not know (a new deployment) goes to the error screen.
+- A form with a select that has a returned value gives it a `key` from `posted`. React resets a form that was sent before hydration, and does not change the default of a mounted select.
+- For a server action request, `proxy.ts` and `isSignedOut` do not delete the cookies of an ended session, because a cookie change renders the page again and the redirect loses the text. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
+## Focus after an action
+
+A keyboard or screen reader user must not lose their place. `FocusKeeper` (`app/layout.tsx`) does this for all forms:
+
+- If the server refused a field, focus moves to the first field with `aria-invalid`.
+- If the sent form is gone, focus moves to the closest element around it with `data-focus-target`. If there is none, it moves to the first element on the page with `data-focus-target="result"`, then to the `h1`.
+
+`Card` with `focusTarget` is such an element. A screen reader reads its title and text, which tell the new state. Each form that can go away needs one of these values:
+
+- `"result"`: the card shows a new state, also on a page that the action opens.
+- `"around"`: the card stays around its form. A visit to its page must not move focus to it.
+
+A spec in `tests/e2e` calls `expectFocus` for each of these cards. A pending `Button` uses `aria-disabled`, not `disabled`, so it keeps focus.
+
+## Forms and data
+
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). A form must work before the page hydrates and without JavaScript. Thus a field that depends on another field is always in the server HTML, and a `when-` class in `app/globals.css` hides it with `:has()`. Do not render it from client state. `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits
 

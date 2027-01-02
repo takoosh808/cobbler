@@ -9,7 +9,7 @@ const messages: Readonly<Record<CloseProblemError["code"], string>> = {
   unauthenticated: "You are signed out. Sign in, then try again.",
   "not-found": "We could not find that problem in your problems.",
   "problem-closed": "This problem is closed.",
-  unavailable: "We could not close the problem. Wait a moment, then try again.",
+  unavailable: "The problem may not have been closed. Check before you try again.",
 };
 
 const initial: CloseProblemState = { status: "idle" };
@@ -35,6 +35,9 @@ export function CloseProblemForm({
       <FormError
         message={
           state.status === "failed" ? messages[state.error.code] : undefined
+        }
+        signedOut={
+          state.status === "failed" && state.error.code === "unauthenticated"
         }
       />
       <ConfirmButton

@@ -30,9 +30,10 @@ const fieldMessages: Readonly<Record<SignUpField, string>> = {
 
 export function SignUpForm({ siteKey }: { readonly siteKey: string }) {
   const [blocked, setBlocked] = useState(false);
-  const { state, pending, form } = useFormAction(signUpAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(signUpAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
 
   if (state.status === "confirm-email") {
     return (

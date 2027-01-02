@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   createProblemWith,
   getProblemWith,
-  updateProblemWith,
 } from "../../src/features/03-problems/problems";
+import { saveLatest } from "./delivery-setup";
 import { applyToProblemWith } from "../../src/features/04-applications/applications";
 import {
   acceptWorkWith,
@@ -143,7 +143,7 @@ describe("professors", () => {
     expect(await getProblemWith(developer.client, open)).toMatchObject({
       value: { state: { status: "closed" } },
     });
-    expect(await updateProblemWith(professor.client, paidId, unpaid)).toEqual(
+    expect(await saveLatest(professor, paidId, unpaid)).toEqual(
       failed("not-professor"),
     );
     expect(

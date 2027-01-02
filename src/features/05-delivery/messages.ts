@@ -6,7 +6,7 @@ export const stepMessages: Readonly<Record<JobStepError["code"], string>> = {
   "not-found": "We could not find that job in your jobs.",
   "invalid-state":
     "This job changed after you opened this page. Reload the page to see its current status.",
-  unavailable: "We could not save that. Wait a moment, then try again.",
+  unavailable: "That may not have been saved. Check before you send it again.",
 };
 
 export const pickMessages: Readonly<Record<PickError["code"], string>> = {
@@ -18,5 +18,5 @@ export const pickMessages: Readonly<Record<PickError["code"], string>> = {
   "not-an-applicant": "That developer did not apply to this problem.",
   "rate-limited":
     "You reached the pick limit for 24 hours. The limit is 3 picks for one problem and 30 picks in total. Try again later.",
-  unavailable: "We could not pick the developer. Wait a moment, then try again.",
+  unavailable: "The developer may not have been picked. Check before you try again.",
 };
