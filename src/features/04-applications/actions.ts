@@ -3,7 +3,10 @@
 import { refresh } from "next/cache";
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { ApplyError } from "./applications";
 import { applyToProblem } from "./server";
 
@@ -39,6 +42,9 @@ export async function applyAction(
     result.error.code === "terms-changed"
   ) {
     refresh();
+  }
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
   }
   return { status: "failed", error: result.error, typed };
 }

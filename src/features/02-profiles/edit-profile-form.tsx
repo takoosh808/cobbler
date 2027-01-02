@@ -18,7 +18,7 @@ const formMessages: Readonly<Record<UpdateProfileError["code"], string>> = {
   "invalid-input": "Correct the marked fields.",
   unauthenticated: "You are signed out. Sign in, then try again.",
   "not-found": "We could not find your profile.",
-  unavailable: "We could not save your profile. Wait a moment, then try again.",
+  unavailable: "Your profile may not have been saved. Check before you send it again.",
 };
 
 const fieldMessages: Readonly<Record<Exclude<ProfileField, "websiteUrl">, string>> = {

@@ -4,7 +4,10 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import { problemFieldNames, readProblemValues } from "./form-values";
 import type {
   CloseProblemError,
@@ -50,6 +53,9 @@ export async function saveProblemAction(
   if (result.error.code === "problem-closed") {
     refresh();
   }
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
+  }
   return { status: "failed", error: result.error, typed };
 }
 
@@ -59,6 +65,9 @@ export async function closeProblemAction(
 ): Promise<CloseProblemState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" } };
   }
   const result = await closeProblem(formText(formData, "problemId"));
   if (result.ok) {

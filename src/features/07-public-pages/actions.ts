@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { SavePageError } from "./owning";
 import { savePage, setPageVisibility } from "./server";
 
@@ -20,7 +23,7 @@ export type SavePageState =
 
 export type VisibilityState =
   | { readonly status: "idle" }
-  | { readonly status: "failed" };
+  | { readonly status: "failed"; readonly signedOut?: boolean };
 
 const editPath = "/profile/public-page";
 
@@ -58,6 +61,9 @@ export async function savePageAction(
     revalidatePath(editPath);
     return { status: "saved", typed };
   }
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
+  }
   return { status: "failed", error: result.error, typed };
 }
 
@@ -68,6 +74,9 @@ export async function setVisibilityAction(
   const wanted = z.stringbool().safeParse(formText(formData, "isPublic"));
   if (!readSupabaseConfig() || !wanted.success) {
     return { status: "failed" };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", signedOut: true };
   }
   const result = await setPageVisibility(wanted.data);
   if (result.ok) {

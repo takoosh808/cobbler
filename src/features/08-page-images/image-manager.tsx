@@ -33,7 +33,7 @@ const messages: Readonly<
   "rate-limited":
     "You added too many images today. Wait until tomorrow, then try again.",
   unauthenticated: "You are signed out. Sign in, then try again.",
-  unavailable: "We could not add the image. Wait a moment, then try again.",
+  unavailable: "The image may not have been added. Check before you add it again.",
 };
 
 function RemoveForm({
@@ -53,9 +53,12 @@ function RemoveForm({
       <FormError
         message={
           state.status === "failed"
-            ? "We could not remove the image. Wait a moment, then try again."
+            ? state.signedOut
+              ? messages.unauthenticated
+              : "The image may not have been removed. Check before you try again."
             : undefined
         }
+        signedOut={state.status === "failed" && state.signedOut === true}
       />
       <ConfirmButton
         label={`Remove ${label}`}
@@ -110,7 +113,7 @@ function DescribeForm({
             ? [
                 state.error === "no-description"
                   ? messages["no-description"]
-                  : "We could not save the description. Wait a moment, then try again.",
+                  : "The description may not have been saved. Check before you send it again.",
               ]
             : undefined
         }

@@ -49,7 +49,10 @@ export function ReviewForms({
   return (
     <>
       <Card title="Accept the work">
-        <FormError message={acceptError && acceptMessages[acceptError.code]} />
+        <FormError
+          message={acceptError && acceptMessages[acceptError.code]}
+          signedOut={acceptError?.code === "unauthenticated"}
+        />
         <form {...accept.form} className="form">
           <input type="hidden" name="jobId" value={jobId} />
           <input type="hidden" name="revision" value={revision} />

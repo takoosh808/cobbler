@@ -37,12 +37,7 @@ export function SelectField({
         {label}
       </label>
       {field.hint}
-      <select
-        key={String(attributes.defaultValue)}
-        {...attributes}
-        {...field.control}
-        className="field__control"
-      >
+      <select {...attributes} {...field.control} className="field__control">
         {placeholder === undefined ? null : (
           <option value="">{placeholder}</option>
         )}

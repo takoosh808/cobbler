@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import type { Result, Unauthenticated } from "../../shared";
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type {
   AcceptWorkError,
   CancelJobError,
@@ -32,35 +35,20 @@ export type ActionState<Failure> =
       readonly typed?: Typed;
     };
 
-async function textStep<Failure extends { readonly code: string }>(
-  formData: FormData,
-  name: string,
-  run: () => Promise<Result<Job, Failure>>,
-): Promise<ActionState<Failure | Unreachable | Unauthenticated>> {
-  const typed = typedText(formData, [name, "link"]);
-  if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" }, typed };
-  }
-  if (await isSignedOut()) {
-    return { status: "failed", error: { code: "unauthenticated" }, typed };
-  }
-  const result = await run();
-  if (result.ok) {
-    refresh();
-    return { status: "idle" };
-  }
-  return { status: "failed", error: result.error, typed };
-}
-
 interface Unreachable {
   readonly code: "unavailable";
 }
 
 async function step<Failure extends { readonly code: string }>(
   run: () => Promise<Result<Job, Failure>>,
-): Promise<ActionState<Failure | Unreachable>> {
+  typed?: Typed,
+): Promise<ActionState<Failure | Unreachable | Unauthenticated>> {
+  const kept = typed && { typed };
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: { code: "unavailable" } };
+    return { status: "failed", error: { code: "unavailable" }, ...kept };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" }, ...kept };
   }
   const result = await run();
   if (result.ok) {
@@ -68,9 +56,9 @@ async function step<Failure extends { readonly code: string }>(
     return { status: "idle" };
   }
   if (result.error.code === "unauthenticated") {
-    redirect("/sign-in");
+    await redirectScriptlessPost();
   }
-  return { status: "failed", error: result.error };
+  return { status: "failed", error: result.error, ...kept };
 }
 
 export async function pickAction(
@@ -79,6 +67,9 @@ export async function pickAction(
 ): Promise<ActionState<PickError>> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" } };
   }
   const result = await pickDeveloper(
     formText(formData, "problemId"),
@@ -97,12 +88,14 @@ export async function submitWorkAction(
   _previous: ActionState<SubmitWorkError>,
   formData: FormData,
 ): Promise<ActionState<SubmitWorkError>> {
-  return textStep(formData, "notes", () =>
-    submitWork(formText(formData, "jobId"), {
-      revision: formText(formData, "revision"),
-      link: formText(formData, "link"),
-      notes: formText(formData, "notes"),
-    }),
+  return step(
+    () =>
+      submitWork(formText(formData, "jobId"), {
+        revision: formText(formData, "revision"),
+        link: formText(formData, "link"),
+        notes: formText(formData, "notes"),
+      }),
+    typedText(formData, ["notes", "link"]),
   );
 }
 
@@ -110,11 +103,13 @@ export async function requestChangesAction(
   _previous: ActionState<RequestChangesError>,
   formData: FormData,
 ): Promise<ActionState<RequestChangesError>> {
-  return textStep(formData, "note", () =>
-    requestChanges(formText(formData, "jobId"), {
-      revision: formText(formData, "revision"),
-      note: formText(formData, "note"),
-    }),
+  return step(
+    () =>
+      requestChanges(formText(formData, "jobId"), {
+        revision: formText(formData, "revision"),
+        note: formText(formData, "note"),
+      }),
+    typedText(formData, ["note"]),
   );
 }
 

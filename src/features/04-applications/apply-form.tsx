@@ -18,7 +18,7 @@ const formMessages: Readonly<Record<ApplyError["code"], string>> = {
     "You applied to this problem before. Reload the page to see your application.",
   "rate-limited":
     "You sent the maximum number of applications for 24 hours. Try again later.",
-  unavailable: "We could not send your application. Wait a moment, then try again.",
+  unavailable: "Your application may not have been sent. Check before you send it again.",
 };
 
 export function ApplyForm({

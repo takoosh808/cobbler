@@ -3,7 +3,10 @@
 import { refresh } from "next/cache";
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { RequestProfessorError } from "./professors";
 import { requestProfessor } from "./server";
 
@@ -35,6 +38,9 @@ export async function requestProfessorAction(
   }
   if (result.error.code === "already-requested") {
     refresh();
+  }
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
   }
   return { status: "failed", error: result.error, typed };
 }

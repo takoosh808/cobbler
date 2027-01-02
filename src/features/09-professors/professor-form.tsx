@@ -10,7 +10,7 @@ const messages: Readonly<Record<RequestProfessorError["code"], string>> = {
   unauthenticated: "You are signed out. Sign in, then try again.",
   forbidden: "Only vendor accounts can ask to be a professor.",
   "already-requested": "You asked before. Reload the page.",
-  unavailable: "We could not send your request. Wait a moment, then try again.",
+  unavailable: "Your request may not have been sent. Check before you send it again.",
 };
 
 export function ProfessorForm({ maxLength }: { readonly maxLength: number }) {

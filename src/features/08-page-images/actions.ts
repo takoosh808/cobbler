@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { AddImageError } from "./images";
 import { imageLimits } from "./schemas";
 import { addImage, describeImage, removeImage } from "./server";
@@ -16,7 +19,7 @@ export type AddImageState =
 
 export type RemoveImageState =
   | { readonly status: "idle" }
-  | { readonly status: "failed" };
+  | { readonly status: "failed"; readonly signedOut?: boolean };
 
 export type DescribeImageState =
   | { readonly status: "idle" }
@@ -67,6 +70,9 @@ export async function removeImageAction(
   if (!readSupabaseConfig()) {
     return { status: "failed" };
   }
+  if (await isSignedOut()) {
+    return { status: "failed", signedOut: true };
+  }
   const result = await removeImage(formText(formData, "imageId"));
   if (!result.ok && result.error.code === "unauthenticated") {
     redirect("/sign-in");
@@ -93,6 +99,7 @@ export async function describeImageAction(
     formData.get("description"),
   );
   if (!result.ok && result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
     return { status: "failed", error: "unauthenticated", typed };
   }
   revalidatePath(editPath);

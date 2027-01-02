@@ -42,7 +42,10 @@ The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, whi
 A failed send must not lose typed text:
 
 - An action with typed fields returns them in `typed`, and the form uses them as default values. Thus a post without JavaScript keeps them. Never return a password. Keep typed text only in this action state, never in storage or a cookie.
-- Before it saves, such an action calls `isSignedOut` and returns `unauthenticated`. It does not redirect. The form offers sign in in a new tab.
+- Before it saves, an action of a signed-in form calls `isSignedOut` and returns `unauthenticated`. The form offers sign in in a new tab.
+- A post without JavaScript has no `next-action` header. `isSignedOut` and `redirectScriptlessPost` then redirect in the action (303). Never return a failed state for an ended session to such a post: the page redirect answers 307, which posts to `/sign-in` and shows "Server Action unavailable".
+- A failed request can have saved. Its message says to check before a second send. An action that the server does not know (a new deployment) goes to the error screen.
+- A form with a select that has a returned value gives it a `key` from `posted`. React resets a form that was sent before hydration, and does not change the default of a mounted select.
 - For a server action request, `proxy.ts` and `isSignedOut` do not delete the cookies of an ended session, because a cookie change renders the page again and the redirect loses the text. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits

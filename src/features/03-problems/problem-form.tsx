@@ -35,7 +35,7 @@ const formMessages: Readonly<
     "You posted the maximum number of problems for 24 hours. Try again later.",
   "terms-locked":
     "A developer applied, so you cannot change the reward, \"Expected result\" or \"Done when\". Restore them, then save.",
-  unavailable: "We could not save the problem. Wait a moment, then try again.",
+  unavailable: "The problem may not have been saved. Check before you send it again.",
 };
 
 const sendMessages: Readonly<
@@ -46,7 +46,7 @@ const sendMessages: Readonly<
     "That developer page is not on now, so you cannot send a job to it.",
   "rate-limited":
     "You reached the limit for 24 hours. You can send 10 jobs, 3 of them to one developer, and post 30 problems and jobs in total. Try again later.",
-  unavailable: "We could not send the job. Wait a moment, then try again.",
+  unavailable: "The job may not have been sent. Check before you send it again.",
 };
 
 export type SendProblem = (
@@ -99,7 +99,7 @@ export function ProblemForm<Path extends string>({
   readonly backLabel: string;
   readonly send?: SendProblem | undefined;
 }) {
-  const { state, pending, form } = useFormAction(send ?? saveProblemAction,
+  const { state, posted, pending, form } = useFormAction(send ?? saveProblemAction,
     { status: "idle" },
     { status: "failed", error: { code: "unavailable" } },
   );
@@ -107,6 +107,7 @@ export function ProblemForm<Path extends string>({
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
   const typed = state.status === "failed" ? state.typed : undefined;
+  const replayed = posted.status === "failed" ? posted.typed : undefined;
   const locked = termsLocked ? undefined : typed;
   const [chosenType, setType] = useState<string>();
   const [chosenUnpaid, setUnpaid] = useState<boolean>();
@@ -158,6 +159,7 @@ export function ProblemForm<Path extends string>({
         {ticketForm ? (
           <>
             <SelectField
+              key={replayed?.["type"]}
               name="type"
               label="Type"
               options={types}
@@ -170,6 +172,7 @@ export function ProblemForm<Path extends string>({
               required
             />
             <SelectField
+              key={replayed?.["priority"]}
               name="priority"
               label="Priority"
               options={priorities}
@@ -280,6 +283,7 @@ export function ProblemForm<Path extends string>({
           />
         )}
         <SelectField
+          key={replayed?.["category"]}
           name="category"
           label="Category"
           options={categories}

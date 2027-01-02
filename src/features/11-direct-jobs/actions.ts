@@ -4,7 +4,10 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { formText, typedText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import { problemFieldNames, readProblemValues } from "../03-problems/form-values";
 import type { ProblemFormState } from "../03-problems/actions";
 import { createProblem } from "../03-problems/server";
@@ -39,6 +42,9 @@ export async function sendJobAction(
   if (result.ok) {
     redirect(`/problems/${result.value.id.value}`);
   }
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
+  }
   return { status: "failed", error: result.error, typed };
 }
 
@@ -48,6 +54,9 @@ export async function acceptOfferAction(
 ): Promise<AnswerState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" } };
   }
   const result = await acceptOffer(formText(formData, "problemId"));
   if (result.ok) {
@@ -68,6 +77,9 @@ export async function refuseOfferAction(
 ): Promise<AnswerState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: { code: "unauthenticated" } };
   }
   const result = await refuseOffer(formText(formData, "problemId"));
   if (result.ok) {

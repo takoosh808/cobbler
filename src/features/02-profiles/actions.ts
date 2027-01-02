@@ -2,7 +2,10 @@
 
 import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
-import { isSignedOut } from "../../shared/supabase/server";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { UpdateProfileError } from "./profiles";
 import { updateOwnProfile } from "./server";
 
@@ -33,6 +36,9 @@ export async function updateProfileAction(
   });
   if (result.ok) {
     return { status: "saved", typed };
+  }
+  if (result.error.code === "unauthenticated") {
+    await redirectScriptlessPost();
   }
   return { status: "failed", error: result.error, typed };
 }
