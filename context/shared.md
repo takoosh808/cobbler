@@ -14,7 +14,7 @@ This folder has the types that more than one feature uses, such as `Id`, `Result
 - the session refresh that the root `proxy.ts` uses
 - the validated `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` settings
 
-Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server function stops after 10 seconds (`deadline.ts`). One page render reads the user and the user's profile only one time. The session refresh runs only when a session cookie is present. It never runs for paths with a file extension or below `_next`.
+Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server function stops after 10 seconds (`deadline.ts`). One page render reads the user and the user's profile only one time. The session refresh runs only when a session cookie is present. It never runs for paths with a file extension or below `_next`. The same proxy shows the not-found page (404) for a path with a broken percent code, such as `/problems/%E0%A4%A`. Without this, Next.js answers with a bare 500. It does not see a path whose last part has a file extension.
 
 `ui/` has the presentation components. Import them from `ui/index.ts`:
 
