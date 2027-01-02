@@ -37,6 +37,17 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
+## Focus after an action
+
+A keyboard or screen reader user must not lose their place. `FocusKeeper` (`app/layout.tsx`) does this for all forms:
+
+- If the server refused a field, focus moves to the first field with `aria-invalid`.
+- If the sent form is gone, focus moves to the closest element around it with `data-focus-target`. If there is none, it moves to the first such element on the page, then to the `h1`.
+
+`Card` with `focusTarget` is such an element. A screen reader reads its title and text, which tell the new state. Use it for the card that shows the result of an action. A pending `Button` uses `aria-disabled`, not `disabled`, so it keeps focus.
+
+## Forms and data
+
 `use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits

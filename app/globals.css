@@ -265,6 +265,10 @@ main:focus {
   gap: var(--space-4);
 }
 
+.card__body {
+  display: contents;
+}
+
 .page > .card + .card,
 .page > .steps + .card {
   padding-top: var(--space-8);
@@ -368,7 +372,7 @@ select.field__control {
   cursor: pointer;
 }
 
-.button:active:not(:disabled) {
+.button:active:not(:disabled):not([aria-disabled="true"]) {
   box-shadow: 0 1px 0 var(--color-ink-soft);
   translate: 0 3px;
 }
@@ -378,7 +382,7 @@ select.field__control {
   color: var(--color-field);
 }
 
-.button--primary:hover:not(:disabled) {
+.button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--color-ink-hover);
   color: var(--color-field);
 }
@@ -388,7 +392,7 @@ select.field__control {
   color: var(--color-ink);
 }
 
-.button--secondary:hover:not(:disabled) {
+.button--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--color-ink);
   color: var(--color-field);
 }
@@ -399,11 +403,12 @@ select.field__control {
   color: var(--color-field);
 }
 
-.button--danger:hover:not(:disabled) {
+.button--danger:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--color-danger-strong);
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   box-shadow: none;
   cursor: not-allowed;
   border-style: dashed;

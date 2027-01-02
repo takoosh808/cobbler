@@ -37,7 +37,7 @@ function Waiting({
   readonly action?: ReactNode;
 }) {
   return (
-    <Card title="Next step">
+    <Card title="Next step" focusTarget>
       <p>{children}</p>
       {action}
     </Card>
@@ -126,7 +126,7 @@ function NextStep({
       );
     case "completed":
       return status.paymentConfirmedBy === "not-applicable" ? (
-        <Card title="Completed">
+        <Card title="Completed" focusTarget>
           <p>
             This job had no pay, for experience. There is no payment step.
           </p>
@@ -140,7 +140,7 @@ function NextStep({
       );
     case "cancelled":
       return (
-        <Card title="Cancelled">
+        <Card title="Cancelled" focusTarget>
           <p>
             {job.businessName} cancelled this job
             {job.rewardUsd === null || job.direct

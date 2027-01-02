@@ -221,7 +221,7 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
           problemId={problem.id.value}
           businessId={problem.businessId.value}
         />
-        <Card title="Your application">
+        <Card title="Your application" focusTarget>
           {job?.ok === true && job.value === null ? (
             <p>The vendor picked another developer.</p>
           ) : null}
@@ -251,7 +251,7 @@ async function DeveloperSection({ problem }: { readonly problem: Problem }) {
       />
     </>
   ) : (
-    <Card title="Apply">
+    <Card title="Apply" focusTarget>
       <p>
         {taken
           ? "This problem is taken. It accepts no new applications."

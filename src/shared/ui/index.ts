@@ -35,6 +35,7 @@ export {
   type JobProgressProps,
   type JobProgressState,
 } from "./job-progress";
+export { FocusKeeper } from "./focus-keeper";
 export { FormError, FormStatus, type NoticeProps } from "./notice";
 export { Pagination, type PaginationProps } from "./pagination";
 export {

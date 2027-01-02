@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { StatusBadge } from "./badge";
+import { Card } from "./card";
 
 export type PaymentParty = "business" | "developer";
 
@@ -55,13 +56,12 @@ function summary(
 export function PaymentStatus({
   viewer,
   confirmedBy,
-  titleAs: Title = "h2",
+  titleAs = "h2",
   window = "open",
   children,
 }: PaymentStatusProps) {
   return (
-    <div className="card">
-      <Title>Payment</Title>
+    <Card title="Payment" titleAs={titleAs} focusTarget>
       <p>{summary(viewer, confirmedBy, window)}</p>
       <ul className="payment">
         {parties.map((party) => (
@@ -79,6 +79,6 @@ export function PaymentStatus({
         ))}
       </ul>
       {children}
-    </div>
+    </Card>
   );
 }
