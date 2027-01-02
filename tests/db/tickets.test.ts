@@ -3,8 +3,8 @@ import {
   browseProblemsWith,
   createProblemWith,
   getProblemWith,
-  updateProblemWith,
 } from "../../src/features/03-problems/problems";
+import { saveLatest } from "./delivery-setup";
 import { applyToProblemWith } from "../../src/features/04-applications/applications";
 import { failed, problemFields, type Account } from "./delivery-setup";
 import { member, runSql } from "./stack";
@@ -107,13 +107,13 @@ describe("tickets", () => {
     const id = await post(problemFields);
     await apply(id);
     expect(
-      await updateProblemWith(business.client, id, {
+      await saveLatest(business, id, {
         ...problemFields,
         expectedResult: "Something else.",
       }),
     ).toEqual(failed("terms-locked"));
     expect(
-      await updateProblemWith(business.client, id, {
+      await saveLatest(business, id, {
         ...problemFields,
         priority: "low",
       }),
@@ -124,7 +124,7 @@ describe("tickets", () => {
     const id = legacy();
     expect(await apply(id)).toMatchObject({ ok: true });
     expect(
-      await updateProblemWith(business.client, id, {
+      await saveLatest(business, id, {
         title: "Old job, renamed",
         description: "Old words",
         doneWhen: "Works",

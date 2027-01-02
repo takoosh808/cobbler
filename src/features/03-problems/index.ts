@@ -8,6 +8,7 @@ export type {
   OwnProblemsField,
   Problem,
   ProblemCategory,
+  ProblemChanged,
   ProblemClosed,
   ProblemField,
   ProblemState,

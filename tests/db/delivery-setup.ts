@@ -1,4 +1,7 @@
-import { createProblemWith } from "../../src/features/03-problems/problems";
+import {
+  createProblemWith,
+  updateProblemWith,
+} from "../../src/features/03-problems/problems";
 import { applyToProblemWith } from "../../src/features/04-applications/applications";
 import type { member } from "./stack";
 
@@ -22,6 +25,19 @@ export const work = (revision: number) => ({
 });
 
 export const failed = (code: string) => ({ ok: false, error: { code } });
+
+export async function saveLatest(
+  business: Account,
+  id: string,
+  input: unknown,
+) {
+  const { data } = await business.client
+    .from("problems")
+    .select("updated_at")
+    .eq("id", id)
+    .maybeSingle();
+  return updateProblemWith(business.client, id, data?.updated_at, input);
+}
 
 export async function post(business: Account): Promise<string> {
   const made = await createProblemWith(business.client, problemFields);

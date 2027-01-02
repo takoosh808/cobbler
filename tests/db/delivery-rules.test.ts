@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { updateProblemWith } from "../../src/features/03-problems/problems";
 import { applyToProblemWith } from "../../src/features/04-applications/applications";
 import {
   getJobWith,
@@ -13,6 +12,7 @@ import {
   post,
   postWithApplicants,
   problemFields,
+  saveLatest,
   type Account,
 } from "./delivery-setup";
 import { member, raceAgainst, runSql } from "./stack";
@@ -31,7 +31,7 @@ beforeAll(async () => {
 
 describe("problem terms", () => {
   const edit = (id: string, change: object) =>
-    updateProblemWith(business.client, id, { ...problemFields, ...change });
+    saveLatest(business, id, { ...problemFields, ...change });
 
   it("lock reward and done-when once someone has applied", async () => {
     const id = await post(business);

@@ -29,6 +29,8 @@ const formMessages: Readonly<
   forbidden: "Only vendor accounts can post problems.",
   "not-found": "We could not find that problem in your problems.",
   "problem-closed": "This problem is closed. You cannot edit it.",
+  "problem-changed":
+    "This job changed after you opened this page. Your changes are not saved. Reload the page, then make your changes again.",
   "not-professor":
     "Only an approved professor can post a job with no pay.",
   "rate-limited":
@@ -73,7 +75,7 @@ export interface ProblemFormValues {
 export function ProblemForm<Path extends string>({
   heading,
   submitLabel,
-  problemId,
+  editing,
   values,
   termsLocked = false,
   categories,
@@ -87,7 +89,7 @@ export function ProblemForm<Path extends string>({
 }: {
   readonly heading: string;
   readonly submitLabel: string;
-  readonly problemId: string | null;
+  readonly editing?: { readonly problemId: string; readonly seenAt: string };
   readonly values?: ProblemFormValues;
   readonly termsLocked?: boolean;
   readonly categories: readonly SelectOption[];
@@ -102,6 +104,7 @@ export function ProblemForm<Path extends string>({
   const { state, pending, form } = useFormAction(send ?? saveProblemAction, {
     status: "idle",
   });
+  const [seenAt] = useState(editing?.seenAt);
   const error = state.status === "failed" ? state.error : undefined;
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
@@ -136,9 +139,12 @@ export function ProblemForm<Path extends string>({
         }
       />
       <form {...form} className="form">
-        {problemId === null ? null : (
-          <input type="hidden" name="problemId" value={problemId} />
-        )}
+        {editing ? (
+          <>
+            <input type="hidden" name="problemId" value={editing.problemId} />
+            <input type="hidden" name="seenAt" value={seenAt} />
+          </>
+        ) : null}
         <TextField
           name="title"
           label="Title"
