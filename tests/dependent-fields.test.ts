@@ -29,7 +29,6 @@ describe("fields that depend on another field", () => {
       createElement(ProblemForm, {
         heading: "h",
         submitLabel: "s",
-        problemId: null,
         values: unpaidJob,
         categories: [],
         types: [],

@@ -29,7 +29,6 @@ describe("a sent job", () => {
       createElement(ProblemForm, {
         heading: "h",
         submitLabel: "s",
-        problemId: null,
         send: vi.fn(),
         categories: [],
         types: [],
