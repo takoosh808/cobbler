@@ -59,7 +59,7 @@ A spec in `tests/e2e` calls `expectFocus` for each of these cards. A pending `Bu
 
 A failed send must not lose typed text:
 
-- An action with typed fields returns them in `typed`, and the form uses them as default values. Thus a post without JavaScript keeps them. Never return a password. Keep typed text only in this action state, never in storage or a cookie.
+- An action with typed fields returns them in `typed`, and the form uses them as default values. Thus a post without JavaScript keeps them. The sign up, sign in and finish account actions do not return them. Never return a password. Keep typed text only in this action state, never in storage or a cookie.
 - Before it saves, an action of a signed-in form calls `isSignedOut` and returns `unauthenticated`. The form offers sign in in a new tab.
 - A post without JavaScript has no `next-action` header. `isSignedOut` and `redirectScriptlessPost` then redirect in the action (303). Never return a failed state for an ended session to such a post: the page redirect answers 307, which posts to `/sign-in` and shows "Server Action unavailable".
 - A failed request can have saved. Its message says to check before a second send. An action that the server does not know (a new deployment) goes to the error screen.

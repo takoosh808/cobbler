@@ -101,16 +101,16 @@ export function ProblemForm<Path extends string>({
   readonly backLabel: string;
   readonly send?: SendProblem | undefined;
 }) {
-    const { state, posted, pending, form } = useFormAction(
+  const { state, posted, pending, form } = useFormAction(
     send ?? saveProblemAction,
     { status: "idle" },
     { status: "failed", error: { code: "unavailable" } },
   );
-  const [seenAt] = useState(editing?.seenAt);
   const error = state.status === "failed" ? state.error : undefined;
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
   const typed = state.status === "failed" ? state.typed : undefined;
+  const [seenAt] = useState(typed?.["seenAt"] ?? editing?.seenAt);
   const replayed = posted.status === "failed" ? posted.typed : undefined;
   const locked = termsLocked ? undefined : typed;
   const [chosenType, setType] = useState<string>();

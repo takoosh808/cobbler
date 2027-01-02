@@ -32,7 +32,7 @@ export async function saveProblemAction(
   _previous: ProblemFormState,
   formData: FormData,
 ): Promise<ProblemFormState> {
-  const typed = typedText(formData, problemFieldNames);
+  const typed = typedText(formData, [...problemFieldNames, "seenAt"]);
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" }, typed };
   }
