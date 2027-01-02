@@ -62,6 +62,22 @@ test("an owner adds and removes images that follow the page, and a member report
     await page.getByLabel(label).fill("Bread.");
   }
   await page.getByRole("button", { name: "Save page" }).click();
+  await expect(page.getByLabel("Logo file")).toBeVisible();
+
+  const plain = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+  const without = await plain.newPage();
+  healthy(without);
+  await without.goto("/profile/public-page");
+  await expect(without.locator("noscript p").first()).toContainText(
+    "Turn on JavaScript.",
+  );
+  await without.getByLabel("Logo file").setInputFiles(await photo(page));
+  await without.getByRole("button", { name: "Add logo" }).click();
+  await expect(without).toHaveURL(/\/profile\/public-page$/);
+  await plain.close();
 
   await page.getByLabel("Logo file").setInputFiles({
     name: "notes.png",
