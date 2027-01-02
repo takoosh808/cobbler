@@ -37,8 +37,14 @@ export function SubmitWorkForm({
   const typed = state.status === "failed" ? state.typed : undefined;
   const fields = error?.code === "invalid-input" ? error.fields : undefined;
   return (
-    <Card title={previous ? "Resubmit your work" : "Submit your work"}>
-      <FormError message={error && formMessages[error.code]} signedOut={error?.code === "unauthenticated"} />
+    <Card
+      title={previous ? "Resubmit your work" : "Submit your work"}
+      focusTarget="result"
+    >
+      <FormError
+        message={error && formMessages[error.code]}
+        signedOut={error?.code === "unauthenticated"}
+      />
       <form {...form} className="form">
         <input type="hidden" name="jobId" value={jobId} />
         <input type="hidden" name="revision" value={previous?.revision ?? 0} />
