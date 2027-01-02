@@ -113,6 +113,8 @@ export const problemInput = z.discriminatedUnion(
 
 export const problemIdInput = z.uuid();
 
+export const seenAtInput = z.iso.datetime({ offset: true });
+
 export const ownProblemsInput = z.object({ after: pageCursor });
 
 export const browseInput = z.object({

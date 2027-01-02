@@ -281,7 +281,6 @@ export async function NewProblemScreen() {
       <ProblemForm
         heading={title}
         submitLabel="Post problem"
-        problemId={null}
         categories={categories}
         types={types}
         priorities={priorities}
@@ -307,7 +306,6 @@ export async function SendProblemForm({
     <ProblemForm
       heading={heading}
       submitLabel="Send job"
-      problemId={null}
       send={send}
       categories={categories}
       types={types}
@@ -382,7 +380,7 @@ export async function EditProblemScreen({
       <ProblemForm
         heading={title}
         submitLabel="Save changes"
-        problemId={problem.id.value}
+        editing={{ problemId: problem.id.value, seenAt: problem.updatedAt }}
         values={{
           title: problem.title,
           description: problem.description,

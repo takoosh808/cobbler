@@ -46,7 +46,7 @@ export async function saveProblemAction(
   const result =
     problemId === null
       ? await createProblem(values)
-      : await updateProblem(problemId, values);
+      : await updateProblem(problemId, formText(formData, "seenAt"), values);
   if (result.ok) {
     redirect(`/problems/${result.value.id.value}`);
   }

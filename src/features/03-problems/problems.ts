@@ -24,6 +24,7 @@ import {
   problemCategories,
   problemIdInput,
   problemInput,
+  seenAtInput,
   ticketPriorities,
   ticketTypes,
 } from "./schemas";
@@ -82,6 +83,7 @@ export interface Problem extends ProblemSummary {
   readonly description: string;
   readonly doneWhen: string;
   readonly termsVersion: number;
+  readonly updatedAt: string;
   readonly ticket: Ticket | null;
 }
 
@@ -93,6 +95,10 @@ export type OwnProblemsField = keyof z.infer<typeof ownProblemsInput>;
 
 export interface ProblemClosed {
   readonly code: "problem-closed";
+}
+
+export interface ProblemChanged {
+  readonly code: "problem-changed";
 }
 
 export interface TermsLocked {
@@ -132,6 +138,7 @@ export type CloseProblemError =
 
 export type UpdateProblemError =
   | InvalidInput<ProblemField>
+  | ProblemChanged
   | TermsLocked
   | NotProfessor
   | CloseProblemError;
@@ -142,7 +149,7 @@ const sharedColumns =
 const listColumns = `${sharedColumns}, summary` as const;
 
 const columns =
-  `${sharedColumns}, summary, description, done_when, terms_version, expected_result, steps_to_reproduce, technology, link_url` as const;
+  `${sharedColumns}, summary, description, done_when, terms_version, expected_result, steps_to_reproduce, technology, link_url, updated_at` as const;
 
 const summaryLength = 200;
 
@@ -204,6 +211,7 @@ const problemRow = summaryRow
     description: z.string(),
     done_when: z.string(),
     terms_version: z.int(),
+    updated_at: z.string(),
   })
   .and(ticketRow);
 
@@ -259,6 +267,7 @@ function toProblem(row: z.infer<typeof problemRow>): Problem {
     description: row.description,
     doneWhen: row.done_when,
     termsVersion: row.terms_version,
+    updatedAt: row.updated_at,
   };
 }
 
@@ -499,9 +508,8 @@ async function changeOpenProblem(
   client: Client,
   problemId: unknown,
   change: Database["public"]["Tables"]["problems"]["Update"],
-): Promise<
-  Result<Problem, CloseProblemError | TermsLocked | NotProfessor>
-> {
+  seenAt?: string,
+): Promise<Result<Problem, UpdateProblemError>> {
   const own = await signedInId(client);
   if (!own.ok) {
     return own;
@@ -510,12 +518,15 @@ async function changeOpenProblem(
   if (!id.success) {
     return fail({ code: "not-found" });
   }
-  const response = await client
+  const open = client
     .from("problems")
     .update(change)
     .eq("id", id.data)
     .eq("business_id", own.value)
-    .is("closed_at", null)
+    .is("closed_at", null);
+  const response = await (
+    seenAt === undefined ? open : open.eq("updated_at", seenAt)
+  )
     .select(columns)
     .maybeSingle();
   if (response.error?.code === "PT423") {
@@ -535,21 +546,29 @@ async function changeOpenProblem(
   if (!current.ok) {
     return current;
   }
-  const closedOwn =
-    current.value.businessId.value === own.value &&
-    current.value.state.status === "closed";
-  return fail({ code: closedOwn ? "problem-closed" : "not-found" });
+  if (current.value.businessId.value !== own.value) {
+    return fail({ code: "not-found" });
+  }
+  if (current.value.state.status === "closed") {
+    return fail({ code: "problem-closed" });
+  }
+  return fail({ code: seenAt === undefined ? "not-found" : "problem-changed" });
 }
 
 export async function updateProblemWith(
   client: Client,
   problemId: unknown,
+  seenAt: unknown,
   input: unknown,
 ): Promise<Result<Problem, UpdateProblemError>> {
   const parsed = parseChange(input);
-  return parsed.ok
-    ? changeOpenProblem(client, problemId, parsed.value)
-    : parsed;
+  if (!parsed.ok) {
+    return parsed;
+  }
+  const seen = seenAtInput.safeParse(seenAt);
+  return seen.success
+    ? changeOpenProblem(client, problemId, parsed.value, seen.data)
+    : fail({ code: "problem-changed" });
 }
 
 export async function closeProblemWith(
@@ -563,9 +582,13 @@ export async function closeProblemWith(
     return closed;
   }
   const { error } = closed;
-  return fail(
-    error.code === "terms-locked" || error.code === "not-professor"
-      ? { code: "unavailable" }
-      : error,
-  );
+  switch (error.code) {
+    case "unauthenticated":
+    case "not-found":
+    case "problem-closed":
+    case "unavailable":
+      return fail(error);
+    default:
+      return fail({ code: "unavailable" });
+  }
 }

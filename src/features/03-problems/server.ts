@@ -74,10 +74,11 @@ export async function createProblem(
 
 export async function updateProblem(
   problemId: unknown,
+  seenAt: unknown,
   input: unknown,
 ): Promise<Result<Problem, UpdateProblemError>> {
   return withDeadline(
-    updateProblemWith(await createSessionClient(), problemId, input),
+    updateProblemWith(await createSessionClient(), problemId, seenAt, input),
   );
 }
 

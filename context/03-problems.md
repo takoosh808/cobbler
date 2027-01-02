@@ -28,6 +28,8 @@ After a developer applies, a trigger refuses changes to the reward, "done when" 
 
 Every account with a profile can read every problem, open or closed, except a job that was sent to one developer (`11-direct-jobs`). Only its two parties can read that one. Visitors and unfinished accounts cannot read the table. They can read the open problems of a vendor whose public page is on (`07-public-pages`). Row level security lets only a business insert. It lets only the business that posted the problem update it, and only while the problem is open. Column grants protect the owner, order and times. A trigger sets `closed_at` to the database time.
 
+A save from the edit form must not overwrite a newer change. The form keeps the `updated_at` that it was opened with, and `updateProblem` writes only if the row still has that value. The check is part of the update, so it is atomic. A stale save fails with `problem-changed`. A close does not check it.
+
 `category_filter` is a generated text copy of the category. Under row level security, only leakproof comparisons can use an index. Enum equality is not leakproof, so the browse function filters on the copy. Add each new category to its `case`.
 
 `authenticated` uses `plan_cache_mode = force_custom_plan`. Thus the database does not use a cached generic plan for common categories on rare categories. `summary` is a generated copy of the start of the description. Lists read it instead of the full text (`ProblemSummary`).
