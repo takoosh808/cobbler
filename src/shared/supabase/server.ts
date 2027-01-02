@@ -2,8 +2,10 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Database } from "../database.types";
+import { withDeadline } from "../deadline";
 import type { Client } from "./client";
 import {
   configProblem,
@@ -15,6 +17,34 @@ import { createSupabaseFetch } from "./fetch";
 import { findUserId } from "./user";
 
 export async function createSessionClient(): Promise<Client> {
+  return sessionClient(false);
+}
+
+export async function isSignedOut(): Promise<boolean> {
+  if (!readSupabaseConfig()) {
+    return false;
+  }
+  const user = await withDeadline(
+    findUserId(await sessionClient(await sentByScript())),
+  );
+  if (!user.ok || user.value !== null) {
+    return false;
+  }
+  await redirectScriptlessPost();
+  return true;
+}
+
+export async function redirectScriptlessPost(): Promise<void> {
+  if (!(await sentByScript())) {
+    redirect("/sign-in");
+  }
+}
+
+async function sentByScript(): Promise<boolean> {
+  return (await headers()).has("next-action");
+}
+
+async function sessionClient(keepEndedSession: boolean): Promise<Client> {
   const store = await cookies();
   const config = readSupabaseConfig();
   if (!config) {
@@ -28,6 +58,9 @@ export async function createSessionClient(): Promise<Client> {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (updates) => {
+        if (keepEndedSession && updates.every(({ value }) => value === "")) {
+          return;
+        }
         try {
           for (const { name, value, options } of updates) {
             store.set(name, value, options);

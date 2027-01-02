@@ -32,6 +32,12 @@ export async function refreshSession(
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (updates, headers) => {
+          if (
+            request.headers.has("next-action") &&
+            updates.every(({ value }) => value === "")
+          ) {
+            return;
+          }
           for (const { name, value } of updates) {
             request.cookies.set(name, value);
           }

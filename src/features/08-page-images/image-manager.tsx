@@ -33,7 +33,7 @@ const messages: Readonly<
   "rate-limited":
     "You added too many images today. Wait until tomorrow, then try again.",
   unauthenticated: "You are signed out. Sign in, then try again.",
-  unavailable: "We could not add the image. Wait a moment, then try again.",
+  unavailable: "The image may not have been added. Check before you add it again.",
 };
 
 function RemoveForm({
@@ -43,18 +43,22 @@ function RemoveForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(removeImageAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(removeImageAction,
+    { status: "idle" },
+    { status: "failed" },
+  );
   return (
     <form {...form}>
       <input type="hidden" name="imageId" value={image.id} />
       <FormError
         message={
           state.status === "failed"
-            ? "We could not remove the image. Wait a moment, then try again."
+            ? state.signedOut
+              ? messages.unauthenticated
+              : "The image may not have been removed. Check before you try again."
             : undefined
         }
+        signedOut={state.status === "failed" && state.signedOut === true}
       />
       <ConfirmButton
         label={`Remove ${label}`}
@@ -73,12 +77,21 @@ function DescribeForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(describeImageAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(describeImageAction,
+    { status: "idle" },
+    { status: "failed", error: "unavailable" },
+  );
   return (
     <form {...form} className="form">
       <input type="hidden" name="imageId" value={image.id} />
+      <FormError
+        message={
+          state.status === "failed" && state.error === "unauthenticated"
+            ? messages.unauthenticated
+            : undefined
+        }
+        signedOut
+      />
       <FormStatus
         message={
           state.status === "saved" && !pending
@@ -96,15 +109,21 @@ function DescribeForm({
             : "Screen readers read this."
         }
         errors={
-          state.status === "failed"
+          state.status === "failed" && state.error !== "unauthenticated"
             ? [
                 state.error === "no-description"
                   ? messages["no-description"]
-                  : "We could not save the description. Wait a moment, then try again.",
+                  : "The description may not have been saved. Check before you send it again.",
               ]
             : undefined
         }
-        defaultValue={image.description ?? ""}
+        defaultValue={
+          (state.status === "idle"
+            ? undefined
+            : state.typed?.["description"]) ??
+          image.description ??
+          ""
+        }
         maxLength={imageLimits.description}
         required
       />
@@ -162,6 +181,9 @@ function AddForm({
       <FormError
         message={
           state.status === "failed" ? messages[state.error] : undefined
+        }
+        signedOut={
+          state.status === "failed" && state.error === "unauthenticated"
         }
       />
       <FormStatus

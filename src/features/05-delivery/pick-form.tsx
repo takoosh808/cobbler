@@ -28,6 +28,9 @@ export function PickDeveloperForm({
             ? pickMessages[state.error.code]
             : undefined
         }
+        signedOut={
+          state.status === "failed" && state.error.code === "unauthenticated"
+        }
       />
       <ConfirmButton
         label={`Pick ${developerName}`}

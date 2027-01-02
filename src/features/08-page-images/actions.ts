@@ -2,8 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { formText } from "../../shared/form-data";
+import { formText, typedText, type Typed } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
+import {
+  isSignedOut,
+  redirectScriptlessPost,
+} from "../../shared/supabase/server";
 import type { AddImageError } from "./images";
 import { imageLimits } from "./schemas";
 import { addImage, describeImage, removeImage } from "./server";
@@ -15,12 +19,16 @@ export type AddImageState =
 
 export type RemoveImageState =
   | { readonly status: "idle" }
-  | { readonly status: "failed" };
+  | { readonly status: "failed"; readonly signedOut?: boolean };
 
 export type DescribeImageState =
   | { readonly status: "idle" }
-  | { readonly status: "saved" }
-  | { readonly status: "failed"; readonly error: "no-description" | "unavailable" };
+  | { readonly status: "saved"; readonly typed: Typed }
+  | {
+      readonly status: "failed";
+      readonly error: "no-description" | "unauthenticated" | "unavailable";
+      readonly typed?: Typed;
+    };
 
 const editPath = "/profile/public-page";
 
@@ -35,6 +43,9 @@ export async function addImageAction(
   if (!(file instanceof File)) {
     return { status: "failed", error: "wrong-type" };
   }
+  if (await isSignedOut()) {
+    return { status: "failed", error: "unauthenticated" };
+  }
   if (file.size > imageLimits.bytes) {
     return { status: "failed", error: "too-large" };
   }
@@ -44,7 +55,7 @@ export async function addImageAction(
     formData.get("description") ?? undefined,
   );
   if (!result.ok && result.error.code === "unauthenticated") {
-    redirect("/sign-in");
+    return { status: "failed", error: "unauthenticated" };
   }
   revalidatePath(editPath);
   return result.ok
@@ -58,6 +69,9 @@ export async function removeImageAction(
 ): Promise<RemoveImageState> {
   if (!readSupabaseConfig()) {
     return { status: "failed" };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", signedOut: true };
   }
   const result = await removeImage(formText(formData, "imageId"));
   if (!result.ok && result.error.code === "unauthenticated") {
@@ -73,21 +87,27 @@ export async function describeImageAction(
   _previous: DescribeImageState,
   formData: FormData,
 ): Promise<DescribeImageState> {
+  const typed = typedText(formData, ["description"]);
   if (!readSupabaseConfig()) {
-    return { status: "failed", error: "unavailable" };
+    return { status: "failed", error: "unavailable", typed };
+  }
+  if (await isSignedOut()) {
+    return { status: "failed", error: "unauthenticated", typed };
   }
   const result = await describeImage(
     formText(formData, "imageId"),
     formData.get("description"),
   );
   if (!result.ok && result.error.code === "unauthenticated") {
-    redirect("/sign-in");
+    await redirectScriptlessPost();
+    return { status: "failed", error: "unauthenticated", typed };
   }
   revalidatePath(editPath);
   return result.ok
-    ? { status: "saved" }
+    ? { status: "saved", typed }
     : {
         status: "failed",
+        typed,
         error:
           result.error.code === "no-description"
             ? "no-description"
