@@ -97,4 +97,12 @@ test("a vendor and a developer find each other as profile cards", { tag: "@deskt
   await expect(shop.getByText("We mend bikes.")).toBeVisible();
   await expect(shop.getByText("No image")).toBeVisible();
   await fitsViewport(page);
+
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Page.enable");
+  await browser.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await page.setViewportSize({ width: 320, height: 700 });
+  const words = await shop.getByText("We mend bikes.").boundingBox();
+  expect(words?.width).toBeGreaterThanOrEqual(200);
+  await fitsViewport(page);
 });
