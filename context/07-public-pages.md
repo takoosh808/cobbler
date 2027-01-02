@@ -40,4 +40,4 @@ A page also shows its logo and photos (`08-page-images`).
 
 ## Turn off a page as the owner of the site
 
-Run `update public.public_pages set is_public = false where id = '<page id>';` in the SQL editor. The account can turn it on again. To stop that, delete the account.
+Run `update public.public_pages set is_public = false where id = '<page id>';` in the SQL editor. The account can turn it on again. To clear its text or to delete the account, see `context/06-moderation.md`.

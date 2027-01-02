@@ -46,4 +46,4 @@ delete from public.page_images where id = '<image id>';
 update public.reports set resolved_at = now() where id = '<report id>';
 ```
 
-The owner of the page can add a different image. To stop that, delete the account.
+The owner of the page can add a different image. You can delete the account (`context/06-moderation.md`), but the person can sign up again.
