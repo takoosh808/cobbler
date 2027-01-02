@@ -70,7 +70,7 @@ export async function completeAccountAction(
     confirmedAdult: formData.get("confirmedAdult"),
   });
   if (result.ok) {
-    await saveTrade(formText(formData, "trade"));
+    await saveTrade(formText(formData, `${formText(formData, "role")}Trade`));
     redirect("/profile");
   }
   if (result.error.code === "session-ended") {

@@ -22,4 +22,4 @@ Logic that takes a client is in `applications.ts`. Lists show the newest items f
 
 The pages are `/problems/[problemId]`, `/problems/[problemId]/edit` and `/applications`, from `screens.tsx`. The edit page uses the `03-problems` form and tells it if a developer applied.
 
-The problem page shows the owner the close control and the applicants. While the problem is open, each applicant has a pick button from `05-delivery`. The page shows a developer the apply form or the developer's application. On a taken problem, the business and the picked developer also get a link to the job.
+The problem page shows the owner the close control and the applicants. A closed problem that nobody took shows a "Problem closed" card. While the problem is open, each applicant has a pick button from `05-delivery`. The page shows a developer the apply form or the developer's application. On a taken problem, the business and the picked developer also get a link to the job.

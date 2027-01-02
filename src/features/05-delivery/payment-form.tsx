@@ -28,6 +28,9 @@ export function ConfirmPaymentForm({
             ? stepMessages[state.error.code]
             : undefined
         }
+        signedOut={
+          state.status === "failed" && state.error.code === "unauthenticated"
+        }
       />
       <ConfirmButton
         label={label}

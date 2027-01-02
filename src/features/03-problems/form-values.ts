@@ -23,3 +23,18 @@ export function readProblemValues(formData: FormData) {
     ...(formData.has("type") && ticketValues(formData)),
   };
 }
+
+export const problemFieldNames = [
+  "title",
+  "type",
+  "priority",
+  "description",
+  "stepsToReproduce",
+  "expectedResult",
+  "doneWhen",
+  "technology",
+  "link",
+  "unpaid",
+  "rewardUsd",
+  "category",
+] as const;

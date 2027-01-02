@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import {
   fillTicket,
+  expectFocus,
   fitsViewport,
   heading,
   newPerson,
@@ -86,6 +87,7 @@ test("a vendor cancels a job and picks again", { tag: "@desktop" }, async ({
   await business.getByText("Cancel job").click();
   await business.getByRole("button", { name: "Confirm cancellation" }).click();
   await expect(business.getByText("reopened the problem")).toBeVisible();
+  await expectFocus(business, "Cancelled", "reopened the problem");
   await developer.goto(problem);
   await expect(developer.getByText("cancelled your job")).toBeVisible();
   await expect(developer.getByText("after a change request: 1.")).toBeVisible();

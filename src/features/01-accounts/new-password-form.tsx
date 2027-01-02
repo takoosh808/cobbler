@@ -20,9 +20,10 @@ const formMessages: Readonly<
 };
 
 export function NewPasswordForm() {
-  const { state, pending, form } = useFormAction(completePasswordResetAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(completePasswordResetAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
 
   if (state.status === "changed") {
     return (

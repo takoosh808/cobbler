@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import {
   fillTicket,
+  expectFocus,
   fitsViewport,
   heading,
   newPerson,
@@ -109,9 +110,11 @@ test("an approved professor gets work done with no pay", { tag: "@desktop" }, as
   const professor = newPerson("business");
   const student = newPerson("developer");
   await register(vendor, professor);
+  await expect(heading(vendor, professor.name)).toBeFocused();
   await vendor.getByLabel("Where you teach").fill("State college.");
   await vendor.getByRole("button", { name: "Ask to be a professor" }).click();
   await expect(vendor.getByText("has not approved it")).toBeVisible();
+  await expectFocus(vendor, "Professor", "has not approved it");
   approveProfessor(professor);
 
   await vendor.goto("/problems/new");
@@ -119,7 +122,7 @@ test("an approved professor gets work done with no pay", { tag: "@desktop" }, as
   await fillTicket(vendor, "There is no page.");
   await vendor.getByLabel("Done when").fill("The page is on.");
   await vendor.getByLabel("No pay: unpaid, for experience").check();
-  await expect(vendor.getByLabel("Reward in US dollars")).toHaveCount(0);
+  await expect(vendor.getByLabel("Reward in US dollars")).toBeHidden();
   await vendor.getByLabel("Category").selectOption("website");
   await vendor.getByRole("button", { name: "Post problem" }).click();
   await expect(heading(vendor, title)).toBeVisible();
@@ -147,6 +150,7 @@ test("an approved professor gets work done with no pay", { tag: "@desktop" }, as
   await vendor.getByText("Accept work").click();
   await vendor.getByRole("button", { name: "Confirm acceptance" }).click();
   await expect(vendor.getByText("There is no payment step.")).toBeVisible();
+  await expectFocus(vendor, "Completed", "no payment step");
   await expect(vendor.getByText("Confirm payment")).toHaveCount(0);
   await fitsViewport(vendor);
 

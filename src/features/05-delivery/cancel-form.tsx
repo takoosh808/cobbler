@@ -38,6 +38,9 @@ export function CancelJobForm({
             ? stepMessages[state.error.code]
             : undefined
         }
+        signedOut={
+          state.status === "failed" && state.error.code === "unauthenticated"
+        }
       />
       <ConfirmButton
         label="Cancel job"

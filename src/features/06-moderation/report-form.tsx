@@ -26,7 +26,7 @@ const formMessages: Readonly<Record<ReportError["code"], string>> = {
   "already-reported": "You sent a report about this before. It is still open.",
   "rate-limited":
     "You sent the maximum number of reports for 24 hours. Try again later.",
-  unavailable: "We could not send your report. Wait a moment, then try again.",
+  unavailable: "Your report may not have been sent. Check before you send it again.",
 };
 
 export function ReportForm({
@@ -42,17 +42,20 @@ export function ReportForm({
   readonly detailsLimit: number;
   readonly title?: string | undefined;
 }) {
-  const { state, pending, form } = useFormAction(reportAction, {
-    status: "idle",
-  });
+  const { state, posted, pending, form } = useFormAction(reportAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
+  const typed = state.status === "failed" ? state.typed : undefined;
+  const replayed = posted.status === "failed" ? posted.typed : undefined;
   const fields = error?.code === "invalid-input" ? error.fields : undefined;
   return (
     <details className="report">
       <summary className="button button--secondary report__toggle">
         {title ?? titles[kind]}
       </summary>
-      <div className="card report__panel">
+      <div className="card report__panel" data-focus-target="around">
         <FormStatus
           message={
             state.status === "sent"
@@ -64,12 +67,14 @@ export function ReportForm({
           <form {...form} className="form">
             <input type="hidden" name="kind" value={kind} />
             <input type="hidden" name="targetId" value={targetId} />
-            <FormError message={error && formMessages[error.code]} />
+            <FormError message={error && formMessages[error.code]} signedOut={error?.code === "unauthenticated"} />
             <SelectField
               id={`report-reason-${targetId}`}
+              key={replayed?.["reason"]}
               name="reason"
               label="Reason"
               options={reasons}
+              defaultValue={typed?.["reason"]}
               placeholder="Select a reason"
               errors={fields?.reason ? ["Select a reason."] : undefined}
               required
@@ -79,6 +84,7 @@ export function ReportForm({
               name="details"
               label="What happened?"
               hint={`Use ${String(detailsLimit)} characters or less.`}
+              defaultValue={typed?.["details"]}
               maxLength={detailsLimit}
               errors={
                 fields?.details

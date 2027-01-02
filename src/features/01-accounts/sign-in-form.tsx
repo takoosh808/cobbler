@@ -24,9 +24,10 @@ const fieldMessages: Readonly<Record<SignInField, string>> = {
 
 export function SignInForm({ siteKey }: { readonly siteKey: string }) {
   const [blocked, setBlocked] = useState(false);
-  const { state, pending, form } = useFormAction(signInAction, {
-    status: "idle",
-  });
+  const { state, pending, form } = useFormAction(signInAction,
+    { status: "idle" },
+    { status: "failed", error: { code: "unavailable" } },
+  );
   const error = state.status === "failed" ? state.error : undefined;
   const errorsFor = (field: SignInField) =>
     error?.code === "invalid-input" && error.fields[field]
