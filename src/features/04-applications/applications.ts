@@ -37,6 +37,7 @@ export interface OwnApplication extends Application {
   readonly job: {
     readonly id: Id<"job">;
     readonly cancelled: boolean;
+    readonly completed: boolean;
   } | null;
   readonly problem: {
     readonly title: string;
@@ -125,6 +126,7 @@ function toOwnApplication(row: z.infer<typeof ownRow>): OwnApplication {
       ? {
           id: { kind: "job", value: job.id },
           cancelled: job.state === "cancelled",
+          completed: job.state === "completed",
         }
       : null,
     problem: {

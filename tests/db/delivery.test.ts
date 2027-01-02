@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { getProblemWith } from "../../src/features/03-problems/problems";
-import { applyToProblemWith } from "../../src/features/04-applications/applications";
+import {
+  applyToProblemWith,
+  listOwnApplicationsWith,
+} from "../../src/features/04-applications/applications";
 import {
   acceptWorkWith,
   confirmPaymentWith,
@@ -160,6 +163,8 @@ describe("a job", () => {
     expect(await confirmPaymentWith(business.client, job)).toMatchObject({
       value: { status: { state: "completed" } },
     });
+    const mine = await listOwnApplicationsWith(developer.client, {});
+    expect(mine.ok && mine.value.items[0]?.job?.completed).toBe(true);
     runSql(
       `update public.problems set title = 'Renamed' where id = (select problem_id from public.jobs where id = '${job}');`,
     );
