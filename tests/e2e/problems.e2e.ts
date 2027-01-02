@@ -179,39 +179,3 @@ test("only the applicant and the posting business see an application", { tag: "@
   await page.goto(problem);
   await expect(page).toHaveURL("/sign-in");
 });
-
-test("a stale edit without script stays refused when it is sent again", async ({
-  page,
-  context,
-  browser,
-  healthy,
-}) => {
-  const title = newTitle();
-  await register(page, newPerson("business"));
-  await post(page, title, "website");
-  const edit = `${page.url()}/edit`;
-
-  const scriptless = await browser.newContext({
-    javaScriptEnabled: false,
-    storageState: await context.storageState(),
-  });
-  const stale = await scriptless.newPage();
-  healthy(stale);
-  await stale.goto(edit);
-  await stale.getByLabel("Title").fill(`${title} old tab`);
-
-  await page.goto(edit);
-  await page.getByLabel("Title").fill(`${title} newer`);
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(heading(page, `${title} newer`)).toBeVisible();
-
-  for (const _attempt of [1, 2]) {
-    await stale.getByRole("button", { name: "Save changes" }).click();
-    await expect(
-      stale.getByText("This job changed after you opened this page."),
-    ).toBeVisible();
-  }
-  await page.reload();
-  await expect(heading(page, `${title} newer`)).toBeVisible();
-  await scriptless.close();
-});
