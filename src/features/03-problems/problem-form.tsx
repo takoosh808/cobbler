@@ -134,7 +134,9 @@ export function ProblemForm<Path extends string>({
   };
   const termsHint = termsLocked
     ? "Locked, because a developer applied."
-    : "This locks when a developer applies.";
+    : send
+      ? "You cannot change this after you send the job."
+      : "This locks when a developer applies.";
   const errorsFor = (field: ProblemField) =>
     error?.code === "invalid-input" && error.fields[field]
       ? [fieldMessages[field]]

@@ -2,7 +2,7 @@
 
 A vendor sends a job to one developer from the public page of that developer. The page must be on. A sent job is a work ticket (`03-problems`) with one recipient, `problems.sent_to`. `is_direct` is true for it.
 
-Only that developer can accept or refuse it. A refusal is final. The vendor can withdraw the job before an answer. Nobody can change its fields after it is sent. To change it, the vendor withdraws it and sends a new one.
+Only that developer can accept or refuse it. A refusal is final. The vendor can withdraw the job before an answer. Nobody can change its fields after it is sent. To change it, the vendor withdraws it and sends a new one. The send form says this on the reward, "Expected result" and "Done when".
 
 ## Who can read it
 

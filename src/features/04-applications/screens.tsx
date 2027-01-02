@@ -7,7 +7,6 @@ import {
   Card,
   EmptyState,
   Pagination,
-  type StatusBadgeProps,
 } from "../../shared/ui";
 import { getMember, SiteShell } from "../01-accounts";
 import {
@@ -28,8 +27,9 @@ import {
 } from "../05-delivery";
 import { ReportSection } from "../06-moderation";
 import { SentJobSection } from "../11-direct-jobs";
-import type { ListApplicantsError, OwnApplication } from "./applications";
+import type { ListApplicantsError } from "./applications";
 import { ApplyForm } from "./apply-form";
+import { outcome } from "./outcome";
 import { applicationLimits } from "./schemas";
 import {
   getOwnApplication,
@@ -56,25 +56,6 @@ function listFailure(error: ListApplicantsError): string {
 
 function isTaken(problem: Problem): boolean {
   return problem.state.status === "closed" && problem.state.taken;
-}
-
-function outcome({ job, problem }: OwnApplication): StatusBadgeProps {
-  if (job) {
-    if (job.cancelled) {
-      return { tone: "closed", label: "Job cancelled" };
-    }
-    return {
-      tone: "open",
-      label: problem.direct ? "You accepted this job" : "The vendor picked you",
-    };
-  }
-  if (problem.state.status === "open") {
-    return { tone: "pending", label: "No decision yet" };
-  }
-  return {
-    tone: "closed",
-    label: problem.state.taken ? "Not picked" : "Problem closed",
-  };
 }
 
 async function PickedCard({

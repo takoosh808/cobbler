@@ -15,7 +15,7 @@ A developer can send 30 applications in 24 hours (`context/shared.md`).
 The public surface is `index.ts` (server only):
 
 - `applyToProblem`, `getOwnApplication` and `applicationLimits`.
-- `listOwnApplications`. If the business picked you, it includes your newest job and tells if that job was cancelled.
+- `listOwnApplications`. If the business picked you, it includes your newest job and tells if that job was cancelled or completed. `/applications` shows a completed sent job as "Job completed" (`outcome.ts`).
 - `listApplicants`. Only the business that posted the problem can use it. Others get `not-found`.
 
 Logic that takes a client is in `applications.ts`. Lists show the newest items first and use pages in the same way as problems.

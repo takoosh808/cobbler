@@ -17,6 +17,9 @@ async function send(vendor: Page, developerPage: string, title: string) {
   await vendor.getByLabel("Done when").fill("Orders arrive.");
   await vendor.getByLabel("Reward in US dollars").fill("90");
   await vendor.getByLabel("Category").selectOption("data");
+  await expect(
+    vendor.getByText("You cannot change this after you send the job."),
+  ).toHaveCount(3);
   await fitsViewport(vendor);
   await vendor.getByRole("button", { name: "Send job" }).click();
   await expect(heading(vendor, title)).toBeVisible();
