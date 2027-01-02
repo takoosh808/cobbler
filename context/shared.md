@@ -29,7 +29,7 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ProfileList`, `ProfileCard` (only for the lists of `10-directories`)
 - `ConfirmButton`
 
-`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width.
+`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width. At widths of 48rem or less, the header links and the Sign out button flow as one line of text that wraps between items. Thus large text does not squeeze the links into a narrow column.
 
 `JobProgress` shows the steps as ink marks on a brush line, with a lantern at the current step. Each step names an action that comes next, so a current step is not done. The payment step of a completed job is done only if both persons confirmed. The job list and the job page use it. A cancelled job has no steps. A job with no pay has no payment step (`unpaid`).
 
