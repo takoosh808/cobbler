@@ -13,7 +13,8 @@ export function ProblemDetails({ problem }: { readonly problem: Problem }) {
         <StatusBadge
           {...(problem.state.status === "closed" &&
           !problem.state.taken &&
-          !problem.sentTo?.refused
+          !problem.sentTo?.refused &&
+          !problem.sentTo?.job
             ? {
                 tone: "closed",
                 label: `Closed ${formatDate(problem.state.closedAt)}`,

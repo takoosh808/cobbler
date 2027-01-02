@@ -33,3 +33,5 @@ The public surface is `index.ts` (server only): `SendJobScreen`, `SentJobsScreen
 | `/neighbors/[pageId]/send-job` | the ticket form, for vendors |
 | `/sent-jobs` | all jobs sent to the developer, with their status |
 | `/problems/[problemId]` | the sent job, with the actions of the two parties |
+
+After the developer accepts, `/my-problems`, `/sent-jobs` and `/problems/[problemId]` show the state of the job, with the same labels as `/jobs`.
