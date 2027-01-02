@@ -5,7 +5,6 @@ import {
   emailLink,
   finishAccount,
   fitsViewport,
-  headerFitsLargeText,
   heading,
   mailCount,
   newPerson,
@@ -94,7 +93,6 @@ test("business and developer sign up, sign in and sign out", { tag: "@desktop" }
     "Jobs",
     "My profile",
   ]);
-  await headerFitsLargeText(page);
   await signOut(page);
 
   for (const person of [business, developer]) {

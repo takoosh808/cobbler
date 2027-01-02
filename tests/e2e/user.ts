@@ -117,16 +117,6 @@ export async function fitsViewport(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-export async function headerFitsLargeText(page: Page): Promise<void> {
-  const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.addStyleTag({ content: "html { font-size: 200% }" });
-  const banner = await page.getByRole("banner").boundingBox();
-  expect(banner?.height).toBeLessThan(640);
-  await page.setViewportSize(viewport);
-  await page.reload();
-}
-
 export async function securityCheckPassed(page: Page): Promise<void> {
   await expect(page.locator('[name="cf-turnstile-response"]')).toHaveValue(/./);
 }

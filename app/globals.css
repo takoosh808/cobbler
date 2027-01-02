@@ -899,7 +899,7 @@ select.field__control {
 
   .shell-menu form {
     display: inline-block;
-    margin: var(--space-1) 0 var(--space-1) var(--space-2);
+    margin-inline-start: var(--space-2);
     vertical-align: middle;
   }
 
