@@ -52,6 +52,8 @@ A cancellation before the first submission records nothing, so other applicants 
 
 `pick_developer` copies `jobs.title` from the problem. `completed_jobs` and `cancelled_jobs` keep that copy. Thus a new title on a reopened problem does not change history.
 
+The database copies the display names into `completed_jobs` when it writes the record. The completed jobs list shows the stored business name, not the current one. Thus a new display name does not change history. The job page shows the current names.
+
 ## Deleted accounts
 
 `completed_jobs`, `cancelled_jobs` and `reports` stay when an account or a problem is deleted. The references become empty, and the rows keep copies of the names. `completed_jobs` also keeps the title and reward. Thus a developer keeps a completed job after the business is deleted, without a link to the problem.

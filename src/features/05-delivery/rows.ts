@@ -87,7 +87,7 @@ export const jobColumns =
   "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(ticket_number, reward_usd, done_when, is_direct), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
-  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name, business:profiles!completed_jobs_business_id_fkey(display_name)";
+  "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name";
 
 export const cancelledColumns = "id, ordinal, title, cancelled_at";
 
@@ -160,7 +160,6 @@ export const completedRow = z.object({
   title: z.string(),
   reward_usd: z.int().nullable(),
   business_name: z.string(),
-  business: name.nullable(),
 });
 
 type Row = z.infer<typeof jobRow>;
@@ -275,7 +274,7 @@ export function toCompletedJob(
       row.business_id === null
         ? null
         : { kind: "account", value: row.business_id },
-    businessName: row.business?.display_name ?? row.business_name,
+    businessName: row.business_name,
     title: row.title,
     rewardUsd: row.reward_usd,
     completedAt: row.completed_at,

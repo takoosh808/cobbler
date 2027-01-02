@@ -25,16 +25,17 @@ function message(state: AnswerState): string | undefined {
 
 export function AnswerForms({ problemId }: { readonly problemId: string }) {
   const [accepted, accept, accepting] = useActionState(
-    acceptOfferAction.bind(null, problemId),
+    acceptOfferAction,
     initial,
   );
   const [refused, refuse, refusing] = useActionState(
-    refuseOfferAction.bind(null, problemId),
+    refuseOfferAction,
     initial,
   );
   return (
     <>
       <form action={accept} className="form">
+        <input type="hidden" name="problemId" value={problemId} />
         <FormError message={message(accepted)} />
         <ConfirmButton
           label="Accept job"
@@ -45,6 +46,7 @@ export function AnswerForms({ problemId }: { readonly problemId: string }) {
         />
       </form>
       <form action={refuse} className="form">
+        <input type="hidden" name="problemId" value={problemId} />
         <FormError message={message(refused)} />
         <ConfirmButton
           label="Refuse job"

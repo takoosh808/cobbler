@@ -12,7 +12,7 @@ import {
   type Unauthenticated,
   type Unavailable,
 } from "../../shared";
-import type { Database } from "../../shared/database.types";
+import { Constants, type Database } from "../../shared/database.types";
 import { pageSize, toPage } from "../../shared/page";
 import type { Client } from "../../shared/supabase/client";
 import { signedInId } from "../../shared/supabase/signed-in";
@@ -61,6 +61,7 @@ export interface Recipient {
   readonly id: Id<"account">;
   readonly name: string;
   readonly refused: boolean;
+  readonly job: Database["public"]["Enums"]["job_state"] | null;
 }
 
 export interface ProblemSummary {
@@ -137,7 +138,7 @@ export type UpdateProblemError =
   | CloseProblemError;
 
 const sharedColumns =
-  "id, ordinal, business_id, ticket_number, type, priority, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name), sent_to, refused_at, recipient:profiles!problems_sent_to_fkey(display_name)";
+  "id, ordinal, business_id, ticket_number, type, priority, title, reward_usd, category, created_at, closed_at, taken, business:profiles!problems_business_id_fkey(display_name), sent_to, refused_at, recipient:profiles!problems_sent_to_fkey(display_name), jobs(state)";
 
 const listColumns = `${sharedColumns}, summary` as const;
 
@@ -164,6 +165,7 @@ const summaryRow = z.object({
   sent_to: z.uuid().nullable(),
   refused_at: z.string().nullable(),
   recipient: z.object({ display_name: z.string() }).nullable(),
+  jobs: z.array(z.object({ state: z.enum(Constants.public.Enums.job_state) })),
 });
 
 const extras = {
@@ -221,6 +223,7 @@ function toRecipient(row: z.infer<typeof summaryRow>): Recipient | null {
         id: { kind: "account", value: row.sent_to },
         name: row.recipient.display_name,
         refused: row.refused_at !== null,
+        job: row.jobs[0]?.state ?? null,
       };
 }
 

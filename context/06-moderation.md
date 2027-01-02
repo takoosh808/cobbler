@@ -31,7 +31,9 @@ Change the text when the app stores new data, or when a limit or time limit chan
 
 ## Remove a name on request
 
-The records of a deleted account keep its display name. When a person asks, the owner removes the name in the SQL editor. Names are not unique. First find the rows and make sure that they are about that person.
+Completed job records, cancellation records and reports keep display names from the time when the database wrote them. A new display name or a deleted account does not change them. When a person asks, the owner removes the name in the SQL editor.
+
+Use the name in the record, which can be an old name. Names are not unique. First find the rows and make sure that they are about that person. The id of a live account must agree with the address of its profile, `/profiles/<account id>`. The id of a deleted account is empty.
 
 A name or an email address can contain an apostrophe. Thus put it between `$v$` marks, not between apostrophes. If the value contains `$v$`, use a different mark.
 
@@ -40,6 +42,10 @@ select ordinal, developer_name, business_name, title from public.completed_jobs
 where (developer_id is null and developer_name = $v$<name>$v$) or (business_id is null and business_name = $v$<name>$v$);
 select ordinal, business_name, title from public.cancelled_jobs
 where business_id is null and business_name = $v$<name>$v$;
+select ordinal, developer_id, developer_name, business_id, business_name, title from public.completed_jobs
+where developer_name = '<name>' or business_name = '<name>';
+select ordinal, business_id, business_name, title from public.cancelled_jobs
+where business_name = '<name>';
 select id, reporter_name, target_name, target_title, target_text, details from public.reports
 where $v$<name>$v$ in (reporter_name, target_name) or strpos(concat_ws(' ', target_title, target_text, details), $v$<name>$v$) > 0;
 ```

@@ -7,6 +7,8 @@ import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import type {
   AcceptWorkError,
+  CancelJobError,
+  ConfirmPaymentError,
   PickError,
   RequestChangesError,
   SubmitWorkError,
@@ -47,13 +49,16 @@ async function step<Failure extends { readonly code: string }>(
 }
 
 export async function pickAction(
-  problemId: string,
-  developerId: string,
+  _previous: ActionState<PickError>,
+  formData: FormData,
 ): Promise<ActionState<PickError>> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await pickDeveloper(problemId, developerId);
+  const result = await pickDeveloper(
+    formText(formData, "problemId"),
+    formText(formData, "developerId"),
+  );
   if (result.ok) {
     redirect(`/jobs/${result.value.id.value}`);
   }
@@ -64,12 +69,11 @@ export async function pickAction(
 }
 
 export async function submitWorkAction(
-  jobId: string,
   _previous: ActionState<SubmitWorkError>,
   formData: FormData,
 ): Promise<ActionState<SubmitWorkError>> {
   return step(() =>
-    submitWork(jobId, {
+    submitWork(formText(formData, "jobId"), {
       revision: formText(formData, "revision"),
       link: formText(formData, "link"),
       notes: formText(formData, "notes"),
@@ -78,12 +82,11 @@ export async function submitWorkAction(
 }
 
 export async function requestChangesAction(
-  jobId: string,
   _previous: ActionState<RequestChangesError>,
   formData: FormData,
 ): Promise<ActionState<RequestChangesError>> {
   return step(() =>
-    requestChanges(jobId, {
+    requestChanges(formText(formData, "jobId"), {
       revision: formText(formData, "revision"),
       note: formText(formData, "note"),
     }),
@@ -91,19 +94,24 @@ export async function requestChangesAction(
 }
 
 export async function acceptWorkAction(
-  jobId: string,
   _previous: ActionState<AcceptWorkError>,
   formData: FormData,
 ): Promise<ActionState<AcceptWorkError>> {
   return step(() =>
-    acceptWork(jobId, { revision: formText(formData, "revision") }),
+    acceptWork(formText(formData, "jobId"), { revision: formText(formData, "revision") }),
   );
 }
 
-export async function confirmPaymentAction(jobId: string) {
-  return step(() => confirmPayment(jobId));
+export async function confirmPaymentAction(
+  _previous: ActionState<ConfirmPaymentError>,
+  formData: FormData,
+) {
+  return step(() => confirmPayment(formText(formData, "jobId")));
 }
 
-export async function cancelJobAction(jobId: string) {
-  return step(() => cancelJob(jobId));
+export async function cancelJobAction(
+  _previous: ActionState<CancelJobError>,
+  formData: FormData,
+) {
+  return step(() => cancelJob(formText(formData, "jobId")));
 }

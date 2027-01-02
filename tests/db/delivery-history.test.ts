@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptWorkWith,
   cancelJobWith,
+  confirmPaymentWith,
   getJobWith,
   listCancelledJobsWith,
+  listCompletedJobsWith,
   pickDeveloperWith,
   requestChangesWith,
   submitWorkWith,
@@ -68,5 +71,35 @@ describe("a cancellation", () => {
     expect(await getJobWith(developer.client, job)).toMatchObject({
       value: { title: "Fix checkout" },
     });
+  });
+});
+
+describe("a completed job record", () => {
+  it("keeps the vendor name from completion after a rename", async () => {
+    const [business, developer] = await Promise.all([
+      member("business"),
+      member("developer"),
+    ]);
+    const problem = await postWithApplicants(business, developer);
+    const made = await pickDeveloperWith(
+      business.client,
+      problem,
+      developer.id,
+    );
+    const job = made.ok ? made.value.id.value : "";
+    await submitWorkWith(developer.client, job, work(0));
+    await acceptWorkWith(business.client, job, { revision: 1 });
+    await confirmPaymentWith(business.client, job);
+    await confirmPaymentWith(developer.client, job);
+
+    const renamed = await business.client
+      .from("profiles")
+      .update({ display_name: "Microsoft" })
+      .eq("id", business.id);
+    expect(renamed.error).toBe(null);
+
+    expect(
+      await listCompletedJobsWith(developer.client, developer.id, {}),
+    ).toMatchObject({ value: { items: [{ businessName: "business" }] } });
   });
 });
