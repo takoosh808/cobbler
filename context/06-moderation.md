@@ -89,9 +89,11 @@ select pages.account_id from public.page_images as images join public.public_pag
 update public.problems set closed_at = now() where id = '<problem id>' and closed_at is null;
 ```
 
+`UPDATE 0` means that nothing changed: the id is wrong, or the problem is closed already. A problem that has a developer is closed already. Unless it is a sent job, it opens again after a cancellation or the deletion of that developer. To stop that, remove the problem.
+
 The problem takes no applications, and the developer cannot accept or refuse a sent job. It leaves the list of open problems and the public page. The vendor cannot edit or open it again.
 
-A close does not hide the text. Signed-in members with the address can still read it. For a sent job, these are only its two parties. A job that has a developer continues, and its problem opens again after a cancellation or the deletion of that developer. To remove a link, remove the problem.
+A close does not hide the text. Signed-in members with the address can still read it. For a sent job, these are only its two parties. A job that has a developer continues. To remove a link, remove the problem.
 
 ### Remove a problem or a sent job
 
@@ -126,17 +128,64 @@ update public.profiles set bio = '' where id = '<account id>';
 update public.profiles set website_url = null where id = '<account id>';
 ```
 
-Each statement removes that field only. The account can write it again. To stop that, delete the account. The text of a public page is separate (`context/07-public-pages.md`). Reports keep their copy.
+Each statement removes that field only. The account can write it again. The text of a public page is separate (see below). Reports keep their copy.
+
+### Clear the text of a public page
+
+A report about a person also has the text of the public page: story, goods, address and opening hours of a vendor, or the about text of a developer. Find the page by the account id.
+
+```sql
+select id, kind, is_public, story, goods, address, opening_hours, about from public.public_pages where account_id = '<account id>';
+```
+
+No row means that the account has no page. Turn the page off, then replace its text. The fields cannot be empty. Run the statement for the `kind` of the page. The other one shows `UPDATE 0`.
+
+```sql
+update public.public_pages set is_public = false where account_id = '<account id>';
+update public.public_pages set story = 'Removed', goods = 'Removed', address = 'Removed', opening_hours = 'Removed' where account_id = '<account id>' and kind = 'business';
+update public.public_pages set about = 'Removed' where account_id = '<account id>' and kind = 'developer';
+```
+
+The account can write the text and turn the page on again. Logos and photos are separate (`context/08-page-images.md`).
+
+### Replace a display name
+
+```sql
+update public.profiles set display_name = 'Removed' where id = '<account id>';
+```
+
+Job records and reports keep a copy of the old name. Replace the copies too.
+
+```sql
+update public.completed_jobs set developer_name = 'Removed' where developer_id = '<account id>';
+update public.completed_jobs set business_name = 'Removed' where business_id = '<account id>';
+update public.cancelled_jobs set business_name = 'Removed' where business_id = '<account id>';
+update public.reports set reporter_name = 'Removed' where reporter_id = '<account id>';
+update public.reports set target_name = 'Removed'
+where account_id = '<account id>'
+  or problem_id in (select id from public.problems where business_id = '<account id>')
+  or image_id in (
+    select images.id from public.page_images as images
+    join public.public_pages as pages on pages.id = images.page_id
+    where pages.account_id = '<account id>'
+  );
+```
+
+The account can change its name again.
 
 ### Delete an account
 
-You cannot undo this. First get the email address and the rows that keep the name or a title. You cannot find these rows by account id after the deletion. A report about a problem or an image that is already removed is not in this list. Find it by name in "Remove a name on request".
+You cannot undo this. A deletion does not stop the person. The person can sign up again.
+
+First get the display name, the email address and the rows that keep the name or a title. You cannot find these rows by account id after the deletion. A report about a problem or an image that is already removed is not in this list. Find it by name in "Remove a name on request".
 
 ```sql
+select display_name from public.profiles where id = '<account id>';
 select email from auth.users where id = '<account id>';
 select ordinal, developer_id = '<account id>' as as_developer, title from public.completed_jobs
 where '<account id>' in (developer_id, business_id);
 select ordinal, title from public.cancelled_jobs where business_id = '<account id>';
+select developer_id, title from public.jobs where business_id = '<account id>' and state = 'accepted';
 select id, reporter_id = '<account id>' as as_reporter from public.reports
 where reporter_id = '<account id>' or account_id = '<account id>'
   or problem_id in (select id from public.problems where business_id = '<account id>')
@@ -153,7 +202,7 @@ Then delete the account.
 delete from auth.users where id = '<account id>';
 ```
 
-The person is signed out at once and can sign up again with the same email address. This also removes:
+The person is signed out at once, and the email address is free for a new sign up. This also removes:
 
 - the profile, the public page and the professor approval
 - the logo and photos. The cron job deletes the files (`context/08-page-images.md`)
@@ -164,5 +213,20 @@ The person is signed out at once and can sign up again with the same email addre
 Thus the other party of a job loses its job page. If you delete the developer of an unfinished job, the problem of the vendor opens again. A sent job does not open again.
 
 Completed and cancelled records, reports and the pilot counts stay. If you delete the vendor of an accepted job, the job gets a record "Delivered, payment unconfirmed". No other unfinished job leaves a record.
+
+That record is new, thus the queries before the deletion do not show it. It has the name of the vendor and the title of the job (`Job sent to one developer` for a sent job). If the query for accepted jobs gave a row, run this for each `developer_id` after the deletion.
+
+```sql
+select ordinal, business_name, developer_name, title from public.completed_jobs
+where developer_id = '<developer id>' and business_id is null and not payment_confirmed
+order by ordinal desc;
+```
+
+Other deleted vendors can have rows here. Compare `business_name` with the display name from before. To remove the name or the title, change the row by its number.
+
+```sql
+update public.completed_jobs set business_name = 'Removed' where ordinal in (<ordinals>);
+update public.completed_jobs set title = 'Removed' where ordinal in (<ordinals>);
+```
 
 To remove the name or a title from what stays, use the rows and the email address from before in "Remove a name on request".
