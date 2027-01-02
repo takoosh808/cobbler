@@ -38,14 +38,10 @@ Use the name in the record, which can be an old name. Names are not unique. Firs
 A name or an email address can contain an apostrophe. Thus put it between `$v$` marks, not between apostrophes. If the value contains `$v$`, use a different mark.
 
 ```sql
-select ordinal, developer_name, business_name, title from public.completed_jobs
-where (developer_id is null and developer_name = $v$<name>$v$) or (business_id is null and business_name = $v$<name>$v$);
-select ordinal, business_name, title from public.cancelled_jobs
-where business_id is null and business_name = $v$<name>$v$;
 select ordinal, developer_id, developer_name, business_id, business_name, title from public.completed_jobs
-where developer_name = '<name>' or business_name = '<name>';
+where developer_name = $v$<name>$v$ or business_name = $v$<name>$v$;
 select ordinal, business_id, business_name, title from public.cancelled_jobs
-where business_name = '<name>';
+where business_name = $v$<name>$v$;
 select id, reporter_name, target_name, target_title, target_text, details from public.reports
 where $v$<name>$v$ in (reporter_name, target_name) or strpos(concat_ws(' ', target_title, target_text, details), $v$<name>$v$) > 0;
 ```
