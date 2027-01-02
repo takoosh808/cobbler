@@ -61,6 +61,7 @@ export interface Job {
   readonly title: string;
   readonly rewardUsd: number | null;
   readonly doneWhen: string;
+  readonly direct: boolean;
   readonly pickedAt: string;
   readonly status: JobStatus;
 }
@@ -83,7 +84,7 @@ export interface CancelledJob {
 }
 
 export const jobColumns =
-  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(ticket_number, reward_usd, done_when), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
+  "id, ordinal, problem_id, business_id, developer_id, state, revision, submission_link, submission_notes, feedback, business_confirmed_at, developer_confirmed_at, picked_at, completed_at, deadline_at, is_overdue, cancelled_at, title, problem:problems(ticket_number, reward_usd, done_when, is_direct), business:profiles!jobs_business_id_fkey(display_name), developer:profiles!jobs_developer_id_fkey(display_name)";
 
 export const completedColumns =
   "ordinal, problem_id, business_id, completed_at, payment_confirmed, title, reward_usd, business_name, business:profiles!completed_jobs_business_id_fkey(display_name)";
@@ -104,6 +105,7 @@ const shared = z.object({
     ticket_number: z.int(),
     reward_usd: z.int().nullable(),
     done_when: z.string(),
+    is_direct: z.boolean(),
   }),
   business: name,
   developer: name,
@@ -254,6 +256,7 @@ export function toJob(row: z.infer<typeof jobRow>): Job {
     title: row.title,
     rewardUsd: row.problem.reward_usd,
     doneWhen: row.problem.done_when,
+    direct: row.problem.is_direct,
     pickedAt: row.picked_at,
     status: toStatus(row),
   };

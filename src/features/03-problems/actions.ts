@@ -2,8 +2,8 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
+import { readProblemValues } from "./form-values";
 import type {
   CloseProblemError,
   CreateProblemError,
@@ -22,30 +22,6 @@ export type CloseProblemState =
   | { readonly status: "idle" }
   | { readonly status: "failed"; readonly error: CloseProblemError };
 
-function ticketValues(formData: FormData) {
-  return {
-    type: formText(formData, "type"),
-    priority: formText(formData, "priority"),
-    expectedResult: formText(formData, "expectedResult"),
-    stepsToReproduce: formText(formData, "stepsToReproduce"),
-    technology: formText(formData, "technology"),
-    link: formText(formData, "link"),
-  };
-}
-
-function problemValues(formData: FormData) {
-  return {
-    title: formText(formData, "title"),
-    description: formText(formData, "description"),
-    doneWhen: formText(formData, "doneWhen"),
-    rewardUsd: formData.has("unpaid")
-      ? null
-      : formText(formData, "rewardUsd"),
-    category: formText(formData, "category"),
-    ...(formData.has("type") && ticketValues(formData)),
-  };
-}
-
 export async function saveProblemAction(
   problemId: string | null,
   _previous: ProblemFormState,
@@ -54,7 +30,7 @@ export async function saveProblemAction(
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const values = problemValues(formData);
+  const values = readProblemValues(formData);
   const result =
     problemId === null
       ? await createProblem(values)

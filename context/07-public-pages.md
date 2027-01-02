@@ -34,6 +34,8 @@ The first two are made on the server and have a title and a description. They ar
 
 A report about a person also keeps a copy of the text of the public page.
 
+On the page of a developer, a signed-in vendor has the link "Send a job" (`11-direct-jobs`).
+
 A page also shows its logo and photos (`08-page-images`).
 
 ## Turn off a page as the owner of the site

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, RewardBadge, StatusBadge } from "../../shared/ui";
 import { formatDate, formatReward, ticketLabel } from "./format";
+import { problemBadge } from "./problem-badge";
 import type { Problem } from "./problems";
 import { TicketFields } from "./ticket-fields";
 
@@ -10,14 +11,14 @@ export function ProblemDetails({ problem }: { readonly problem: Problem }) {
       <p className="badges">
         <RewardBadge reward={formatReward(problem.rewardUsd)} />
         <StatusBadge
-          {...(problem.state.status === "open"
-            ? { tone: "open", label: "Open" }
-            : {
+          {...(problem.state.status === "closed" &&
+          !problem.state.taken &&
+          !problem.sentTo?.refused
+            ? {
                 tone: "closed",
-                label: problem.state.taken
-                  ? "Taken"
-                  : `Closed ${formatDate(problem.state.closedAt)}`,
-              })}
+                label: `Closed ${formatDate(problem.state.closedAt)}`,
+              }
+            : problemBadge(problem))}
         />
       </p>
       <p className="meta">

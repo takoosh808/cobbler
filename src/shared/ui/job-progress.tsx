@@ -11,6 +11,7 @@ export interface JobProgressProps {
   readonly state: JobProgressState;
   readonly paymentConfirmed?: boolean;
   readonly unpaid?: boolean;
+  readonly direct?: boolean;
 }
 
 type Step = "pick" | "submit" | "rework" | "review" | "payment" | "finish";
@@ -61,6 +62,7 @@ export function JobProgress({
   state,
   paymentConfirmed = false,
   unpaid = false,
+  direct = false,
 }: JobProgressProps) {
   const allSteps = state === "changes-requested" ? reworkSteps : usualSteps;
   const steps = unpaid
@@ -111,7 +113,9 @@ export function JobProgress({
             <span className="step__label">
               {state === "completed" && step === "finish"
                 ? "Job closed"
-                : stepLabels[step]}
+                : direct && step === "pick"
+                  ? "Send the job"
+                  : stepLabels[step]}
             </span>
             <span className="visually-hidden">
               : {state === "completed" && current

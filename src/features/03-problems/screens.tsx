@@ -23,7 +23,8 @@ import {
   typeNames,
 } from "./format";
 import { PageNotice } from "./page-notice";
-import { ProblemForm } from "./problem-form";
+import { problemBadge } from "./problem-badge";
+import { ProblemForm, type SendProblem } from "./problem-form";
 import type {
   BrowseProblemsError,
   ListOwnProblemsError,
@@ -236,16 +237,13 @@ export async function OwnProblemsScreen({
               href={`/problems/${problem.id.value}`}
               title={problem.title}
               reward={formatReward(problem.rewardUsd)}
-              status={
-                problem.state.status === "open"
-                  ? { tone: "open", label: "Open" }
-                  : {
-                      tone: "closed",
-                      label: problem.state.taken ? "Taken" : "Closed",
-                    }
-              }
+              status={problemBadge(problem)}
               summary={problem.summary}
-              meta={problemMeta(problem, false)}
+              meta={
+                problem.sentTo
+                  ? `${problemMeta(problem, false)} · Sent to ${problem.sentTo.name}`
+                  : problemMeta(problem, false)
+              }
             />
           ))}
         </ProblemList>
@@ -296,6 +294,32 @@ export async function NewProblemScreen() {
   );
 }
 
+export async function SendProblemForm({
+  heading,
+  send,
+  backHref,
+}: {
+  readonly heading: string;
+  readonly send: SendProblem;
+  readonly backHref: `/neighbors/${string}`;
+}) {
+  return (
+    <ProblemForm
+      heading={heading}
+      submitLabel="Send job"
+      problemId={null}
+      send={send}
+      categories={categories}
+      types={types}
+      priorities={priorities}
+      canBeUnpaid={await isProfessor()}
+      limits={problemLimits}
+      backHref={backHref}
+      backLabel="Go back to the page"
+    />
+  );
+}
+
 export async function EditProblemScreen({
   params,
   hasApplicants,
@@ -330,6 +354,15 @@ export async function EditProblemScreen({
     notFound();
   }
   const back = `/problems/${problem.id.value}` as const;
+  if (problem.sentTo) {
+    return (
+      <PageNotice
+        title={title}
+        message="You cannot edit a job that you sent. To change it, withdraw it and send a new one."
+        link={{ href: back, label: "Go to the job" }}
+      />
+    );
+  }
   if (problem.state.status === "closed") {
     return (
       <PageNotice

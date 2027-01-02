@@ -4,6 +4,8 @@ A business picks one applicant for an open problem of that business. The picked 
 
 `JobStatus` goes through these states: `picked` -> `submitted` -> (`changes-requested` -> `submitted`)* -> `accepted` -> `completed`. A job can also go to `cancelled` from `picked` or `changes-requested`. `accepted` and `completed` record who confirmed payment. `completed_jobs.payment_confirmed` is true only when both confirmed.
 
+A developer can also accept a job that a vendor sent (`11-direct-jobs`). Such a job does not reopen after a cancellation, and only its two parties can read it. Its records do not have its title.
+
 A pick closes the problem. Thus the problem accepts no more applications, and nobody can edit it. Each problem has at most one job that is not cancelled. The developer must be an applicant (foreign key).
 
 ## Jobs with no pay

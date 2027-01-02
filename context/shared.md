@@ -46,6 +46,7 @@ The database applies these limits to each account, for each period of 24 hours b
 | Action | Limit |
 |---|---|
 | Post a problem | 30 |
+| Send a job to one developer (`11-direct-jobs`) | 10, and 3 to one developer |
 | Apply | 30 |
 | Pick a developer, one problem | 3 |
 | Pick a developer, all problems | 30 |

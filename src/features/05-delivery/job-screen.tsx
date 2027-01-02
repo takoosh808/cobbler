@@ -62,6 +62,7 @@ function NextStep({
             jobId={jobId}
             recorded={false}
             unpaid={job.rewardUsd === null}
+            direct={job.direct}
           />}>
           {`Next, ${job.developerName} must submit the work.`}
         </Waiting>
@@ -95,6 +96,7 @@ function NextStep({
                 jobId={jobId}
                 recorded
                 unpaid={job.rewardUsd === null}
+                direct={job.direct}
               />
             ) : null
           }
@@ -141,7 +143,9 @@ function NextStep({
         <Card title="Cancelled">
           <p>
             {job.businessName} cancelled this job
-            {job.rewardUsd === null ? "." : " and reopened the problem."}
+            {job.rewardUsd === null || job.direct
+              ? "."
+              : " and reopened the problem."}
           </p>
         </Card>
       );
@@ -217,7 +221,7 @@ export async function JobScreen({
           </dd>
           <dt>Done when</dt>
           <dd>{job.doneWhen}</dd>
-          <dt>Picked</dt>
+          <dt>{job.direct ? "Accepted" : "Picked"}</dt>
           <dd>{formatDate(job.pickedAt)}</dd>
           {status.state === "cancelled" ? (
             <>
@@ -234,13 +238,14 @@ export async function JobScreen({
         </dl>
         <p>
           <Link className="text-link" href={`/problems/${job.problemId.value}`}>
-            View the problem
+            {job.direct ? "View the job that was sent" : "View the problem"}
           </Link>
         </p>
       </Card>
       {status.state === "cancelled" ? null : (
         <JobProgress
           state={status.state}
+          direct={job.direct}
           unpaid={job.rewardUsd === null}
           paymentConfirmed={
             status.state === "completed" &&

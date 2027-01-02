@@ -26,7 +26,7 @@ When the business picks a developer (`05-delivery`), the problem closes and gets
 
 After a developer applies, a trigger refuses changes to the reward, "done when" and the expected result (`PT423`, `terms-locked`). The edit form then shows them as read only. Each earlier change to them increases `terms_version`.
 
-Every account with a profile can read every problem, open or closed. Visitors and unfinished accounts cannot read the table. They can read the open problems of a vendor whose public page is on (`07-public-pages`). Row level security lets only a business insert. It lets only the business that posted the problem update it, and only while the problem is open. Column grants protect the owner, order and times. A trigger sets `closed_at` to the database time.
+Every account with a profile can read every problem, open or closed, except a job that was sent to one developer (`11-direct-jobs`). Only its two parties can read that one. Visitors and unfinished accounts cannot read the table. They can read the open problems of a vendor whose public page is on (`07-public-pages`). Row level security lets only a business insert. It lets only the business that posted the problem update it, and only while the problem is open. Column grants protect the owner, order and times. A trigger sets `closed_at` to the database time.
 
 `category_filter` is a generated text copy of the category. Under row level security, only leakproof comparisons can use an index. Enum equality is not leakproof, so the browse function filters on the copy. Add each new category to its `case`.
 
