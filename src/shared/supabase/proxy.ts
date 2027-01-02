@@ -10,10 +10,28 @@ import {
 } from "./config";
 import { createSupabaseFetch, requestTimeoutMs } from "./fetch";
 
+function isDecodable(path: string): boolean {
+  try {
+    decodeURIComponent(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function forward(request: NextRequest): NextResponse {
+  if (isDecodable(request.nextUrl.pathname)) {
+    return NextResponse.next({ request });
+  }
+  const missing = request.nextUrl.clone();
+  missing.pathname = "/not-found";
+  return NextResponse.rewrite(missing, { request });
+}
+
 export async function refreshSession(
   request: NextRequest,
 ): Promise<NextResponse> {
-  let response = NextResponse.next({ request });
+  let response = forward(request);
   const config = readSupabaseConfig();
   const hasSession = request.cookies
     .getAll()
@@ -35,7 +53,7 @@ export async function refreshSession(
           for (const { name, value } of updates) {
             request.cookies.set(name, value);
           }
-          response = NextResponse.next({ request });
+          response = forward(request);
           for (const { name, value, options } of updates) {
             response.cookies.set(name, value, options);
           }
