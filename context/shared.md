@@ -37,7 +37,7 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
-`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. `app/error.tsx` uses `error-screen.tsx`.
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits
 

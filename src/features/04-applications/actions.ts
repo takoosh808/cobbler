@@ -12,14 +12,13 @@ export type ApplyState =
   | { readonly status: "failed"; readonly error: ApplyError };
 
 export async function applyAction(
-  problemId: string,
   _previous: ApplyState,
   formData: FormData,
 ): Promise<ApplyState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await applyToProblem(problemId, {
+  const result = await applyToProblem(formText(formData, "problemId"), {
     message: formText(formData, "message"),
     termsVersion: formText(formData, "termsVersion"),
   });

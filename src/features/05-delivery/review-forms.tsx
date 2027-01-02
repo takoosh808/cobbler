@@ -34,10 +34,10 @@ export function ReviewForms({
   readonly noteLimit: number;
   readonly unpaid: boolean;
 }) {
-  const accept = useFormAction(acceptWorkAction.bind(null, jobId), {
+  const accept = useFormAction(acceptWorkAction, {
     status: "idle",
   });
-  const changes = useFormAction(requestChangesAction.bind(null, jobId), {
+  const changes = useFormAction(requestChangesAction, {
     status: "idle",
   });
   const acceptError =
@@ -49,6 +49,7 @@ export function ReviewForms({
       <Card title="Accept the work">
         <FormError message={acceptError && acceptMessages[acceptError.code]} />
         <form {...accept.form} className="form">
+          <input type="hidden" name="jobId" value={jobId} />
           <input type="hidden" name="revision" value={revision} />
           <ConfirmButton
             label="Accept work"
@@ -61,6 +62,7 @@ export function ReviewForms({
       <Card title="Ask for changes">
         <FormError message={changeError && changeMessages[changeError.code]} />
         <form {...changes.form} className="form">
+          <input type="hidden" name="jobId" value={jobId} />
           <input type="hidden" name="revision" value={revision} />
           <TextAreaField
             name="note"

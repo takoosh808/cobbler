@@ -42,10 +42,9 @@ export function ReportForm({
   readonly detailsLimit: number;
   readonly title?: string | undefined;
 }) {
-  const { state, pending, form } = useFormAction(
-    reportAction.bind(null, kind, targetId),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(reportAction, {
+    status: "idle",
+  });
   const error = state.status === "failed" ? state.error : undefined;
   const fields = error?.code === "invalid-input" ? error.fields : undefined;
   return (
@@ -63,6 +62,8 @@ export function ReportForm({
         />
         {state.status === "sent" ? null : (
           <form {...form} className="form">
+            <input type="hidden" name="kind" value={kind} />
+            <input type="hidden" name="targetId" value={targetId} />
             <FormError message={error && formMessages[error.code]} />
             <SelectField
               id={`report-reason-${targetId}`}

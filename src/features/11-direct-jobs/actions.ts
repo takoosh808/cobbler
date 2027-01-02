@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { formText } from "../../shared/form-data";
 import { readSupabaseConfig } from "../../shared/supabase/config";
 import { readProblemValues } from "../03-problems/form-values";
 import type { ProblemFormState } from "../03-problems/actions";
@@ -40,12 +41,13 @@ export async function sendJobAction(
 }
 
 export async function acceptOfferAction(
-  problemId: string,
+  _previous: AnswerState,
+  formData: FormData,
 ): Promise<AnswerState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await acceptOffer(problemId);
+  const result = await acceptOffer(formText(formData, "problemId"));
   if (result.ok) {
     redirect(`/jobs/${result.value.value}`);
   }
@@ -59,12 +61,13 @@ export async function acceptOfferAction(
 }
 
 export async function refuseOfferAction(
-  problemId: string,
+  _previous: AnswerState,
+  formData: FormData,
 ): Promise<AnswerState> {
   if (!readSupabaseConfig()) {
     return { status: "failed", error: { code: "unavailable" } };
   }
-  const result = await refuseOffer(problemId);
+  const result = await refuseOffer(formText(formData, "problemId"));
   if (result.ok) {
     refresh();
     return { status: "idle" };
