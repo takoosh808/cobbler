@@ -15,6 +15,7 @@ import {
   PageNotice,
   ticketLabel,
 } from "../03-problems";
+import { SentJobsNotice } from "../11-direct-jobs";
 import type { ListJobsError } from "./jobs";
 import { listOwnJobs } from "./server";
 import { jobBadges } from "./status-badge";
@@ -61,6 +62,7 @@ export async function JobsScreen({
   return (
     <SiteShell currentPath="/jobs">
       <h1>{title}</h1>
+      {business ? null : <SentJobsNotice />}
       {after ? (
         <p>
           <Link className="text-link" href="/jobs">
@@ -85,8 +87,8 @@ export async function JobsScreen({
           {after
             ? "There are no older items. Show the newest items."
             : business
-              ? "A job starts when you pick an applicant on one of your problems."
-              : "A job starts when a vendor picks your application."}
+              ? "A job starts when you pick an applicant, or when a developer accepts a job that you sent."
+              : "A job starts when a vendor picks your application, or when you accept a job that a vendor sent you."}
         </EmptyState>
       ) : (
         <ProblemList>
@@ -97,11 +99,12 @@ export async function JobsScreen({
               title={job.title}
               reward={formatReward(job.rewardUsd)}
               status={jobBadges[job.status.state]}
-              meta={`${ticketLabel(job.ticketNumber)} · ${business ? job.developerName : job.businessName} · Picked ${formatDate(job.pickedAt)}`}
+              meta={`${ticketLabel(job.ticketNumber)} · ${business ? job.developerName : job.businessName} · ${job.direct ? "Accepted" : "Picked"} ${formatDate(job.pickedAt)}`}
               progress={
                 job.status.state === "cancelled" ? undefined : (
                   <JobProgress
                     state={job.status.state}
+                    direct={job.direct}
                     unpaid={job.rewardUsd === null}
                     paymentConfirmed={
                       job.status.state === "completed" &&

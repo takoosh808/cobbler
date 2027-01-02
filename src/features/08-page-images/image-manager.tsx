@@ -43,12 +43,12 @@ function RemoveForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(
-    removeImageAction.bind(null, image.id),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(removeImageAction, {
+    status: "idle",
+  });
   return (
     <form {...form}>
+      <input type="hidden" name="imageId" value={image.id} />
       <FormError
         message={
           state.status === "failed"
@@ -73,12 +73,12 @@ function DescribeForm({
   readonly image: PageImage;
   readonly label: string;
 }) {
-  const { state, pending, form } = useFormAction(
-    describeImageAction.bind(null, image.id),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(describeImageAction, {
+    status: "idle",
+  });
   return (
     <form {...form} className="form">
+      <input type="hidden" name="imageId" value={image.id} />
       <FormStatus
         message={
           state.status === "saved" && !pending
@@ -129,9 +129,7 @@ function AddForm({
   const full = count >= imageLimits.count[kind];
   const inputId = `add-${kind}`;
 
-  function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+  function add(fields: FormData) {
     const file = fields.get("image");
     const description = fields.get("description");
     if (!(file instanceof File) || file.size === 0) {
@@ -157,6 +155,11 @@ function AddForm({
     });
   }
 
+  function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    add(new FormData(event.currentTarget));
+  }
+
   return (
     <>
       <FormError
@@ -178,7 +181,7 @@ function AddForm({
             : `You have ${String(count)} photos. This is the maximum.`}
         </p>
       ) : (
-        <form onSubmit={onSubmit} className="form">
+        <form action={add} onSubmit={onSubmit} className="form">
           <div className="field">
             <label htmlFor={inputId}>
               {kind === "logo" ? "Logo file" : "Photo file"}
@@ -209,6 +212,12 @@ function AddForm({
               required
             />
           ) : null}
+          <noscript>
+            <p>
+              Turn on JavaScript. Your browser makes the image smaller before
+              the upload.
+            </p>
+          </noscript>
           <Button type="submit" pending={pending}>
             {kind === "logo" ? "Add logo" : "Add photo"}
           </Button>

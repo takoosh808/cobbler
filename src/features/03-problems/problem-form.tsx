@@ -38,6 +38,22 @@ const formMessages: Readonly<
   unavailable: "We could not save the problem. Wait a moment, then try again.",
 };
 
+const sendMessages: Readonly<
+  Partial<Record<SaveError["code"] | UpdateProblemError["code"], string>>
+> = {
+  forbidden: "Only vendor accounts can send jobs.",
+  "not-found":
+    "That developer page is not on now, so you cannot send a job to it.",
+  "rate-limited":
+    "You reached the limit for 24 hours. You can send 10 jobs, 3 of them to one developer, and post 30 problems and jobs in total. Try again later.",
+  unavailable: "We could not send the job. Wait a moment, then try again.",
+};
+
+export type SendProblem = (
+  previous: ProblemFormState,
+  formData: FormData,
+) => Promise<ProblemFormState>;
+
 export interface ProblemFormValues {
   readonly title: string;
   readonly description: string;
@@ -67,6 +83,7 @@ export function ProblemForm<Path extends string>({
   limits,
   backHref,
   backLabel,
+  send,
 }: {
   readonly heading: string;
   readonly submitLabel: string;
@@ -80,11 +97,11 @@ export function ProblemForm<Path extends string>({
   readonly limits: typeof problemLimits;
   readonly backHref: Route<Path>;
   readonly backLabel: string;
+  readonly send?: SendProblem | undefined;
 }) {
-  const { state, pending, form } = useFormAction(
-    saveProblemAction.bind(null, problemId),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(send ?? saveProblemAction, {
+    status: "idle",
+  });
   const error = state.status === "failed" ? state.error : undefined;
   const ticketForm = values === undefined || values.ticket !== null;
   const ticket = values?.ticket;
@@ -113,8 +130,15 @@ export function ProblemForm<Path extends string>({
 
   return (
     <Card title={heading} titleAs="h1">
-      <FormError message={error && formMessages[error.code]} />
+      <FormError
+        message={
+          error && ((send && sendMessages[error.code]) ?? formMessages[error.code])
+        }
+      />
       <form {...form} className="form">
+        {problemId === null ? null : (
+          <input type="hidden" name="problemId" value={problemId} />
+        )}
         <TextField
           name="title"
           label="Title"

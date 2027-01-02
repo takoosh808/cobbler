@@ -30,15 +30,15 @@ export function ApplyForm({
   readonly termsVersion: number;
   readonly maxLength: number;
 }) {
-  const { state, pending, form } = useFormAction(
-    applyAction.bind(null, problemId),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(applyAction, {
+    status: "idle",
+  });
   const error = state.status === "failed" ? state.error : undefined;
   return (
     <Card title="Apply">
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
+        <input type="hidden" name="problemId" value={problemId} />
         <input type="hidden" name="termsVersion" value={termsVersion} />
         <TextAreaField
           name="message"

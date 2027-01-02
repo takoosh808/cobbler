@@ -11,6 +11,7 @@ export type {
   ProblemClosed,
   ProblemField,
   ProblemState,
+  Recipient,
   ProblemSummary,
   TermsLocked,
   Ticket,
@@ -27,15 +28,27 @@ export {
   createProblem,
   getProblem,
   listOwnProblems,
+  listSentProblems,
   updateProblem,
 } from "./server";
 export { CloseProblemForm } from "./close-form";
-export { formatDate, formatReward, ticketLabel } from "./format";
+export {
+  categoryNames,
+  formatDate,
+  formatReward,
+  headingNames,
+  ticketLabel,
+} from "./format";
+export { readProblemValues } from "./form-values";
+export { problemBadge } from "./problem-badge";
+export type { SendProblem } from "./problem-form";
+export type { ProblemFormState } from "./actions";
 export { PageNotice } from "./page-notice";
 export { ProblemDetails } from "./problem-details";
 export {
   BrowseProblemsScreen,
   EditProblemScreen,
+  SendProblemForm,
   NewProblemScreen,
   OwnProblemsScreen,
 } from "./screens";

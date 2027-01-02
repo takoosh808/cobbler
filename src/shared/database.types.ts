@@ -217,19 +217,25 @@ isOneToOne: false
                   ]
                 },"problems": {
                   Row: {
-                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"expected_result": string | null,"id": string,"link_url": string | null,"ordinal": number,"priority": Database["public"]['Enums']["ticket_priority"] | null,"reward_usd": number | null,"steps_to_reproduce": string | null,"summary": string | null,"taken": boolean,"technology": string | null,"terms_version": number,"ticket_number": number,"title": string,"type": Database["public"]['Enums']["ticket_type"] | null,"type_filter": string | null,"updated_at": string
+                    "business_id": string,"category": Database["public"]['Enums']["problem_category"],"category_filter": string,"closed_at": string | null,"created_at": string,"description": string,"done_when": string,"expected_result": string | null,"id": string,"is_direct": boolean | null,"link_url": string | null,"ordinal": number,"priority": Database["public"]['Enums']["ticket_priority"] | null,"refused_at": string | null,"reward_usd": number | null,"sent_to": string | null,"steps_to_reproduce": string | null,"summary": string | null,"taken": boolean,"technology": string | null,"terms_version": number,"ticket_number": number,"title": string,"type": Database["public"]['Enums']["ticket_type"] | null,"type_filter": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"expected_result"?: string | null,"id"?: string,"link_url"?: string | null,"ordinal"?: never,"priority"?: Database["public"]['Enums']["ticket_priority"] | null,"reward_usd"?: number | null,"steps_to_reproduce"?: string | null,"summary"?: never,"taken"?: boolean,"technology"?: string | null,"terms_version"?: number,"ticket_number"?: number,"title": string,"type"?: Database["public"]['Enums']["ticket_type"] | null,"type_filter"?: never,"updated_at"?: string
+                    "business_id"?: string,"category": Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description": string,"done_when": string,"expected_result"?: string | null,"id"?: string,"is_direct"?: never,"link_url"?: string | null,"ordinal"?: never,"priority"?: Database["public"]['Enums']["ticket_priority"] | null,"refused_at"?: string | null,"reward_usd"?: number | null,"sent_to"?: string | null,"steps_to_reproduce"?: string | null,"summary"?: never,"taken"?: boolean,"technology"?: string | null,"terms_version"?: number,"ticket_number"?: number,"title": string,"type"?: Database["public"]['Enums']["ticket_type"] | null,"type_filter"?: never,"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"expected_result"?: string | null,"id"?: string,"link_url"?: string | null,"ordinal"?: never,"priority"?: Database["public"]['Enums']["ticket_priority"] | null,"reward_usd"?: number | null,"steps_to_reproduce"?: string | null,"summary"?: never,"taken"?: boolean,"technology"?: string | null,"terms_version"?: number,"ticket_number"?: number,"title"?: string,"type"?: Database["public"]['Enums']["ticket_type"] | null,"type_filter"?: never,"updated_at"?: string
+                    "business_id"?: string,"category"?: Database["public"]['Enums']["problem_category"],"category_filter"?: never,"closed_at"?: string | null,"created_at"?: string,"description"?: string,"done_when"?: string,"expected_result"?: string | null,"id"?: string,"is_direct"?: never,"link_url"?: string | null,"ordinal"?: never,"priority"?: Database["public"]['Enums']["ticket_priority"] | null,"refused_at"?: string | null,"reward_usd"?: number | null,"sent_to"?: string | null,"steps_to_reproduce"?: string | null,"summary"?: never,"taken"?: boolean,"technology"?: string | null,"terms_version"?: number,"ticket_number"?: number,"title"?: string,"type"?: Database["public"]['Enums']["ticket_type"] | null,"type_filter"?: never,"updated_at"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "problems_business_id_fkey"
       columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "problems_sent_to_fkey"
+      columns: ["sent_to"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -333,7 +339,33 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "accept_work":
+            "accept_direct_job":
+{ Args: { "target_problem": string }; Returns: {
+              "business_confirmed_at": string | null,
+"business_id": string,
+"cancelled_at": string | null,
+"completed_at": string | null,
+"deadline_at": string | null,
+"developer_confirmed_at": string | null,
+"developer_id": string,
+"feedback": string | null,
+"id": string,
+"ordinal": number,
+"picked_at": string,
+"problem_id": string,
+"revision": number,
+"state": Database["public"]['Enums']["job_state"],
+"submission_link": string | null,
+"submission_notes": string | null,
+"title": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"accept_work":
 { Args: { "seen_revision": number,"target_job": string }; Returns: {
               "business_confirmed_at": string | null,
 "business_id": string,
@@ -494,6 +526,9 @@ isOneToOne: false
               "about": string,"address": string,"display_name": string,"goods": string,"id": string,"kind": Database["public"]['Enums']["account_role"],"opening_hours": string,"start_price_usd": number,"story": string,"trade": Database["public"]['Enums']["trade"]
             }[]
                            },
+"refuse_direct_job":
+{ Args: { "target_problem": string }; Returns: undefined
+                           },
 "refuse_job_change":
 { Args: { "actor"?: Database["public"]['Enums']["account_role"],"target_job": string }; Returns: undefined
                            },
@@ -562,7 +597,10 @@ isOneToOne: false
         to: "jobs"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"takes_applications":
+{ Args: { "problem": string }; Returns: boolean
+                           }
           }
           Enums: {
             "account_role": "business"|"developer","image_kind": "logo"|"photo","job_state": "picked"|"submitted"|"changes-requested"|"accepted"|"completed"|"cancelled","problem_category": "website"|"automation"|"data"|"mobile"|"integration"|"other","report_reason": "spam"|"scam"|"payment"|"offensive"|"other","ticket_priority": "low"|"normal"|"high","ticket_type": "bug"|"new-feature"|"change"|"task","trade": "food"|"shop"|"beauty"|"repair"|"home-services"|"health"|"education"|"events"|"websites"|"automation"|"data"|"mobile-apps"|"integrations"|"design"|"other"

@@ -4,6 +4,8 @@ This folder has the types that more than one feature uses, such as `Id`, `Result
 
 `trades.ts` has the trade lists and their names. The database type `trade` and `public.check_account_trade` must agree with it.
 
+The pages show each date and time in UTC and say "UTC" (`formatDate` in `03-problems`, `DeadlineNotice` in `05-delivery`).
+
 `page.ts` has the page size and cursor for lists. `supabase/signed-in.ts` changes the current user into an id or an `unauthenticated` failure.
 
 `npm run db:types` generates `database.types.ts`. Never edit it. CI fails when it is out of date.
@@ -27,7 +29,7 @@ Every Supabase call stops after 5 seconds (`supabase/fetch.ts`). Every server fu
 - `ProfileList`, `ProfileCard` (only for the lists of `10-directories`)
 - `ConfirmButton`
 
-`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width.
+`AppShell` also renders the logo, and the footer with the slogan and the links to `/terms` and `/privacy`. Its `layout="home"` removes the column width. At widths of 48rem or less, the header links and the Sign out button flow as one line of text that wraps between items. Thus large text does not squeeze the links into a narrow column.
 
 `JobProgress` shows the steps as ink marks on a brush line, with a lantern at the current step. Each step names an action that comes next, so a current step is not done. The payment step of a completed job is done only if both persons confirmed. The job list and the job page use it. A cancelled job has no steps. A job with no pay has no payment step (`unpaid`).
 
@@ -37,7 +39,7 @@ A user can click any part of a `ProblemCard`, so put no other interactive conten
 
 The images are in `public/brand/`. The font is `app/fonts/newsreader.woff2`, which `app/layout.tsx` loads with `next/font/local`. It has the weights 300 to 700 and a fixed optical size of 24, to keep the file small. Its license is `public/brand/newsreader-license.txt`.
 
-`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. `app/error.tsx` uses `error-screen.tsx`.
+`use-form-action.ts` sends a form to a server action, and React does not clear the typed values. `form-data.ts` reads form fields. A client component sends ids to a server action in hidden fields. It must not use `.bind`: React 19 then never answers a form post that ran without JavaScript, and the server keeps one core busy (vercel/next.js issue 57867). `app/error.tsx` uses `error-screen.tsx`.
 
 ## Rate limits
 
@@ -46,6 +48,7 @@ The database applies these limits to each account, for each period of 24 hours b
 | Action | Limit |
 |---|---|
 | Post a problem | 30 |
+| Send a job to one developer (`11-direct-jobs`) | 10, and 3 to one developer |
 | Apply | 30 |
 | Pick a developer, one problem | 3 |
 | Pick a developer, all problems | 30 |

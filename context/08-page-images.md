@@ -4,7 +4,7 @@ The owner of a public page can add and remove one logo and at most 6 photos. Eac
 
 ## Rules
 
-- The browser makes an image smaller before upload (logo 512 pixels PNG, photo 1600 pixels JPEG). It accepts JPEG, PNG and WebP.
+- The browser makes an image smaller before upload (logo 512 pixels PNG, photo 1600 pixels JPEG). It accepts JPEG, PNG and WebP. Thus adding an image needs JavaScript. With JavaScript off, the form says so and sends nothing. A submit before the page is ready waits and then uploads.
 - The server reads the bytes, not the name. It accepts JPEG and PNG of 900000 bytes or less and 2000 pixels or less on each side (`bytes.ts`, `schemas.ts`).
 - Sharp decodes the cleaned pixels before reservation. A broken image cannot take a slot.
 - The server keeps only the parts of the file that draw the picture. EXIF, XMP, comments, text and all data after the end of the image are removed. Colour profiles are also removed.
@@ -46,4 +46,4 @@ delete from public.page_images where id = '<image id>';
 update public.reports set resolved_at = now() where id = '<report id>';
 ```
 
-The owner of the page can add a different image. To stop that, delete the account.
+The owner of the page can add a different image. You can delete the account (`context/06-moderation.md`), but the person can sign up again.

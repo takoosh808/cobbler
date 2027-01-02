@@ -538,10 +538,9 @@ select.field__control {
 
 .profile-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  align-items: start;
-  column-gap: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   content-visibility: auto;
   contain-intrinsic-block-size: auto 7.5rem;
 }
@@ -551,6 +550,7 @@ select.field__control {
 }
 
 .profile-card__image {
+  flex: none;
   width: 6rem;
   height: 6rem;
   border-radius: var(--radius);
@@ -576,6 +576,7 @@ select.field__control {
 
 .profile-card__text {
   display: flex;
+  flex: 1 1 10rem;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
@@ -872,18 +873,40 @@ select.field__control {
     padding-block: var(--space-2);
   }
 
-  .shell-nav ul {
-    gap: 0 var(--space-4);
+  .shell-brand {
+    white-space: nowrap;
   }
 
   .shell-menu {
-    gap: 0 var(--space-4);
+    display: block;
+    width: 100%;
     font-size: 1rem;
   }
 
+  .shell-nav,
+  .shell-nav ul {
+    display: inline;
+  }
+
+  .shell-nav li {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .shell-menu .shell-link {
+    min-height: 44px;
+    padding-inline: var(--space-2);
+  }
+
+  .shell-menu form {
+    display: inline-block;
+    margin-inline-start: var(--space-2);
+    vertical-align: middle;
+  }
+
   .shell-menu .button {
-    min-height: var(--target-size);
-    padding-inline: var(--space-4);
+    min-height: 44px;
+    padding: 0 var(--space-4);
   }
 
   .porch {
@@ -913,21 +936,6 @@ select.field__control {
 }
 
 @media (max-width: 48rem) {
-  .shell-menu {
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    width: 100%;
-  }
-
-  .shell-nav {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .shell-menu .button {
-    white-space: nowrap;
-  }
-
   .problem-card .steps {
     position: relative;
     display: grid;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatDate } from "../src/features/03-problems/format";
 import {
   browseInput,
   problemInput,
@@ -59,5 +60,11 @@ describe("browse filters", () => {
   it("treat blank values as unset and refuse bad cursors", () => {
     expect(browseInput.parse({ category: "", after: "" })).toEqual({});
     expect(browseInput.safeParse({ after: "1),id" }).success).toBe(false);
+  });
+});
+
+describe("shown date", () => {
+  it("is the UTC day and says so", () => {
+    expect(formatDate("2027-01-02T00:30:00Z")).toBe("Jan 2, 2027 UTC");
   });
 });

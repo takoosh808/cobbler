@@ -4,6 +4,8 @@ A business picks one applicant for an open problem of that business. The picked 
 
 `JobStatus` goes through these states: `picked` -> `submitted` -> (`changes-requested` -> `submitted`)* -> `accepted` -> `completed`. A job can also go to `cancelled` from `picked` or `changes-requested`. `accepted` and `completed` record who confirmed payment. `completed_jobs.payment_confirmed` is true only when both confirmed.
 
+A developer can also accept a job that a vendor sent (`11-direct-jobs`). Such a job does not reopen after a cancellation, and only its two parties can read it. Its records do not have its title.
+
 A pick closes the problem. Thus the problem accepts no more applications, and nobody can edit it. Each problem has at most one job that is not cancelled. The developer must be an applicant (foreign key).
 
 ## Jobs with no pay
@@ -49,6 +51,8 @@ The developer of a cancelled job also gets a notice and a link on that page. Thi
 A cancellation before the first submission records nothing, so other applicants do not learn of it. Thus every record means submitted work, a change request and 14 days with no resubmission. Every place that shows a record says this.
 
 `pick_developer` copies `jobs.title` from the problem. `completed_jobs` and `cancelled_jobs` keep that copy. Thus a new title on a reopened problem does not change history.
+
+The database copies the display names into `completed_jobs` when it writes the record. The completed jobs list shows the stored business name, not the current one. Thus a new display name does not change history. The job page shows the current names.
 
 ## Deleted accounts
 
