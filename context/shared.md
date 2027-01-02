@@ -4,6 +4,8 @@ This folder has the types that more than one feature uses, such as `Id`, `Result
 
 `trades.ts` has the trade lists and their names. The database type `trade` and `public.check_account_trade` must agree with it.
 
+The pages show each date and time in UTC and say "UTC" (`formatDate` in `03-problems`, `DeadlineNotice` in `05-delivery`).
+
 `page.ts` has the page size and cursor for lists. `supabase/signed-in.ts` changes the current user into an id or an `unauthenticated` failure.
 
 `npm run db:types` generates `database.types.ts`. Never edit it. CI fails when it is out of date.
