@@ -29,16 +29,16 @@ export function SubmitWorkForm({
   readonly previous?: Submission;
   readonly limits: typeof deliveryLimits;
 }) {
-  const { state, pending, form } = useFormAction(
-    submitWorkAction.bind(null, jobId),
-    { status: "idle" },
-  );
+  const { state, pending, form } = useFormAction(submitWorkAction, {
+    status: "idle",
+  });
   const error = state.status === "failed" ? state.error : undefined;
   const fields = error?.code === "invalid-input" ? error.fields : undefined;
   return (
     <Card title={previous ? "Resubmit your work" : "Submit your work"}>
       <FormError message={error && formMessages[error.code]} />
       <form {...form} className="form">
+        <input type="hidden" name="jobId" value={jobId} />
         <input type="hidden" name="revision" value={previous?.revision ?? 0} />
         <TextField
           name="link"
